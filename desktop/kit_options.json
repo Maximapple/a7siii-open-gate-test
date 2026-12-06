@@ -188,6 +188,27 @@
     "--big6-putback"
    ],
    "text": "Put back the Big 6 step (G38, big6_s3_v1): HOME leaves the movie custom-key lists. Set the key back to another function first. A battery pull (10 seconds) or the power switch does the same."
+  },
+  {
+   "name": "Camera ID / Reel# check (read-only)",
+   "args": [
+    "camid-check"
+   ],
+   "text": "READ-ONLY check (W18) for camid_s3_v1: inspects guards and all 36 Camera ID / Reel# sites. Zero writes."
+  },
+  {
+   "name": "Camera ID / Reel# apply (offline-emulated)",
+   "args": [
+    "camid"
+   ],
+   "text": "OPTIONAL (OFFLINE-EMULATED ONLY, NOT YET RUN ON PHYSICAL HARDWARE): camid_s3_v1 (W18 check, W19 apply 36 sites in appFw.so). Enables Camera ID, Reel Number, Camera Position, Cam ID + Reel# Settings and File Name Format 'Cam ID + Reel#'."
+  },
+  {
+   "name": "Camera ID / Reel# putback",
+   "args": [
+    "camid-putback"
+   ],
+   "text": "Put camid_s3_v1 back to stock (W20). Switch File Name Format back to Standard first."
   }
  ],
  "boxes": [
@@ -257,6 +278,14 @@
    ],
    "default": false,
    "text": "One more step at the very end of an apply (G37), or its put back first (G38): Sony's HOME function on the movie custom keys (MENU > Setup > Custom Key, movie, a key other than C3 > HOME). In movie that key opens Sony's Big 6 Home Screen; the same key, or the dial on stills, leaves it. Three bytes of the custom-key table; works with every state. Built and emulated (30/30 on the A7S III's own firmware); NOT RUN ON AN A7S III yet. The same three bytes work on an A7 IV (confirmed in full). The A7S III's Home opener is the A7 IV's code byte for byte."
+  },
+  {
+   "name": "Camera ID / Reel# (camid_s3_v1, offline-emulated)",
+   "args": [
+    "--camid"
+   ],
+   "default": false,
+   "text": "Combine camid_s3_v1 (W19 apply, W20 put back) with an open-gate apply/put back. Offline-emulated only; NOT yet run on physical hardware."
   }
  ],
  "extra": [
@@ -268,7 +297,8 @@
   "--lim28-off",
   "--animal-eye-af",
   "--ddxbase",
-  "--big6"
+  "--big6",
+  "--camid"
  ],
  "modes": [
   {
