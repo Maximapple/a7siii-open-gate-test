@@ -188,6 +188,27 @@
     "--big6-putback"
    ],
    "text": "Put back the Big 6 step (G38, big6_s3_v1): HOME leaves the movie custom-key lists. Set the key back to another function first. A battery pull (10 seconds) or the power switch does the same."
+  },
+  {
+   "name": "De-Squeeze Display menu check (dsqmenu)",
+   "args": [
+    "dsqmenu-check"
+   ],
+   "text": "Read-only check for dsqmenu_s3_v1 (OFFLINE-EMULATED ONLY, not yet tested on physical hardware): checks all appFw.so sites, guards, pointers, RB-trees, and 5608-byte code+rows block."
+  },
+  {
+   "name": "Apply De-Squeeze Display menu (dsqmenu)",
+   "args": [
+    "dsqmenu"
+   ],
+   "text": "Apply dsqmenu_s3_v1 (OFFLINE-EMULATED ONLY, not yet tested on physical hardware; 100% volatile RAM-only) -- adds the 9-ratio De-Squeeze Display item (Off, 1.25x, 1.33x, 1.5x, 1.6x, 1.66x, 1.8x, 2.0x, 1.33x Turned) in Setup menu, movie & stills, assignable to custom key."
+  },
+  {
+   "name": "Put De-Squeeze Display menu back (dsqmenu)",
+   "args": [
+    "dsqmenu-putback"
+   ],
+   "text": "Put dsqmenu_s3_v1 back to stock (OFFLINE-EMULATED ONLY, not yet tested on physical hardware; 100% volatile RAM-only) -- removes the menu entry and restores all appFw.so sites, pointers, and RB-trees."
   }
  ],
  "boxes": [
