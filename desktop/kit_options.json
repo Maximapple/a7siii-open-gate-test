@@ -188,6 +188,27 @@
     "--big6-putback"
    ],
    "text": "Put back the Big 6 step (G38, big6_s3_v1): HOME leaves the movie custom-key lists. Set the key back to another function first. A battery pull (10 seconds) or the power switch does the same."
+  },
+  {
+   "name": "Probe 0x12a4ba8 for HFR fallback (read-only)",
+   "args": [
+    "hfr-probe"
+   ],
+   "text": "Read-only coprocessor RAM probe (h15, zero writes): dumps *(uint16_t*)0x12a4ba8 and surrounding Imager/debug/C-col words to confirm live drive_mode values before applying HFR auto-fallback."
+  },
+  {
+   "name": "Apply HFR 50p/60p/120p 16:9 auto-fallback (not run)",
+   "args": [
+    "hfr-fallback"
+   ],
+   "text": "OFFLINE-EMULATED ONLY (NOT YET RUN ON PHYSICAL HARDWARE): seamless 3:2 open gate (<=25p) with automatic 16:9 fallback at 29.97p/50p/59.94p/100p/119.88p and S&Q >25fps, atomic 4B cpapp hooks (h16/k16) and S&Q/XML-fixed libmpr.so (h37). Run hfr-probe first."
+  },
+  {
+   "name": "Put back HFR 50p/60p/120p 16:9 auto-fallback",
+   "args": [
+    "hfr-fallback-putback"
+   ],
+   "text": "Put HFR auto-fallback back to stock (h38, k17, h17: hooks restored first, cave zeroed last)."
   }
  ],
  "boxes": [

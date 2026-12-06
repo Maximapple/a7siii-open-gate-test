@@ -105,11 +105,23 @@ WRITE_STEPS = {
     "G36": ("libJit_s3_G36.so", "798b154fe8554dcafc897675d14b0357a9ce216a7434761cb4ff2f1967435b48", "check (read-only) the Big 6 Home Screen key big6_s3_v1 (three custom-key bytes); no write"),
     "G37": ("libJit_s3_G37.so", "7c321880efcda55928dd32a3424bf586c4405f78d424b683d793b239745f4ad1", "apply the Big 6 Home Screen key big6_s3_v1 (Sony's HOME function on the movie custom keys: three custom-key bytes)"),
     "G38": ("libJit_s3_G38.so", "89ab999477909c6860cc51a72de726e74ed1097173bad39f3be3663a4252c56c", "put back the Big 6 Home Screen key big6_s3_v1 (HOME leaves the movie custom-key lists)"),
+    # hfr_fallback_s3_v3 (contrib/a7siii/hfr_fallback): seamless 23.98p/24p/25p 3:2 open gate + 29.97p/50p/60p/120p 16:9 auto-fallback (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE).
+    # h15 = read-only probe_12a4ba8 + cpapp check; h16/h17 = cpapp cave (0xae3d00, 68 words); k16/k17 = 4 atomic 4B-aligned cpapp branch commits
+    # (CP-size3 0x426854 w/ [r6,#0x68] Fr + col gate, CP-lcdfill 0x1e4c54, CP-25p30p-mode 0x4123bc, CP-50p60p-mode 0x9e5374; live-view picture ratio stays stock);
+    # h36/h37/h38 = libmpr.so check/apply/putback (.rela.dyn cave 0x6e290, FrameRate<=2 S&Q-gated comb1/2, clip-info 0xd6b64, l2-mp4, post-SetVideoFrame NRT XML 0x254110, L2-lvl-avc).
+    "h15": ("libJit_s3_h15.so", "1a2c86a4fddf7743a626567c1e918cfcbb11db5a7abe852f37636cca9f3ebceb", "probe (read-only) 0x12a4ba8 + check cpapp-b.bin guards/sites for hfr_fallback_s3_v3; zero writes"),
+    "h16": ("libJit_s3_h16.so", "327c33348099e8a11d02d8ac69e30682e9ad34dc618a324bd9c45859b5baeb93", "apply hfr_fallback_s3_v3 step 1: dead Thumb-2 cave at 0xae3d00 in cpapp-b.bin (68 words)"),
+    "h17": ("libJit_s3_h17.so", "e1baf7d450c3557243b549514c46a463aa30b36e7badde0b9ec7ce3ddb895864", "put back hfr_fallback_s3_v3 step 2: zero cpapp-b.bin cave at 0xae3d00 (68 words)"),
+    "k16": ("libJit_s3_hfrk16.so", "652cb92c21714e40b8181c8e961e83f7ee922637306815c520676eba937d3720", "apply hfr_fallback_s3_v3 step 2: 4 atomic 4B-aligned cpapp-b.bin hooks (size3 0x426854, lcdfill 0x1e4c54, 25p30p 0x4123bc, 50p60p 0x9e5374)"),
+    "k17": ("libJit_s3_hfrk17.so", "9ff035741c712ed6771dbf2ed2582557e6f0db218169c34a952476e5fed39232", "put back hfr_fallback_s3_v3 step 1: restore 4 atomic cpapp-b.bin hooks to stock"),
+    "h36": ("libJit_s3_h36.so", "495ab0c913094b57cc0a36bbf250fa71c80f41ea2d3a29782e4c25bb81bc6b09", "check (read-only) hfr_fallback_s3_v3 libmpr.so: 17 guards and 33 sites; zero writes"),
+    "h37": ("libJit_s3_h37.so", "dbe8b1cda58a9c09bdf848d3f6bd2ca2f067f045fe3fd52f725fac7ec5642457", "apply hfr_fallback_s3_v3 libmpr.so (cave 0x6e290 + L2-lvl-avc + S&Q-norm + comb1/2 + clip-info 0xd6b64 + l2-mp4 + post-SetVideoFrame NRT XML 0x254110)"),
+    "h38": ("libJit_s3_h38.so", "0b6e4393d149e26ce3289dda2b3c4601e2c6c3b7449dccbe19b6bfb2e3bc9d45", "put back hfr_fallback_s3_v3 libmpr.so (hooks FIRST in reverse order, cave LAST)"),
 }
 # The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
 STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "h": 6200, "k": 6300}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_s3_native.py, the firmware's own fit)
 
