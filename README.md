@@ -62,6 +62,8 @@ How it got here:
 | `ddxbase_putback.cmd` | Puts `ddxbase_s3_v1` back (`B17` commit word first, then `E17` cave zeroed) | Yes: memory only |
 | `big6_apply.cmd` | **New in kit 1.0, built and emulated, NOT RUN ON AN A7S III yet.** The Big 6 Home Screen key (`G37`, `big6_s3_v1`) alone, standalone or on top of an open-gate state; `--big6` adds it as the last step of any apply | **Yes: memory only** |
 | `big6_putback.cmd` | Puts the Big 6 key back (`G38`): HOME leaves the movie custom-key lists | Yes: memory only |
+| `cardspeed400_apply.cmd` | **Optional (`OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE`).** Tiered V30/V60 safe card-speed cap `<= 400 Mbps` (`cardspeed400_s3_v1`: `c36` check, `c37` apply; `contrib/a7siii/cardspeed400`). Allows `<= 400 Mbps` profiles (XAVC HS/S 4K up to 280M/300M, XAVC S-I HD 89M–222M, XAVC S-I 4K 24p/25p/30p 240M–300M) on V30/V60 cards while keeping `500M–1200M` blocked. Independent of open-gate states | **Yes: memory only** |
+| `cardspeed400_putback.cmd` | Puts the tiered `<= 400 Mbps` card-speed cap (`c38`) back to stock (`OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE`) | Yes: memory only |
 
 Nothing in this kit writes to the camera's firmware or to its settings.
 

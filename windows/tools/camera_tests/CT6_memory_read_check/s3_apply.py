@@ -110,7 +110,9 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          # Open-gate dead/hot-pixel fix (ddxbase_s3_v1; offline-emulated only, NOT yet run on a physical A7S III)
          "ddxbase-check": ("B15",), "ddxbase": ("B15", "E16", "B16"), "ddxbase-putback": ("B17", "E17"),
          # Big 6 Home Screen (big6_s3_v1, kit 1.0): built and emulated, NOT RUN ON AN A7S III yet
-         "big6": ("G37",), "big6-putback": ("G38",)}
+         "big6": ("G37",), "big6-putback": ("G38",),
+         # Tiered V30/V60 safe card-speed cap <= 400 Mbps (cardspeed400_s3_v1; OFFLINE-EMULATED ONLY): independent of open-gate states, brings its own read-only check (c36)
+         "cardspeed400-check": ("c36",), "cardspeed400": ("c36", "c37"), "cardspeed400-putback": ("c38",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 ANIMAL_EYE_STATES = ("animal-eye-af", "animal-eye-af-putback")
@@ -337,9 +339,9 @@ def engine(name="one_session"):
 
 def plan_for(steps, applying):
     """The steps of one session: an apply (or screen) starts with the read-only check, the READY gate in the same connection.
-    Steps that start with their own read-only check (B15) skip the generic check so they can run on top of an applied open-gate state; so
+    Steps that start with their own read-only check (B15, c36) skip the generic check so they can run on top of an applied open-gate state; so
     does the Big 6 step alone (G37 checks its own three bytes and refuses any other value)."""
-    return (("check",) if applying and steps[0] not in ("B15", "G37") else ()) + tuple(steps)
+    return (("check",) if applying and steps[0] not in ("B15", "G37", "c36") else ()) + tuple(steps)
 
 
 def offline(mode, plan, one):
@@ -464,10 +466,10 @@ def main():
     if a.ddxbase and not state:
         raise SystemExit("--ddxbase goes with an open-gate apply or put back (use ddxbase / ddxbase-putback standalone). Nothing was sent.")
     any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
-    if a.big6 and a.what == "ddxbase-check":
-        raise SystemExit("ddxbase-check is read-only; --big6 goes with a write form. Nothing was sent.")
-    if (any_nr or a.animal_eye_af) and a.what == "ddxbase-check":
-        raise SystemExit("ddxbase-check is read-only; write flags apply to write forms only. Nothing was sent.")
+    if a.big6 and a.what in ("ddxbase-check", "cardspeed400-check"):
+        raise SystemExit("%s is read-only; --big6 goes with a write form. Nothing was sent." % a.what)
+    if (any_nr or a.animal_eye_af or a.ddxbase) and a.what in ("ddxbase-check", "cardspeed400-check"):
+        raise SystemExit("%s is read-only; write flags apply to write forms only. Nothing was sent." % a.what)
     with_screen = state and not a.no_screen
     if state and with_screen:
         steps = steps + STEPS["screen"] if a.what in APPLIES else STEPS["screen-putback"] + steps
@@ -475,7 +477,7 @@ def main():
         steps = tuple({"L19": "N19", "K19": "J19"}.get(k, k) for k in steps)
     if a.rate300:
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6")
+    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6", "cardspeed400")
     if a.ddxbase:
         steps = steps + STEPS["ddxbase"] if a.what in APPLIES else STEPS["ddxbase-putback"] + steps
     if a.what in NR_STATES:
@@ -510,6 +512,8 @@ def main():
     say()
     if a.what == "ddxbase-check":
         say("This is READ-ONLY (zero memory writes): it checks all 4 guards, 39 cave words and 1 commit word of ddxbase_s3_v1.")
+    elif a.what == "cardspeed400-check":
+        say("This is READ-ONLY (zero memory writes): it checks libmpr.so's ELF header, 636-byte code guard, two 120-byte data table guards, and all 10 sites of cardspeed400_s3_v1.")
     else:
         say("This WRITES into the running camera's memory (not its firmware, not its settings).")
     if a.what in DDX_STATES or a.ddxbase:
@@ -539,6 +543,11 @@ def main():
     elif a.what == "animal-eye-af":
         say("ANIMAL EYE AF IN VIDEO HAS NOT RUN ON A PHYSICAL CAMERA YET (verified by static analysis and Unicorn emulation).")
         say("  Steps A16 (cpapp-b.bin) and A19 (appFw.so). Works standalone or together with open gate.")
+    elif a.what in ("cardspeed400", "cardspeed400-putback"):
+        say("TIERED SAFE CARD-SPEED CAP <= 400 Mbps (cardspeed400_s3_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.")
+        say("  Allows <= 400 Mbps profiles (XAVC HS/S 4K up to 280M/300M, XAVC S-I HD 89M-222M, XAVC S-I 4K 24p/25p/30p 240M-300M) on V30/V60 cards,")
+        say("  while keeping >= 500 Mbps modes (XAVC S-I 4K 50p 500M, 60p 600M, S&Q 4K 120p 1000M-1200M, dual-slot) blocked by the camera's own speed check.")
+        say("  A cold boot (battery out for 10 seconds) or cardspeed400-putback returns to stock.")
     elif applying:
         if not new_state:
             say("The open-gate steps and the screen steps have worked on one A7S III (2026-11-22)." if a.what == "apply" else "This adds the two screen steps to an applied open-gate state.")

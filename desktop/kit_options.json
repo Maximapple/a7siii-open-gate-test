@@ -188,6 +188,20 @@
     "--big6-putback"
    ],
    "text": "Put back the Big 6 step (G38, big6_s3_v1): HOME leaves the movie custom-key lists. Set the key back to another function first. A battery pull (10 seconds) or the power switch does the same."
+  },
+  {
+   "name": "Card-speed safe cap <= 400 Mbps (V30/V60, offline-emulated)",
+   "args": [
+    "cardspeed400"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. Allows <= 400 Mbps profiles (XAVC HS/S 4K up to 280M/300M, XAVC S-I HD 89M-222M, XAVC S-I 4K 24p/25p/30p 240M-300M) on V30/V60 cards while keeping 500M-1200M blocked. Independent of open-gate states."
+  },
+  {
+   "name": "Put back card-speed safe cap <= 400 Mbps",
+   "args": [
+    "cardspeed400-putback"
+   ],
+   "text": "Puts the tiered card-speed cap back to stock (c38)."
   }
  ],
  "boxes": [
