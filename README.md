@@ -65,6 +65,8 @@ How it got here:
 | `big6_putback.cmd` | Puts the Big 6 key back (`G38`): HOME leaves the movie custom-key lists | Yes: memory only |
 | `ibis_roll_lock_apply.cmd` | **Optional (`ibisroll_s3_v1`, OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE).** 4-Axis Anamorphic IBIS Roll Lock (`r16`: disables Roll axis, preserves Pitch/Yaw/X/Y). Can also be combined via `--ibis-roll-lock` | **Yes: memory only** |
 | `ibis_roll_lock_putback.cmd` | Puts `ibisroll_s3_v1` back to stock 5-axis IBIS (`r17`) | Yes: memory only |
+| `cardspeed400_apply.cmd` | **Optional (`OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE`).** Tiered V30/V60 safe card-speed cap `<= 400 Mbps` (`cardspeed400_s3_v1`: `c36` check, `c37` apply; `contrib/a7siii/cardspeed400`). Allows `<= 400 Mbps` profiles (XAVC HS/S 4K up to 280M/300M, XAVC S-I HD 89M–222M, XAVC S-I 4K 24p/25p/30p 240M–300M) on V30/V60 cards while keeping `500M–1200M` blocked. Independent of open-gate states | **Yes: memory only** |
+| `cardspeed400_putback.cmd` | Puts the tiered `<= 400 Mbps` card-speed cap (`c38`) back to stock (`OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE`) | Yes: memory only |
 
 Nothing in this kit writes to the camera's firmware or to its settings.
 
