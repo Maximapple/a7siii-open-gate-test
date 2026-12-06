@@ -1,0 +1,139 @@
+{
+ "design": "bkclamp3_s3_v1",
+ "build": "a7s3_501",
+ "camera": "ILCE-7SM3 (A7S III), firmware 5.01",
+ "status": "OFFLINE-EMULATED ONLY \u2014 NOT YET RUN ON PHYSICAL HARDWARE",
+ "title": "Backup-only clamp for Log Shooting (0x02cf1020/1 -> 1 in private .bss slots 0x08ea2000..0x08ea2010)",
+ "source": "port of ZV-E1 bkclamp3_zv_v1 (pr50)",
+ "artifact_sha256": {
+  "appFw.so": "eba89299273542e9de89d64f3bd380114b2b9df67a246a6927cd7a83f2043781"
+ },
+ "hooks": [
+  "0x16d9100"
+ ],
+ "callers": [
+  "0x301ee7c",
+  "0x35b5d54"
+ ],
+ "slots": [
+  "0x8ea2000",
+  "0x8ea2008"
+ ],
+ "ram": [
+  "0x8ea2000",
+  "0x8ea2010"
+ ],
+ "window": [
+  "0x16b1000",
+  "0x16b1090"
+ ],
+ "bkids": [
+  "0x2cf1020",
+  "0x2cf1021"
+ ],
+ "patches": [
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x16b1000",
+   "va": "0x16b1000",
+   "old": "00367a0500000000010100006c010000",
+   "new": "0f048252ef59a0722e000f4bdf090071",
+   "code": true,
+   "note": "clamp3 chunk (dead .rela.dyn ABS64 zero-addend records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x16b1010",
+   "va": "0x16b1010",
+   "old": "0000000000000000d0377a0500000000",
+   "new": "c2030054a20300b44e004039ce090051",
+   "code": true,
+   "note": "clamp3 chunk (dead .rela.dyn ABS64 zero-addend records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x16b1020",
+   "va": "0x16b1020",
+   "old": "010100006c0100000000000000000000",
+   "new": "df090071220300540f00001011058252",
+   "code": true,
+   "note": "clamp3 chunk (dead .rela.dyn ABS64 zero-addend records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x16b1030",
+   "va": "0x16b1030",
+   "old": "a0397a0500000000010100006c010000",
+   "new": "712da072ef0111cbce030fcb91cf9d52",
+   "code": true,
+   "note": "clamp3 chunk (dead .rela.dyn ABS64 zero-addend records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x16b1040",
+   "va": "0x16b1040",
+   "old": "0000000000000000703b7a0500000000",
+   "new": "3160a072df0111eb0001005491aa8b52",
+   "code": true,
+   "note": "clamp3 chunk (dead .rela.dyn ABS64 zero-addend records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x16b1050",
+   "va": "0x16b1050",
+   "old": "010100006c0100000000000000000000",
+   "new": "716ba072df0111eb8101005490bf03b0",
+   "code": true,
+   "note": "clamp3 chunk (dead .rela.dyn ABS64 zero-addend records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x16b1060",
+   "va": "0x16b1060",
+   "old": "403d7a0500000000010100006c010000",
+   "new": "102200910300001490bf03b010020091",
+   "code": true,
+   "note": "clamp3 chunk (dead .rela.dyn ABS64 zero-addend records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x16b1070",
+   "va": "0x16b1070",
+   "old": "0000000000000000103f7a0500000000",
+   "new": "4e0040f9cefd48d3cedd78d3ce0140b2",
+   "code": true,
+   "note": "clamp3 chunk (dead .rela.dyn ABS64 zero-addend records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x16b1080",
+   "va": "0x16b1080",
+   "old": "010100006c0100000000000000000000",
+   "new": "0e0200f9e20310aa901702d01ea00014",
+   "code": true,
+   "note": "clamp3 chunk (dead .rela.dyn ABS64 zero-addend records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-hook",
+   "file_off": "0x16d9100",
+   "va": "0x16d9100",
+   "old": "501602d0",
+   "new": "c05fff17",
+   "code": true,
+   "note": "hook_bkclamp3_backup_write_stub"
+  }
+ ],
+ "not_checked": [
+  "on a physical A7S III camera"
+ ]
+}
