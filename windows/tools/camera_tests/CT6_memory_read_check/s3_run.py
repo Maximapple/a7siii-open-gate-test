@@ -108,10 +108,13 @@ WRITE_STEPS = {
     # r16 / r17: 4-Axis Anamorphic IBIS Roll Lock ibisroll_s3_v1 (5 words in cpapp-b.bin; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
     "r16": ("libJit_s3_r16.so", "080be0ecc99da8983cc3efce106012cff4fd68f4afb1132ab4904b6edc81b08e", "apply ibisroll_s3_v1 (4-Axis Anamorphic IBIS Roll Lock: disable Roll axis compensation, preserve Pitch/Yaw/X/Y; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
     "r17": ("libJit_s3_r17.so", "2f5d008a24316fb0210c9cbad6f9a07cc1dd643003a11e4ee072554653d0c1e5", "put back ibisroll_s3_v1 (restore stock 5-axis IBIS)"),
-    # W18 / W19 / W20: Camera ID, Reel Number, Camera Position and Cam ID + Reel# naming (camid_s3_v1; offline-emulated only, NOT yet run on physical hardware)
-    "W18": ("libJit_s3_camid18.so", "ba653863c9addb3d9f619e307edb7f67f46c3174f5e78ab60062678efb7b2d7c", "check (read-only) camid_s3_v1: guards and 36 Camera ID/Reel# sites; no write"),
-    "W19": ("libJit_s3_camid19.so", "d1faeb60eb1ba49964bd452ab8435263539f9c19e576e25ce5b50f0e1cf9d506", "apply camid_s3_v1 (Camera ID, Reel#, Camera Position, Cam ID + Reel#)"),
-    "W20": ("libJit_s3_camid20.so", "86c3011a3e210ec10a5a3a6bcf5c41be8e477cd13f29bd5d3a59feb8800f0a64", "put back camid_s3_v1 back to stock"),
+    # W18 / W19 / W20 + W36 / W37 / W38: Camera ID, Reel Number, Camera Position and Cam ID + Reel# naming + BKID 0x02cf173e safety clamp (camid_s3_v1 + camid_bkclamp_s3_v1; offline-emulated only, NOT yet run on physical hardware)
+    "W18": ("libJit_s3_camid18.so", "eaee638b579a3824a076fbf1322a34afc16ddb3b55379fb64aad13d055bb6c5c", "check (read-only) camid_s3_v1: guards and 38 Camera ID/Reel# sites (incl. 2 UNSETTLED skips); no write"),
+    "W19": ("libJit_s3_camid19.so", "7013b6c1a308b039a5dc060a10dce8bd675510d1c9639907a73f00e3402f30fa", "apply camid_s3_v1 (Camera ID, Reel#, Camera Position, Cam ID + Reel# + 0x35dd UNSETTLED skips)"),
+    "W20": ("libJit_s3_camid20.so", "ff32f19d95c30336e76becfd28a8840399d33e6802aa6273ac5bcc92687d9300", "put back camid_s3_v1 back to stock"),
+    "W36": ("libJit_s3_camid_bk36.so", "7e0d400a56ef6f5ba12d576cb02744817c7d6d4d8d575f6f9164520f44f0d529", "check (read-only) camid_bkclamp_s3_v1: Backup_write clamp guards & cave; no write"),
+    "W37": ("libJit_s3_camid_bk37.so", "d6795278eacab07b0a22fd7e2595b6a4390f4dfadd7b4fcd032f87ba13b2a32d", "apply camid_bkclamp_s3_v1 (clamp BKID 0x02cf173e 0/1->2 OFF & 0x02cf02a7 !=0->0 Standard on Backup_write)"),
+    "W38": ("libJit_s3_camid_bk38.so", "07c92385586caf69d6858915f7c662744eebeebc6ecf1225f598a48950527bfc", "put back camid_bkclamp_s3_v1 back to stock"),
 }
 # The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
 STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}

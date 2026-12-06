@@ -257,7 +257,10 @@ class CamIdS3Test(unittest.TestCase):
         self.assertEqual(s3_run.LEVELS["W18"], 4018)
         self.assertEqual(s3_run.LEVELS["W19"], 4019)
         self.assertEqual(s3_run.LEVELS["W20"], 4020)
-        for step in ("W18", "W19", "W20"):
+        self.assertEqual(s3_run.LEVELS["W36"], 4036)
+        self.assertEqual(s3_run.LEVELS["W37"], 4037)
+        self.assertEqual(s3_run.LEVELS["W38"], 4038)
+        for step in ("W18", "W19", "W20", "W36", "W37", "W38"):
             name, sha, _ = s3_run.WRITE_STEPS[step]
             p = s3_run.S3 / name
             self.assertTrue(p.is_file(), name)
@@ -271,22 +274,28 @@ class CamIdS3Test(unittest.TestCase):
         self.assertIn('#define MP_DESIGN "camid_s3_v1"', text)
         self.assertIn('#define MP_LIB "appFw.so"', text)
         self.assertIn("#define MP_LD 1", text)
-        self.assertIn("36 sites", text)
+        self.assertIn("38 sites", text)
         design = json.loads((DES / "camid_s3_v1.json").read_text(encoding="utf8"))
-        self.assertEqual(len(design["patches"]), 36)
+        self.assertEqual(len(design["patches"]), 38)
         self.assertIn("OFFLINE-EMULATED ONLY", design["title"])
         av_t, lm_t, ld_t = _parse_header()
-        self.assertEqual(sum(1 for e in lm_t if e[2] == 1), 31)
+        self.assertEqual(sum(1 for e in lm_t if e[2] == 1), 33)
         self.assertEqual(sum(1 for e in ld_t if e[2] in (1, 4)), 5)
         self.assertEqual([e[0] for e in ld_t if e[2] == 4], [0x7F83A3E])
         self.assertGreaterEqual(len(av_t), 2)
+        bk_text = (HLP / "expected_pb_camid_bkclamp_s3_v1.h").read_text(encoding="utf8")
+        self.assertIn('#define PB_DESIGN "camid_bkclamp_s3_v1"', bk_text)
+        bk_des = json.loads((DES / "camid_bkclamp_s3_v1.json").read_text(encoding="utf8"))
+        self.assertEqual(bk_des["hooks"], ["0x16d9100"])
+        self.assertEqual(bk_des["bkids"], ["0x2cf173e", "0x2cf02a7"])
+        self.assertEqual(len(bk_des["patches"]), 12)
 
     def test_apply_wiring_launchers_and_kit_options(self):
-        self.assertEqual(s3_apply.STEPS["camid-check"], ("W18",))
-        self.assertEqual(s3_apply.STEPS["camid"], ("W18", "W19"))
-        self.assertEqual(s3_apply.STEPS["camid-putback"], ("W20",))
-        self.assertEqual(s3_apply.plan_for(s3_apply.STEPS["camid"], True), ("W18", "W19"))
-        self.assertEqual(s3_apply.plan_for(s3_apply.STEPS["camid-putback"], False), ("W20",))
+        self.assertEqual(s3_apply.STEPS["camid-check"], ("W36", "W18"))
+        self.assertEqual(s3_apply.STEPS["camid"], ("W36", "W37", "W18", "W19"))
+        self.assertEqual(s3_apply.STEPS["camid-putback"], ("W20", "W38"))
+        self.assertEqual(s3_apply.plan_for(s3_apply.STEPS["camid"], True), ("W36", "W37", "W18", "W19"))
+        self.assertEqual(s3_apply.plan_for(s3_apply.STEPS["camid-putback"], False), ("W20", "W38"))
         ko = json.loads((ROOT / "desktop/kit_options.json").read_text(encoding="utf8"))
         action_args = [tuple(x["args"]) for x in ko["actions"]]
         for args in (("camid-check",), ("camid",), ("camid-putback",)):
@@ -321,10 +330,10 @@ class CamIdS3Test(unittest.TestCase):
         self.assertIn("== level 18 verdict: READY:", txt)
         self.assertIn("== done,", txt)
 
-        # 2. W19 apply -> DONE (36 writes)
+        # 2. W19 apply -> DONE (38 writes)
         txt, st, app_pages = _run_elf(w19, av, stock_pages, readonly=False)
         self.assertFalse(st["bad"])
-        self.assertEqual(len(st["writes"]), 36)
+        self.assertEqual(len(st["writes"]), 38)
         self.assertIn("DONE: every site holds the target bytes (apply)", txt)
 
         # 3. W18 check after apply -> APPLIED
@@ -337,10 +346,10 @@ class CamIdS3Test(unittest.TestCase):
         self.assertFalse(st["writes"])
         self.assertIn("NOTHING TO DO:", txt)
 
-        # 5. W20 putback -> DONE (36 writes back to stock)
+        # 5. W20 putback -> DONE (38 writes back to stock)
         txt, st, back_pages = _run_elf(w20, av, app_pages, readonly=False)
         self.assertFalse(st["bad"])
-        self.assertEqual(len(st["writes"]), 36)
+        self.assertEqual(len(st["writes"]), 38)
         self.assertIn("DONE: every site holds the target bytes (put back)", txt)
         self.assertEqual({p: bytes(b) for p, b in back_pages.items()}, {p: bytes(b) for p, b in stock_pages.items()})
 
@@ -376,7 +385,9 @@ class CamIdS3Test(unittest.TestCase):
     def test_no_leaks_in_camid_files(self):
         files = [p for p in CONTRIB.glob("*") if p.is_file()] + [
             HEADER,
+            HLP / "expected_pb_camid_bkclamp_s3_v1.h",
             DES / "camid_s3_v1.json",
+            DES / "camid_bkclamp_s3_v1.json",
             ROOT / "macos/camid_check.command",
             ROOT / "macos/camid_apply.command",
             ROOT / "macos/camid_putback.command",

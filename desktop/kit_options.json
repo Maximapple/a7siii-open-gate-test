@@ -208,21 +208,21 @@
    "args": [
     "camid-check"
    ],
-   "text": "READ-ONLY check (W18) for camid_s3_v1: inspects guards and all 36 Camera ID / Reel# sites. Zero writes."
+   "text": "READ-ONLY check (W36, W18) for camid_s3_v1 + camid_bkclamp_s3_v1: inspects guards and all 38 Camera ID / Reel# sites plus Backup_write clamp. Zero writes."
   },
   {
    "name": "Camera ID / Reel# apply (offline-emulated)",
    "args": [
     "camid"
    ],
-   "text": "OPTIONAL (OFFLINE-EMULATED ONLY, NOT YET RUN ON PHYSICAL HARDWARE): camid_s3_v1 (W18 check, W19 apply 36 sites in appFw.so). Enables Camera ID, Reel Number, Camera Position, Cam ID + Reel# Settings and File Name Format 'Cam ID + Reel#'."
+   "text": "OPTIONAL (OFFLINE-EMULATED ONLY, NOT YET RUN ON PHYSICAL HARDWARE): camid_s3_v1 v2 + camid_bkclamp_s3_v1 (W36, W37 Backup clamp, W18 check, W19 apply 38 sites in appFw.so). Enables Camera ID, Reel Number, Camera Position, Cam ID + Reel# Settings and File Name Format 'Cam ID + Reel#'."
   },
   {
    "name": "Camera ID / Reel# putback",
    "args": [
     "camid-putback"
    ],
-   "text": "Put camid_s3_v1 back to stock (W20). Switch File Name Format back to Standard first."
+   "text": "Put camid_s3_v1 and camid_bkclamp_s3_v1 back to stock (W20, W38)."
   }
  ],
  "boxes": [
@@ -302,12 +302,12 @@
    "text": "With an open-gate or screen apply/putback: also lock IBIS Roll axis (r16/r17, 4-axis Pitch/Yaw/X/Y only). OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE."
   },
   {
-   "name": "Camera ID / Reel# (camid_s3_v1, offline-emulated)",
+   "name": "Camera ID / Reel# (camid_s3_v1 v2, offline-emulated)",
    "args": [
     "--camid"
    ],
    "default": false,
-   "text": "Combine camid_s3_v1 (W19 apply, W20 put back) with an open-gate apply/put back. Offline-emulated only; NOT yet run on physical hardware."
+   "text": "Combine camid_s3_v1 v2 + camid_bkclamp_s3_v1 (W37/W19 apply, W20/W38 put back) with an open-gate apply/put back. Offline-emulated only; NOT yet run on physical hardware."
   }
  ],
  "extra": [
