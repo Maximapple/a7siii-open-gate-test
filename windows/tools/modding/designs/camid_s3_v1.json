@@ -1,0 +1,793 @@
+{
+ "design": "camid_s3_v1",
+ "title": "A7S III 5.01: show Camera ID, Reel Number, Camera Position, Cam ID + Reel# Settings and the Cam ID + Reel# file name format (OFFLINE-EMULATED ONLY, NOT YET RUN ON PHYSICAL HARDWARE)",
+ "generated_by": "contrib/a7siii/camid/gen_camid_s3.py",
+ "library": "appFw.so",
+ "artifact_sha256": {
+  "appFw.so": "eba89299273542e9de89d64f3bd380114b2b9df67a246a6927cd7a83f2043781"
+ },
+ "build": "a7s3_501",
+ "mechanism": "s3_camid.c levels 18/19/20 (W18/W19/W20): 31 sites in first PT_LOAD (1 support byte + 30 .rodata choice words), 4 u16 items in .data.rel.ro, 1 .bss inhibit byte, all or none; 100% volatile RAM-only",
+ "class_column": {
+  "column": 13,
+  "copied_from_column": 1,
+  "leaf_descriptor": "0x58a03d8"
+ },
+ "support": {
+  "property": "0x5c7",
+  "table_entry": "0x5577ae0",
+  "function": "0x29028fc",
+  "array": "0x4a33cb0",
+  "site": "0x4a33cb1"
+ },
+ "inhibit_state": {
+  "va": "0x7f83a3e",
+  "getter": "0x28a9d3c",
+  "vfn": "0x1c384d0",
+  "vfn_table": "0x50795c0"
+ },
+ "code_guards": [
+  {
+   "va": "0x0",
+   "len": 16,
+   "stock": "7f454c46020101030000000000000000",
+   "what": "code guard"
+  },
+  {
+   "va": "0x17f83f0",
+   "len": 16,
+   "stock": "600d029001288fb920f900f000a01a91",
+   "what": "code guard"
+  },
+  {
+   "va": "0x29028fc",
+   "len": 16,
+   "stock": "1f00026be303202ae2a79f1a437c436a",
+   "what": "support lookup function"
+  },
+  {
+   "va": "0x290290c",
+   "len": 16,
+   "stock": "4000005423c86038e003032ac0035fd6",
+   "what": "support lookup function"
+  },
+  {
+   "va": "0x3f9ee90",
+   "len": 6,
+   "stock": "000000000000",
+   "what": "guard before"
+  },
+  {
+   "va": "0x3f9ee98",
+   "len": 8,
+   "stock": "0000000000000000",
+   "what": "guard after"
+  },
+  {
+   "va": "0x3f9ef10",
+   "len": 6,
+   "stock": "000000000000",
+   "what": "guard before"
+  },
+  {
+   "va": "0x3f9ef18",
+   "len": 8,
+   "stock": "0000000000000000",
+   "what": "guard after"
+  },
+  {
+   "va": "0x3f9ef90",
+   "len": 6,
+   "stock": "000000000000",
+   "what": "guard before"
+  },
+  {
+   "va": "0x3f9ef98",
+   "len": 8,
+   "stock": "0000000000000000",
+   "what": "guard after"
+  },
+  {
+   "va": "0x3f9f010",
+   "len": 6,
+   "stock": "000000000000",
+   "what": "guard before"
+  },
+  {
+   "va": "0x3f9f018",
+   "len": 8,
+   "stock": "0000000000000000",
+   "what": "guard after"
+  },
+  {
+   "va": "0x3f9f090",
+   "len": 6,
+   "stock": "000000000000",
+   "what": "guard before"
+  },
+  {
+   "va": "0x3f9f098",
+   "len": 8,
+   "stock": "0000000000000000",
+   "what": "guard after"
+  },
+  {
+   "va": "0x3f9f110",
+   "len": 6,
+   "stock": "000000000000",
+   "what": "guard before"
+  },
+  {
+   "va": "0x3f9f118",
+   "len": 8,
+   "stock": "0000000000000000",
+   "what": "guard after"
+  },
+  {
+   "va": "0x3f9f190",
+   "len": 6,
+   "stock": "000000000000",
+   "what": "guard before"
+  },
+  {
+   "va": "0x3f9f198",
+   "len": 8,
+   "stock": "0000000000000000",
+   "what": "guard after"
+  },
+  {
+   "va": "0x3f9f210",
+   "len": 6,
+   "stock": "000000000000",
+   "what": "guard before"
+  },
+  {
+   "va": "0x3f9f218",
+   "len": 8,
+   "stock": "0000000000000000",
+   "what": "guard after"
+  },
+  {
+   "va": "0x3f9f290",
+   "len": 6,
+   "stock": "000000000000",
+   "what": "guard before"
+  },
+  {
+   "va": "0x3f9f298",
+   "len": 8,
+   "stock": "0000000000000000",
+   "what": "guard after"
+  },
+  {
+   "va": "0x3f9f310",
+   "len": 6,
+   "stock": "000000000000",
+   "what": "guard before"
+  },
+  {
+   "va": "0x3f9f318",
+   "len": 8,
+   "stock": "0000000000000000",
+   "what": "guard after"
+  },
+  {
+   "va": "0x3f9f390",
+   "len": 6,
+   "stock": "000000000000",
+   "what": "guard before"
+  },
+  {
+   "va": "0x3f9f398",
+   "len": 8,
+   "stock": "0000000000000000",
+   "what": "guard after"
+  },
+  {
+   "va": "0x3f9f410",
+   "len": 6,
+   "stock": "000000000000",
+   "what": "guard before"
+  },
+  {
+   "va": "0x3f9f418",
+   "len": 8,
+   "stock": "0000000000000000",
+   "what": "guard after"
+  },
+  {
+   "va": "0x3f9f490",
+   "len": 6,
+   "stock": "000000000000",
+   "what": "guard before"
+  },
+  {
+   "va": "0x3f9f498",
+   "len": 8,
+   "stock": "0000000000000000",
+   "what": "guard after"
+  },
+  {
+   "va": "0x3f9f510",
+   "len": 6,
+   "stock": "000000000000",
+   "what": "guard before"
+  },
+  {
+   "va": "0x3f9f518",
+   "len": 8,
+   "stock": "0000000000000000",
+   "what": "guard after"
+  },
+  {
+   "va": "0x3f9f590",
+   "len": 6,
+   "stock": "000000000000",
+   "what": "guard before"
+  },
+  {
+   "va": "0x3f9f598",
+   "len": 8,
+   "stock": "0000000000000000",
+   "what": "guard after"
+  },
+  {
+   "va": "0x3f9f610",
+   "len": 6,
+   "stock": "000000000000",
+   "what": "guard before"
+  },
+  {
+   "va": "0x3f9f618",
+   "len": 8,
+   "stock": "0000000000000000",
+   "what": "guard after"
+  },
+  {
+   "va": "0x3f9f690",
+   "len": 6,
+   "stock": "000000000000",
+   "what": "guard before"
+  },
+  {
+   "va": "0x3f9f698",
+   "len": 8,
+   "stock": "0000000000000000",
+   "what": "guard after"
+  },
+  {
+   "va": "0x3f9f710",
+   "len": 6,
+   "stock": "000000000000",
+   "what": "guard before"
+  },
+  {
+   "va": "0x3f9f718",
+   "len": 8,
+   "stock": "0000000000000000",
+   "what": "guard after"
+  },
+  {
+   "va": "0x3f9f790",
+   "len": 6,
+   "stock": "000000000000",
+   "what": "guard before"
+  },
+  {
+   "va": "0x3f9f798",
+   "len": 8,
+   "stock": "0000000000000000",
+   "what": "guard after"
+  },
+  {
+   "va": "0x3f9f810",
+   "len": 6,
+   "stock": "000000000000",
+   "what": "guard before"
+  },
+  {
+   "va": "0x3f9f818",
+   "len": 8,
+   "stock": "0000000000000000",
+   "what": "guard after"
+  },
+  {
+   "va": "0x3f9f890",
+   "len": 6,
+   "stock": "000000000000",
+   "what": "guard before"
+  },
+  {
+   "va": "0x3f9f898",
+   "len": 8,
+   "stock": "0000000000000000",
+   "what": "guard after"
+  },
+  {
+   "va": "0x3f9f910",
+   "len": 6,
+   "stock": "000000000000",
+   "what": "guard before"
+  },
+  {
+   "va": "0x3f9f918",
+   "len": 8,
+   "stock": "0000000000000000",
+   "what": "guard after"
+  },
+  {
+   "va": "0x3f9f990",
+   "len": 6,
+   "stock": "000000000000",
+   "what": "guard before"
+  },
+  {
+   "va": "0x3f9f998",
+   "len": 8,
+   "stock": "0000000000000000",
+   "what": "guard after"
+  },
+  {
+   "va": "0x3f9fa10",
+   "len": 6,
+   "stock": "000000000000",
+   "what": "guard before"
+  },
+  {
+   "va": "0x3f9fa18",
+   "len": 8,
+   "stock": "0000000000000000",
+   "what": "guard after"
+  },
+  {
+   "va": "0x3f9fa90",
+   "len": 6,
+   "stock": "000000000000",
+   "what": "guard before"
+  },
+  {
+   "va": "0x3f9fa98",
+   "len": 8,
+   "stock": "0000000000000000",
+   "what": "guard after"
+  },
+  {
+   "va": "0x3f9fb10",
+   "len": 6,
+   "stock": "000000000000",
+   "what": "guard before"
+  },
+  {
+   "va": "0x3f9fb18",
+   "len": 8,
+   "stock": "0000000000000000",
+   "what": "guard after"
+  },
+  {
+   "va": "0x3fb6090",
+   "len": 6,
+   "stock": "000000000000",
+   "what": "guard before"
+  },
+  {
+   "va": "0x3fb6098",
+   "len": 8,
+   "stock": "0000000000000000",
+   "what": "guard after"
+  },
+  {
+   "va": "0x3fb6110",
+   "len": 6,
+   "stock": "000000000000",
+   "what": "guard before"
+  },
+  {
+   "va": "0x3fb6118",
+   "len": 8,
+   "stock": "0000000000000000",
+   "what": "guard after"
+  },
+  {
+   "va": "0x3fb6190",
+   "len": 6,
+   "stock": "000000000000",
+   "what": "guard before"
+  },
+  {
+   "va": "0x3fb6198",
+   "len": 8,
+   "stock": "0000000000000000",
+   "what": "guard after"
+  },
+  {
+   "va": "0x3fba090",
+   "len": 6,
+   "stock": "000000000000",
+   "what": "guard before"
+  },
+  {
+   "va": "0x3fba098",
+   "len": 8,
+   "stock": "0000000000000000",
+   "what": "guard after"
+  },
+  {
+   "va": "0x4a33cb0",
+   "len": 1,
+   "stock": "01",
+   "what": "support array, choice 0"
+  },
+  {
+   "va": "0x4a33cb2",
+   "len": 3,
+   "stock": "010101",
+   "what": "support array, choices 2..4"
+  }
+ ],
+ "not_checked": [
+  "on a physical A7S III camera (OFFLINE-EMULATED ONLY)",
+  "live initial .bss value of 0x7f83a3e on hardware (verified via W18 read-only check)",
+  "clip naming output and Backup behavior across power cycles"
+ ],
+ "patches": [
+  {
+   "binary": "appFw.so",
+   "kind": "rodata",
+   "file_off": "0x4a33cb1",
+   "va": "0x4a33cb1",
+   "old": "00",
+   "new": "01",
+   "code": false,
+   "note": "support array of property 0x5c7, choice 1 (Cam ID + Reel#)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x58b01c6",
+   "va": "0x58c01c6",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "item 0xda Cam ID + Reel# Settings"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x5879a3e",
+   "va": "0x5889a3e",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "item 0xdb Camera ID"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x5876466",
+   "va": "0x5886466",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "item 0xdc Reel Number"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x58a3806",
+   "va": "0x58b3806",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "item 0xdd Camera Position"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x7f83a3e",
+   "old": "01",
+   "new": "00",
+   "code": false,
+   "note": "state byte read by choice 1 inhibit fn 0x1c384d0 (non-zero = greyed)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "rodata",
+   "file_off": "0x3fba096",
+   "va": "0x3fba096",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "File Name Format 0x58a5af0 record 1 (opt 709)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "rodata",
+   "file_off": "0x3f9ee96",
+   "va": "0x3f9ee96",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x58899f8 record 0 (opt 713)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "rodata",
+   "file_off": "0x3f9ef16",
+   "va": "0x3f9ef16",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x58899f8 record 1 (opt 714)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "rodata",
+   "file_off": "0x3f9ef96",
+   "va": "0x3f9ef96",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x58899f8 record 2 (opt 715)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "rodata",
+   "file_off": "0x3f9f016",
+   "va": "0x3f9f016",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x58899f8 record 3 (opt 716)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "rodata",
+   "file_off": "0x3f9f096",
+   "va": "0x3f9f096",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x58899f8 record 4 (opt 717)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "rodata",
+   "file_off": "0x3f9f116",
+   "va": "0x3f9f116",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x58899f8 record 5 (opt 718)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "rodata",
+   "file_off": "0x3f9f196",
+   "va": "0x3f9f196",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x58899f8 record 6 (opt 719)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "rodata",
+   "file_off": "0x3f9f216",
+   "va": "0x3f9f216",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x58899f8 record 7 (opt 720)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "rodata",
+   "file_off": "0x3f9f296",
+   "va": "0x3f9f296",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x58899f8 record 8 (opt 721)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "rodata",
+   "file_off": "0x3f9f316",
+   "va": "0x3f9f316",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x58899f8 record 9 (opt 722)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "rodata",
+   "file_off": "0x3f9f396",
+   "va": "0x3f9f396",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x58899f8 record 10 (opt 723)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "rodata",
+   "file_off": "0x3f9f416",
+   "va": "0x3f9f416",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x58899f8 record 11 (opt 724)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "rodata",
+   "file_off": "0x3f9f496",
+   "va": "0x3f9f496",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x58899f8 record 12 (opt 725)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "rodata",
+   "file_off": "0x3f9f516",
+   "va": "0x3f9f516",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x58899f8 record 13 (opt 726)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "rodata",
+   "file_off": "0x3f9f596",
+   "va": "0x3f9f596",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x58899f8 record 14 (opt 727)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "rodata",
+   "file_off": "0x3f9f616",
+   "va": "0x3f9f616",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x58899f8 record 15 (opt 728)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "rodata",
+   "file_off": "0x3f9f696",
+   "va": "0x3f9f696",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x58899f8 record 16 (opt 729)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "rodata",
+   "file_off": "0x3f9f716",
+   "va": "0x3f9f716",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x58899f8 record 17 (opt 730)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "rodata",
+   "file_off": "0x3f9f796",
+   "va": "0x3f9f796",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x58899f8 record 18 (opt 731)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "rodata",
+   "file_off": "0x3f9f816",
+   "va": "0x3f9f816",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x58899f8 record 19 (opt 732)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "rodata",
+   "file_off": "0x3f9f896",
+   "va": "0x3f9f896",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x58899f8 record 20 (opt 733)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "rodata",
+   "file_off": "0x3f9f916",
+   "va": "0x3f9f916",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x58899f8 record 21 (opt 734)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "rodata",
+   "file_off": "0x3f9f996",
+   "va": "0x3f9f996",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x58899f8 record 22 (opt 735)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "rodata",
+   "file_off": "0x3f9fa16",
+   "va": "0x3f9fa16",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x58899f8 record 23 (opt 736)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "rodata",
+   "file_off": "0x3f9fa96",
+   "va": "0x3f9fa96",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x58899f8 record 24 (opt 737)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "rodata",
+   "file_off": "0x3f9fb16",
+   "va": "0x3f9fb16",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x58899f8 record 25 (opt 738)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "rodata",
+   "file_off": "0x3fb6096",
+   "va": "0x3fb6096",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera Position 0x58b37c0 record 0 (opt 739)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "rodata",
+   "file_off": "0x3fb6116",
+   "va": "0x3fb6116",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera Position 0x58b37c0 record 1 (opt 740)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "rodata",
+   "file_off": "0x3fb6196",
+   "va": "0x3fb6196",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera Position 0x58b37c0 record 2 (opt 741)"
+  }
+ ]
+}
