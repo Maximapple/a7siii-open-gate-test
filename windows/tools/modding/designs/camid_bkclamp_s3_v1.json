@@ -1,0 +1,161 @@
+{
+ "design": "camid_bkclamp_s3_v1",
+ "build": "a7s3_501",
+ "camera": "A7S III (ILCE-7SM3), firmware 5.01",
+ "title": "Backup-only clamp for Cam ID + Reel# (OFFLINE-EMULATED ONLY, NOT YET RUN ON PHYSICAL HARDWARE): clamps BKID 0x02cf173e (0/1 -> 2 OFF) and BKID 0x02cf02a7 (1+ -> 0 Standard) for the two known callers while leaving live RAM untouched; mutually excluded with bkclamp3_s3_v1",
+ "source": "own design (ported from camid_bkclamp_zv_v1 after bkclamp3_s3_v1)",
+ "artifact_sha256": {
+  "appFw.so": "eba89299273542e9de89d64f3bd380114b2b9df67a246a6927cd7a83f2043781"
+ },
+ "hooks": [
+  "0x16d9100"
+ ],
+ "ram": [
+  "0x8ea2010",
+  "0x8ea2020"
+ ],
+ "window": [
+  "0x16b1210",
+  "0x16b12d0"
+ ],
+ "bkids": [
+  "0x2cf173e",
+  "0x2cf02a7"
+ ],
+ "exclusive_with": [
+  "bkclamp3_s3_v1"
+ ],
+ "callers": [
+  "0x301ee7c",
+  "0x35b5d54"
+ ],
+ "slots": [
+  "0x8ea2010",
+  "0x8ea2018"
+ ],
+ "patches": [
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x16b1210",
+   "va": "0x16b1210",
+   "old": "305f7a0500000000010100006c010000",
+   "new": "220500b4cfe78252ef59a0723f000f6b",
+   "code": true,
+   "note": "camid_bkclamp chunk (dead .rela.dyn ABS64 records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x16b1220",
+   "va": "0x16b1220",
+   "old": "000000000000000000617a0500000000",
+   "new": "c10000544e004039df09007142040054",
+   "code": true,
+   "note": "camid_bkclamp chunk (dead .rela.dyn ABS64 records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x16b1230",
+   "va": "0x16b1230",
+   "old": "010100006c0100000000000000000000",
+   "new": "5000805208000014ef548052ef59a072",
+   "code": true,
+   "note": "camid_bkclamp chunk (dead .rela.dyn ABS64 records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x16b1240",
+   "va": "0x16b1240",
+   "old": "d8627a0500000000010100006c010000",
+   "new": "3f000f6b810300544e0040394e0300b4",
+   "code": true,
+   "note": "camid_bkclamp chunk (dead .rela.dyn ABS64 records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x16b1250",
+   "va": "0x16b1250",
+   "old": "0000000000000000a8647a0500000000",
+   "new": "100080520f000010914a8252712da072",
+   "code": true,
+   "note": "camid_bkclamp chunk (dead .rela.dyn ABS64 records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x16b1260",
+   "va": "0x16b1260",
+   "old": "010100006c0100000000000000000000",
+   "new": "ef0111cbce030fcb91cf9d523160a072",
+   "code": true,
+   "note": "camid_bkclamp chunk (dead .rela.dyn ABS64 records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x16b1270",
+   "va": "0x16b1270",
+   "old": "78667a0500000000010100006c010000",
+   "new": "df0111eb0001005491aa8b52716ba072",
+   "code": true,
+   "note": "camid_bkclamp chunk (dead .rela.dyn ABS64 records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x16b1280",
+   "va": "0x16b1280",
+   "old": "000000000000000048687a0500000000",
+   "new": "df0111eb8101005491bf03b031620091",
+   "code": true,
+   "note": "camid_bkclamp chunk (dead .rela.dyn ABS64 records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x16b1290",
+   "va": "0x16b1290",
+   "old": "010100006c0100000000000000000000",
+   "new": "0300001491bf03b0314200914e0040f9",
+   "code": true,
+   "note": "camid_bkclamp chunk (dead .rela.dyn ABS64 records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x16b12a0",
+   "va": "0x16b12a0",
+   "old": "186a7a0500000000010100006c010000",
+   "new": "cefd48d3cedd78d3ce0110aa2e0200f9",
+   "code": true,
+   "note": "camid_bkclamp chunk (dead .rela.dyn ABS64 records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x16b12b0",
+   "va": "0x16b12b0",
+   "old": "0000000000000000e86b7a0500000000",
+   "new": "e20311aa901702d0939f001400000000",
+   "code": true,
+   "note": "camid_bkclamp chunk (dead .rela.dyn ABS64 records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-hook",
+   "file_off": "0x16d9100",
+   "va": "0x16d9100",
+   "old": "501602d0",
+   "new": "4460ff17",
+   "code": true,
+   "note": "hook_camid_bkclamp_backup_write_stub"
+  }
+ ],
+ "not_checked": [
+  "on a physical A7S III camera (OFFLINE-EMULATED ONLY)"
+ ]
+}

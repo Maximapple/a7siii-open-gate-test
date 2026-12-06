@@ -437,8 +437,8 @@ def main():
     lm_sites = [e for e in lm_t if e[2] == 1]
     all_sites = lm_sites + ld_sites
     NS = len(all_sites)
-    check(NS == 36 and len(lm_sites) == 31 and len(ld_sites) == 5,
-          "design: %d total sites (1 support + 30 .rodata records in mp_lm, 4 data items + 1 .bss state in mp_ld)" % NS)
+    check(NS == 38 and len(lm_sites) == 33 and len(ld_sites) == 5,
+          "design: %d total sites (2 code skips + 1 support + 30 .rodata records in mp_lm, 4 data items + 1 .bss state in mp_ld)" % NS)
 
     applied = with_sites(stock, all_sites, "changed")
     applied_patch = {va: ch[:n] for va, n, _, _, ch in all_sites}
@@ -456,7 +456,7 @@ def main():
           "W19 apply: exactly %d pwrite64 writes to /proc/self/mem at sites only" % NS)
     check([w[0] for w in r1.writes[:len(lm_sites)]] == [va for va, *_ in lm_sites]
           and [w[0] for w in r1.writes[len(lm_sites):]] == [va for va, *_ in ld_sites],
-          "W19 apply: mp_lm (31 .rodata sites incl. support byte) written before mp_ld (4 items + 1 .bss state)")
+          "W19 apply: mp_lm (33 sites incl. 2 code skips + support byte) written before mp_ld (4 items + 1 .bss state)")
     arr_after = bytes(r1.mu.mem_read(BASE + ARRAY, 5))
     check(arr_after == bytes([1, 1, 1, 1, 1]), "W19 apply: support array became { 1, 1, 1, 1, 1 }")
 
