@@ -202,6 +202,27 @@
     "ibis-roll-lock-putback"
    ],
    "text": "Put the 4-Axis IBIS Roll Lock words back to stock 5-axis IBIS (r17)."
+  },
+  {
+   "name": "Camera ID / Reel# check (read-only)",
+   "args": [
+    "camid-check"
+   ],
+   "text": "READ-ONLY check (W18) for camid_s3_v1: inspects guards and all 36 Camera ID / Reel# sites. Zero writes."
+  },
+  {
+   "name": "Camera ID / Reel# apply (offline-emulated)",
+   "args": [
+    "camid"
+   ],
+   "text": "OPTIONAL (OFFLINE-EMULATED ONLY, NOT YET RUN ON PHYSICAL HARDWARE): camid_s3_v1 (W18 check, W19 apply 36 sites in appFw.so). Enables Camera ID, Reel Number, Camera Position, Cam ID + Reel# Settings and File Name Format 'Cam ID + Reel#'."
+  },
+  {
+   "name": "Camera ID / Reel# putback",
+   "args": [
+    "camid-putback"
+   ],
+   "text": "Put camid_s3_v1 back to stock (W20). Switch File Name Format back to Standard first."
   }
  ],
  "boxes": [
@@ -279,6 +300,14 @@
    ],
    "default": false,
    "text": "With an open-gate or screen apply/putback: also lock IBIS Roll axis (r16/r17, 4-axis Pitch/Yaw/X/Y only). OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE."
+  },
+  {
+   "name": "Camera ID / Reel# (camid_s3_v1, offline-emulated)",
+   "args": [
+    "--camid"
+   ],
+   "default": false,
+   "text": "Combine camid_s3_v1 (W19 apply, W20 put back) with an open-gate apply/put back. Offline-emulated only; NOT yet run on physical hardware."
   }
  ],
  "extra": [
@@ -291,7 +320,8 @@
   "--animal-eye-af",
   "--ddxbase",
   "--big6",
-  "--ibis-roll-lock"
+  "--ibis-roll-lock",
+  "--camid"
  ],
  "modes": [
   {
