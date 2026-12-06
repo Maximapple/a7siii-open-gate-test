@@ -1,0 +1,10 @@
+=== ceiiso_s3_v1 Unicorn Emulation (OFFLINE-EMULATED ONLY) ===
+1. t40 stock check: PASS (READY, O_RDONLY, 0 writes)
+2. t41 apply: PASS (1 live pointer write = lo + 0x5172aa8)
+3. ASLR relocation base portability check: PASS
+4. t40 post-apply check: PASS (APPLIED)
+5. t41 re-apply idempotency: PASS (0 writes)
+6. t42 put back: PASS (restores 0, bit-exact)
+7. t42 stock idempotency: PASS (0 writes)
+8. guard & slot tampering refusals: PASS (0 writes)
+9. unseen-write rollback: PASS (restored 0)

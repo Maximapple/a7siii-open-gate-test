@@ -188,6 +188,27 @@
     "--big6-putback"
    ],
    "text": "Put back the Big 6 step (G38, big6_s3_v1): HOME leaves the movie custom-key lists. Set the key back to another function first. A battery pull (10 seconds) or the power switch does the same."
+  },
+  {
+   "name": "Cine EI check (read-only)",
+   "args": [
+    "cineei-check"
+   ],
+   "text": "READ-ONLY check (o40, t40, i36) for cineei2_s3_v1, ceiiso_s3_v1 and bkclamp3_s3_v1. Zero memory writes."
+  },
+  {
+   "name": "Cine EI apply (offline-emulated)",
+   "args": [
+    "cineei"
+   ],
+   "text": "OFFLINE-EMULATED ONLY (NOT YET RUN ON PHYSICAL HARDWARE): unlock Cine EI / Cine EI Quick, Base ISO (800 / 12800), Exposure Index, Base ISO force rule and Backup clamp (o40/t40/i36 check, o41/t41/i37 apply)."
+  },
+  {
+   "name": "Cine EI put back",
+   "args": [
+    "cineei-putback"
+   ],
+   "text": "Put Cine EI suite back to stock (i38, t42, o42). Set Log Shooting to Off first or cold boot (10s battery pull)."
   }
  ],
  "boxes": [
@@ -257,6 +278,14 @@
    ],
    "default": false,
    "text": "One more step at the very end of an apply (G37), or its put back first (G38): Sony's HOME function on the movie custom keys (MENU > Setup > Custom Key, movie, a key other than C3 > HOME). In movie that key opens Sony's Big 6 Home Screen; the same key, or the dial on stills, leaves it. Three bytes of the custom-key table; works with every state. Built and emulated (30/30 on the A7S III's own firmware); NOT RUN ON AN A7S III yet. The same three bytes work on an A7 IV (confirmed in full). The A7S III's Home opener is the A7 IV's code byte for byte."
+  },
+  {
+   "name": "Cine EI suite (offline-emulated)",
+   "args": [
+    "--cineei"
+   ],
+   "default": false,
+   "text": "Combine Cine EI suite (cineei2 + ceiiso + bkclamp3: o40/t40/i36/o41/t41/i37 apply, i38/t42/o42 put back) with an open-gate apply/put back. Offline-emulated only; NOT yet run on physical hardware."
   }
  ],
  "extra": [
@@ -268,7 +297,8 @@
   "--lim28-off",
   "--animal-eye-af",
   "--ddxbase",
-  "--big6"
+  "--big6",
+  "--cineei"
  ],
  "modes": [
   {

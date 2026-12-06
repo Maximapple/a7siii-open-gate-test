@@ -1,0 +1,10 @@
+=== cineei2_s3_v1 Unicorn Emulation (OFFLINE-EMULATED ONLY) ===
+1. o40 stock check: PASS (READY, O_RDONLY, 0 writes)
+2. o41 apply: PASS (264 writes)
+3. bk4 island ARM64 execution (0x26c90b0 & 0x26c90ec): PASS (zero-store const_one redirect)
+4. o40 post-apply check: PASS (APPLIED)
+5. o41 re-apply idempotency: PASS (0 writes)
+6. o42 put back (with live Log=3 clamped to 1): PASS (266 writes, bit-exact restore)
+7. o42 stock putback idempotency: PASS (0 writes)
+8. O_EXCL / maps / guard / undo refusals: PASS (0 writes)
+9. Fault-injection rollback (9 sample indices + unseen hook write): PASS
