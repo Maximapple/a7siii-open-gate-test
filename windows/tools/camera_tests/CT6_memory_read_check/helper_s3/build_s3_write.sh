@@ -96,6 +96,10 @@ fi
 for L in 16 17; do
   "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_ibisroll_s3_v1.h"' readcheck.c "$SEN" -o "$H/libJit_s3_r$L.so"
 done
+# De-Squeeze Display menu (dsqmenu_s3_v1, OFFLINE-EMULATED ONLY): M36 check, M37 apply, M38 put back.
+for L in 36 37 38; do
+  "${CC[@]}" -DLEVEL=$L '-DPB_H="expected_pb_dsqmenu_s3_v1.h"' readcheck.c -o "$H/libJit_s3_dsqmenu$L.so"
+done
 cd "$H"
 hash_file() {
   if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi
@@ -104,5 +108,5 @@ if [ "${1:-}" = "--only-ddxbase" ]; then
   for N in B15 E16 E17 B16 B17; do echo "$(hash_file libJit_s3_$N.so) $(wc -c < libJit_s3_$N.so | tr -d ' ') step $N"; done
 else
   for L in 5 6 16 17 19 20; do echo "$(hash_file libJit_s3_L$L.so) $(wc -c < libJit_s3_L$L.so | tr -d ' ') level $L"; done
-  for N in S16 S17 C19 C20 N19 H5 H6 D16 D17 K16 K17 K19 K20 J19 R19 R20 N16 N17 V16 V17 Y16 Y17 U16 U17 Z16 Z17 A16 A17 A19 A20 B15 E16 E17 B16 B17 G36 G37 G38 r16 r17; do echo "$(hash_file libJit_s3_$N.so) $(wc -c < libJit_s3_$N.so | tr -d ' ') step $N"; done
+  for N in S16 S17 C19 C20 N19 H5 H6 D16 D17 K16 K17 K19 K20 J19 R19 R20 N16 N17 V16 V17 Y16 Y17 U16 U17 Z16 Z17 A16 A17 A19 A20 B15 E16 E17 B16 B17 G36 G37 G38 r16 r17 dsqmenu36 dsqmenu37 dsqmenu38; do echo "$(hash_file libJit_s3_$N.so) $(wc -c < libJit_s3_$N.so | tr -d ' ') step $N"; done
 fi

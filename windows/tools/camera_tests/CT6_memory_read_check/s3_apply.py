@@ -112,7 +112,9 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          # Big 6 Home Screen (big6_s3_v1, kit 1.0): built and emulated, NOT RUN ON AN A7S III yet
          "big6": ("G37",), "big6-putback": ("G38",),
          # 4-Axis Anamorphic IBIS Roll Lock (ibisroll_s3_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
-         "ibis-roll-lock": ("r16",), "ibis-roll-lock-putback": ("r17",)}
+         "ibis-roll-lock": ("r16",), "ibis-roll-lock-putback": ("r17",),
+         # De-Squeeze Display menu (dsqmenu_s3_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE; 100% volatile RAM-only)
+         "dsqmenu-check": ("M36",), "dsqmenu": ("M36", "M37"), "dsqmenu-putback": ("M38",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 ANIMAL_EYE_STATES = ("animal-eye-af", "animal-eye-af-putback")
@@ -139,6 +141,7 @@ def big6_argv(argv):
 
 
 IBISROLL_STATES = ("ibis-roll-lock", "ibis-roll-lock-putback")
+DSQ_STATES = ("dsqmenu-check", "dsqmenu", "dsqmenu-putback")
 FIT_4224 = s3_run.FIT_4224
 
 
@@ -342,9 +345,9 @@ def engine(name="one_session"):
 
 def plan_for(steps, applying):
     """The steps of one session: an apply (or screen) starts with the read-only check, the READY gate in the same connection.
-    Steps that start with their own read-only check (B15) skip the generic check so they can run on top of an applied open-gate state; so
+    Steps that start with their own read-only check (B15, M36) skip the generic check so they can run on top of an applied open-gate state; so
     does the Big 6 step alone (G37 checks its own three bytes and refuses any other value)."""
-    return (("check",) if applying and steps[0] not in ("B15", "G37") else ()) + tuple(steps)
+    return (("check",) if applying and steps[0] not in ("B15", "G37", "M36") else ()) + tuple(steps)
 
 
 def offline(mode, plan, one):
@@ -470,10 +473,10 @@ def main():
     if a.ddxbase and not state:
         raise SystemExit("--ddxbase goes with an open-gate apply or put back (use ddxbase / ddxbase-putback standalone). Nothing was sent.")
     any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
-    if a.big6 and a.what == "ddxbase-check":
-        raise SystemExit("ddxbase-check is read-only; --big6 goes with a write form. Nothing was sent.")
-    if (any_nr or a.animal_eye_af or a.ibis_roll_lock) and a.what == "ddxbase-check":
-        raise SystemExit("ddxbase-check is read-only; write flags apply to write forms only. Nothing was sent.")
+    if a.big6 and a.what in ("ddxbase-check", "dsqmenu-check"):
+        raise SystemExit("%s is read-only; --big6 goes with a write form. Nothing was sent." % a.what)
+    if (any_nr or a.animal_eye_af or a.ibis_roll_lock) and a.what in ("ddxbase-check", "dsqmenu-check"):
+        raise SystemExit("%s is read-only; write flags apply to write forms only. Nothing was sent." % a.what)
     with_screen = state and not a.no_screen
     if state and with_screen:
         steps = steps + STEPS["screen"] if a.what in APPLIES else STEPS["screen-putback"] + steps
@@ -481,7 +484,7 @@ def main():
         steps = tuple({"L19": "N19", "K19": "J19"}.get(k, k) for k in steps)
     if a.rate300:
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6", "ibis-roll-lock")
+    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6", "ibis-roll-lock", "dsqmenu")
     if a.ddxbase:
         steps = steps + STEPS["ddxbase"] if a.what in APPLIES else STEPS["ddxbase-putback"] + steps
     if a.what in NR_STATES:
@@ -518,6 +521,8 @@ def main():
     say()
     if a.what == "ddxbase-check":
         say("This is READ-ONLY (zero memory writes): it checks all 4 guards, 39 cave words and 1 commit word of ddxbase_s3_v1.")
+    elif a.what == "dsqmenu-check":
+        say("This is READ-ONLY (zero memory writes): it checks all appFw.so sites, guards, pointers, RB-trees and the 5608-byte code+rows block of dsqmenu_s3_v1.")
     else:
         say("This WRITES into the running camera's memory (not its firmware, not its settings).")
     if a.what in DDX_STATES or a.ddxbase:
@@ -525,6 +530,11 @@ def main():
         say("  The identical IMX510 mechanism was hardware-proven on ZV-E1 2.02 (ArcaneLantern/zve1-open-gate-test#34).")
         say("  Atomic 2-step build in cpapp-b.bin RAM: step 1 writes 39 cave words at 0xae3f40..0xae3fdc (E16), step 2 writes 1 commit word at 0x7abe34 (B16).")
         say("  Putback restores 0x7abe34 first (B17), then zeroes the cave (E17). A 10-second battery pull also restores stock.")
+    if a.what in DSQ_STATES:
+        say("DE-SQUEEZE DISPLAY MENU (dsqmenu_s3_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.")
+        say("  100% volatile RAM-only (zero flash/NVRAM/Backup writes; 10-second battery pull returns to stock).")
+        say("  Adds Setup -> Display Option -> De-Squeeze Display (Off, 1.25x, 1.33x, 1.5x, 1.6x, 1.66x, 1.8x, 2.0x, 1.33x Turned),")
+        say("  movie & stills, assignable to a custom key; accounts for 4:3 rear LCD/EVF and 16:9 HDMI.")
     if a.what == "apply4224":
         say("THE 4224x2816 STATE HAS NOT RUN ON AN A7S III YET. Its first kit (output planes D16) froze in movie mode on an FX3 and a ZV-E1,")
         say("  and its dump here never reached the 4K mode: D16 left the HD layout over its memory block. This kit uses N16 instead (the HD")
@@ -549,6 +559,8 @@ def main():
         say("  Steps A16 (cpapp-b.bin) and A19 (appFw.so). Works standalone or together with open gate.")
     elif a.what in IBISROLL_STATES:
         say("4-Axis Anamorphic IBIS Roll Lock (ibisroll_s3_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.")
+    elif a.what in DSQ_STATES:
+        pass
     elif applying:
         if not new_state:
             say("The open-gate steps and the screen steps have worked on one A7S III (2026-11-22)." if a.what == "apply" else "This adds the two screen steps to an applied open-gate state.")
@@ -569,7 +581,7 @@ def main():
         say("Before you go on: dial on stills, a charged battery, and a camera that was cold booted and has not been in movie mode since.")
         say("(If this state is already applied in this power-on, its steps will say NOTHING TO DO: that is fine. If ANOTHER open-gate state is")
         say(" applied, the first step that meets it stops and writes nothing: put that state back, or pull the battery for 10 seconds, first.)")
-    elif a.what in NR_STATES or a.what in ANIMAL_EYE_STATES or a.what in IBISROLL_STATES:
+    elif a.what in NR_STATES or a.what in ANIMAL_EYE_STATES or a.what in IBISROLL_STATES or a.what in DSQ_STATES:
         say("Before you go on: dial on stills and a charged battery.")
     elif a.what in BIG6_STATES:
         say("Before you go on: a charged battery. It works on a stock camera or on top of an open-gate state of this kit.")
