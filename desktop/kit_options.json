@@ -202,6 +202,27 @@
     "ibis-roll-lock-putback"
    ],
    "text": "Put the 4-Axis IBIS Roll Lock words back to stock 5-axis IBIS (r17)."
+  },
+  {
+   "name": "Cine EI check (read-only)",
+   "args": [
+    "cineei-check"
+   ],
+   "text": "READ-ONLY check (o40, t40, i36) for cineei2_s3_v1, ceiiso_s3_v1 and bkclamp3_s3_v1. Zero memory writes."
+  },
+  {
+   "name": "Cine EI apply (offline-emulated)",
+   "args": [
+    "cineei"
+   ],
+   "text": "OFFLINE-EMULATED ONLY (NOT YET RUN ON PHYSICAL HARDWARE): unlock Cine EI / Cine EI Quick, Base ISO (800 / 12800), Exposure Index, Base ISO force rule and Backup clamp (o40/t40/i36 check, o41/t41/i37 apply)."
+  },
+  {
+   "name": "Cine EI put back",
+   "args": [
+    "cineei-putback"
+   ],
+   "text": "Put Cine EI suite back to stock (i38, t42, o42). Set Log Shooting to Off first or cold boot (10s battery pull)."
   }
  ],
  "boxes": [
@@ -279,6 +300,14 @@
    ],
    "default": false,
    "text": "With an open-gate or screen apply/putback: also lock IBIS Roll axis (r16/r17, 4-axis Pitch/Yaw/X/Y only). OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE."
+  },
+  {
+   "name": "Cine EI suite (offline-emulated)",
+   "args": [
+    "--cineei"
+   ],
+   "default": false,
+   "text": "Combine Cine EI suite (cineei2 + ceiiso + bkclamp3: o40/t40/i36/o41/t41/i37 apply, i38/t42/o42 put back) with an open-gate apply/put back. Offline-emulated only; NOT yet run on physical hardware."
   }
  ],
  "extra": [
@@ -291,7 +320,8 @@
   "--animal-eye-af",
   "--ddxbase",
   "--big6",
-  "--ibis-roll-lock"
+  "--ibis-roll-lock",
+  "--cineei"
  ],
  "modes": [
   {

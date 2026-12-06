@@ -108,11 +108,21 @@ WRITE_STEPS = {
     # r16 / r17: 4-Axis Anamorphic IBIS Roll Lock ibisroll_s3_v1 (5 words in cpapp-b.bin; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
     "r16": ("libJit_s3_r16.so", "080be0ecc99da8983cc3efce106012cff4fd68f4afb1132ab4904b6edc81b08e", "apply ibisroll_s3_v1 (4-Axis Anamorphic IBIS Roll Lock: disable Roll axis compensation, preserve Pitch/Yaw/X/Y; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
     "r17": ("libJit_s3_r17.so", "2f5d008a24316fb0210c9cbad6f9a07cc1dd643003a11e4ee072554653d0c1e5", "put back ibisroll_s3_v1 (restore stock 5-axis IBIS)"),
+    # Cine EI suite (cineei2_s3_v1 + ceiiso_s3_v1 + bkclamp3_s3_v1; offline-emulated only, NOT yet run on physical hardware)
+    "o40": ("libJit_s3_o40.so", "b2fa11e9bc11b286bfc17ae1d7310167d1ceea8f23438173416a9d2ad173029b", "check (read-only) cineei2_s3_v1: cave, BK4 hooks, predicates, UI, counters and spans; no write"),
+    "o41": ("libJit_s3_o41.so", "0f21f78ed1258272dbcd0d42ab88de72da75dd7c047ce2d9b0ee9143cc108437", "apply cineei2_s3_v1 (Cine EI / Cine EI Quick, Base ISO, Exposure Index, BK4 clamp)"),
+    "o42": ("libJit_s3_o42.so", "e606fd90bc83377e1388e96be11b46715b55b0de52e4679a95b12bf1db7acbdb", "put back cineei2_s3_v1 back to stock (clamp live Log Shooting <= 1 first)"),
+    "t40": ("libJit_s3_t40.so", "e6e8c1b9d5b0ba144d528e5a5c3ed6e506524b36759db17805ed67974c33c15e", "check (read-only) ceiiso_s3_v1: class map 0x5ac2c70 guards and OT_UUD slot 0x5ac2cd8; no write"),
+    "t41": ("libJit_s3_t41.so", "cb9e239b374cfbe42e5d0f6f966eba7f3479c4fbddfbd2ba84cea49a103e2503", "apply ceiiso_s3_v1 (force ISO to Base ISO in Cine EI: slot 0x5ac2cd8 := ALCIN_UUD)"),
+    "t42": ("libJit_s3_t42.so", "309c7a8f9ba27e73c8fe266d235f293fc674aa229868c63b2f30b45d12d8bd13", "put back ceiiso_s3_v1 (slot 0x5ac2cd8 := 0)"),
+    "i36": ("libJit_s3_i36.so", "a9462fc063458c82445a7431e69feed6db6ad012e4beedd3534660d23278dd28", "check (read-only) bkclamp3_s3_v1: Backup_write stub, funnel guards and clamp cave; no write"),
+    "i37": ("libJit_s3_i37.so", "57fbe42f1f3b0f75604269be639d66fa415b316c0ad5d99c6f2b7b6320ce22b9", "apply bkclamp3_s3_v1 (clamp Backup writes 0x02cf1020/1 low byte 2/3 -> 1 in private .bss)"),
+    "i38": ("libJit_s3_i38.so", "0f6e0282036cc1610f737eb92dc41af2843025fd755fe955ce4c7cccbe0af644", "put back bkclamp3_s3_v1 back to stock"),
 }
 # The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
 STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "r": 3100}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "r": 3100, "o": 5100, "t": 5200, "i": 5300}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_s3_native.py, the firmware's own fit)
 

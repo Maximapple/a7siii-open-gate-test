@@ -1,0 +1,123 @@
+{
+ "design": "ceiiso_s3_v1",
+ "build": "a7s3_501",
+ "camera": "ILCE-7SM3 (A7S III), firmware 5.01",
+ "status": "OFFLINE-EMULATED ONLY \u2014 NOT YET RUN ON PHYSICAL HARDWARE",
+ "title": "Cine EI forces ISO to Base ISO (addition to cineei2_s3_v1): class map slot for A7S III (OT_UUD col 13) gets the ALCIN_UUD slot pointer",
+ "source": "port of ZV-E1 ceiiso_zv_v1 (pr50)",
+ "artifact_sha256": {
+  "appFw.so": "eba89299273542e9de89d64f3bd380114b2b9df67a246a6927cd7a83f2043781"
+ },
+ "src_va": "0x5ac2c80",
+ "dst_va": "0x5ac2cd8",
+ "src_addend": "0x5172aa8",
+ "table_va": "0x5ac2c70",
+ "rule_object": "0x5116328",
+ "guards": [
+  {
+   "va": "0x5ac2c70",
+   "kind": "const",
+   "val": "0x0",
+   "col": 0
+  },
+  {
+   "va": "0x5ac2c78",
+   "kind": "lo+val",
+   "val": "0x5169918",
+   "col": 1
+  },
+  {
+   "va": "0x5ac2c80",
+   "kind": "lo+val",
+   "val": "0x5172aa8",
+   "col": 2
+  },
+  {
+   "va": "0x5ac2c88",
+   "kind": "const",
+   "val": "0x0",
+   "col": null
+  },
+  {
+   "va": "0x5ac2c90",
+   "kind": "const",
+   "val": "0x0",
+   "col": null
+  },
+  {
+   "va": "0x5ac2c98",
+   "kind": "const",
+   "val": "0x0",
+   "col": null
+  },
+  {
+   "va": "0x5ac2ca0",
+   "kind": "const",
+   "val": "0x0",
+   "col": null
+  },
+  {
+   "va": "0x5ac2ca8",
+   "kind": "const",
+   "val": "0x0",
+   "col": null
+  },
+  {
+   "va": "0x5ac2cb0",
+   "kind": "const",
+   "val": "0x0",
+   "col": null
+  },
+  {
+   "va": "0x5ac2cb8",
+   "kind": "const",
+   "val": "0x0",
+   "col": null
+  },
+  {
+   "va": "0x5ac2cc0",
+   "kind": "const",
+   "val": "0x0",
+   "col": null
+  },
+  {
+   "va": "0x5ac2cc8",
+   "kind": "const",
+   "val": "0x0",
+   "col": null
+  },
+  {
+   "va": "0x5ac2cd0",
+   "kind": "const",
+   "val": "0x0",
+   "col": null
+  },
+  {
+   "va": "0x5116328",
+   "kind": "lo+val",
+   "val": "0x5ac2c70",
+   "col": null
+  },
+  {
+   "va": "0x5116330",
+   "kind": "const",
+   "val": "0x77000003aa",
+   "col": null
+  }
+ ],
+ "patches": [
+  {
+   "binary": "appFw.so",
+   "kind": "D-ptr",
+   "va": "0x5ac2cd8",
+   "file_off": "0x5ab2cd8",
+   "old": "0000000000000000",
+   "new": "(appFw.so load base + 0x5172aa8) copied live from 0x5ac2c80",
+   "code": false,
+   "note": "class map slot 13 (OT_UUD) := ALCIN_UUD slot 2 (0x5ac2c80)"
+  }
+ ],
+ "not_checked": [
+  "on a physical A7S III camera"
+ ]
+}
