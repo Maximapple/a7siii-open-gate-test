@@ -72,6 +72,9 @@ How it got here:
 | `awb_fx2_putback.cmd` | Puts `awb_fx2_s3_v1` back (`O17`) to stock `cpapp-b.bin` instructions | Yes: memory only |
 | `playback_32_apply.cmd` | **New, offline-emulated only (not yet run on a physical A7S III).** Enables in-camera playback of 3840 × 2560 10-bit open-gate clips at native 3:2 aspect ratio on the 4:3 rear LCD/EVF and 16:9 HDMI (`a29`, `avdec32_s3_v2`; identical mechanism hardware-proven on FX3 7.02, FX3A 2.02, and FX30 6.01; also combinable with open-gate apply/putback via `--playback`) | **Yes: memory only** |
 | `playback_32_putback.cmd` | Puts the in-camera 3:2 playback fix back (`a30`, `avdec32_s3_v2`) | Yes: memory only |
+| `pal25_hevc422_check.cmd` | **READ-ONLY** check (`l36`) for `pal25_hevc_422_s3_v1`: verifies all 5 `appFw.so` guards (`0x0..0x10` + aligned pre/post guards) and both VPC sites (`0x357ffa0`, `0x35846c0`), zero writes | No |
+| `pal25_hevc422_apply.cmd` | **PAL 25p HEVC 4:2:2 10-bit (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE):** `l36` check + `l37` (`appFw.so` `PT_LOAD[0]` volatile COW `mprotect` + I/D-cache sync: `mov w0, #2` -> `mov w0, #7`, VPC `2 -> 7`), turning XAVC S 4K 25p 4:2:2 10-bit 140M into HEVC 4:2:2 10-bit while leaving sibling codecs unchanged. Can also be combined with an open-gate apply via `--pal25-hevc422`. **Card-speed note:** `libmpr.so` `RateCheck::Normal_HEVC_Long_4K` (`0x105794` -> GOT `0x303a80` -> table `0x3109f0`) lists `vq=14` (140M) rows `[14]`/`[15]` only for `fps_cls=3` (24p), with no stock `fps_cls=2` (25p) row, so 25p 140M returns `rate_class=0` unless the card-speed check is disabled or `norm_fps` maps `2 -> 3` | **Yes: memory only** |
+| `pal25_hevc422_putback.cmd` | Puts `pal25_hevc_422_s3_v1` back (`l38` restores `appFw.so` VPC `7 -> 2`) | Yes: memory only |
 
 Nothing in this kit writes to the camera's firmware or to its settings.
 
