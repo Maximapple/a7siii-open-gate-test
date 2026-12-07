@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "design": "awb_fx2_s3_v1",
+  "kind": "ram_words",
+  "camera": "ILCE-7SM3",
+  "firmware": "5.01",
+  "binary": "cpapp-b.bin",
+  "cpapp_base": "0x108000",
+  "artifact_sha256": "63122fceaeed8934258dba414bb215e4fc48631860eb6537e1b0c84cbe5d6843",
+  "status": "OFFLINE-EMULATED ONLY -- NOT YET RUN ON PHYSICAL HARDWARE",
+  "persistent_writes": false,
+  "cave_bytes": 0,
+  "values": {
+    "standard": 0,
+    "ambience": -1,
+    "white": 88,
+    "reference": "FX2 1.01 factory AWB priority (+0x930=88, +0x931=-1)"
+  },
+  "sites": [
+    {
+      "ram_address": "0x23f3d4",
+      "file_offset": "0x1373d4",
+      "old": "09d196f8",
+      "new": "09d14ff0",
+      "what": "bne 0x23f3ea + first half of mov.w r1, #0x58 (FX2 White +88)"
+    },
+    {
+      "ram_address": "0x23f3d8",
+      "file_offset": "0x1373d8",
+      "old": "301996f8",
+      "new": "580196f8",
+      "what": "second half of mov.w r1, #0x58 + first half of ldrb.w r3, [r6, #0x932]"
+    },
+    {
+      "ram_address": "0x23f3e0",
+      "file_offset": "0x1373e0",
+      "old": "96f83119",
+      "new": "4ff0ff01",
+      "what": "ldrb.w r1, [r6, #0x931] -> mov.w r1, #0xff (FX2 Ambience -1)"
+    }
+  ],
+  "guards": [
+    {
+      "ram_address": "0x23f3c4",
+      "file_offset": "0x1373c4",
+      "len": 16,
+      "bytes": "bbf1010fcdf81c80059307d0bbf1020f",
+      "what": "AWB priority prologue before White/Standard branch (0x23f3c4..0x23f3d4)"
+    },
+    {
+      "ram_address": "0x23f3dc",
+      "file_offset": "0x1373dc",
+      "len": 4,
+      "bytes": "323906e0",
+      "what": "ldrb.w r3 + b.n epilogue between White and Ambience sites (0x23f3dc..0x23f3e0)"
+    },
+    {
+      "ram_address": "0x23f3e4",
+      "file_offset": "0x1373e4",
+      "len": 16,
+      "bytes": "96f8333901e000210023d9f804b0f27c",
+      "what": "AWB priority Ambience/Standard epilogue after 0x23f3e0 (0x23f3e4..0x23f3f4)"
+    }
+  ]
+}
