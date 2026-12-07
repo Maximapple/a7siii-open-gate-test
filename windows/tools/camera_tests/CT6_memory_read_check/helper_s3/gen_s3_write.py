@@ -114,7 +114,9 @@ WORD_REGIONS = {"outsz2560_s3_v1": ((SIZE_TABLE,), ()),
                 "ddxbase_s3_commit_v1": (((0x7ABE34, 0x7ABE38),), ((0x7ABE24, 0x7ABE34), (0x7ABE38, 0x7ABE48))),
                 # 4-Axis Anamorphic IBIS Roll Lock (0x0097e968 Roll filter reset + 0x0097f454..0x0097f480 Roll getters)
                 "ibisroll_s3_v1": (((0x0097E968, 0x0097E96C), (0x0097F454, 0x0097F458), (0x0097F460, 0x0097F464), (0x0097F470, 0x0097F474), (0x0097F47C, 0x0097F480)),
-                                   ((0x0097E958, 0x0097E97C), (0x0097F444, 0x0097F490)))}
+                                   ((0x0097E958, 0x0097E97C), (0x0097F444, 0x0097F490))),
+                # FX2-style AWB Priority tuning (awb_fx2_s3_v1: White +88, Ambience -1 in cpapp-b.bin)
+                "awb_fx2_s3_v1": (((0x23F3D4, 0x23F3DC), (0x23F3E0, 0x23F3E4)), ((0x23F3C4, 0x23F3F4),))}
 
 
 def words_header(name="outsz2560_s3_v1"):

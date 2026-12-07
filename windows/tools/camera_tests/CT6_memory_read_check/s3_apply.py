@@ -112,12 +112,15 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          # Big 6 Home Screen (big6_s3_v1, kit 1.0): built and emulated, NOT RUN ON AN A7S III yet
          "big6": ("G37",), "big6-putback": ("G38",),
          # 4-Axis Anamorphic IBIS Roll Lock (ibisroll_s3_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
-         "ibis-roll-lock": ("r16",), "ibis-roll-lock-putback": ("r17",)}
+         "ibis-roll-lock": ("r16",), "ibis-roll-lock-putback": ("r17",),
+         # FX2-style AWB Priority tuning (awb_fx2_s3_v1; offline-emulated only, NOT yet run on a physical A7S III)
+         "awb-fx2-check": ("O15",), "awb-fx2": ("O15", "O16"), "awb-fx2-putback": ("O17",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 ANIMAL_EYE_STATES = ("animal-eye-af", "animal-eye-af-putback")
 DDX_STATES = ("ddxbase-check", "ddxbase", "ddxbase-putback")
 BIG6_STATES = ("big6", "big6-putback")
+AWB_STATES = ("awb-fx2-check", "awb-fx2", "awb-fx2-putback")
 BIG6_STATUS = ["Built and emulated (30/30 on the A7S III's own firmware); NOT RUN ON AN A7S III yet.",
                "The same three bytes work on an A7 IV (confirmed in full). The A7S III's Home opener is the A7 IV's code byte for byte."]
 BIG6_NOTES = ["MENU > Setup > Custom Key (movie): set a key other than C3 to HOME (C3 keeps the preview cycle).",
@@ -344,7 +347,7 @@ def plan_for(steps, applying):
     """The steps of one session: an apply (or screen) starts with the read-only check, the READY gate in the same connection.
     Steps that start with their own read-only check (B15) skip the generic check so they can run on top of an applied open-gate state; so
     does the Big 6 step alone (G37 checks its own three bytes and refuses any other value)."""
-    return (("check",) if applying and steps[0] not in ("B15", "G37") else ()) + tuple(steps)
+    return (("check",) if applying and steps[0] not in ("B15", "G37", "O15") else ()) + tuple(steps)
 
 
 def offline(mode, plan, one):
@@ -452,6 +455,7 @@ def main():
     ap.add_argument("--big6-only", action="store_true", help="the Big 6 step alone (the form big6)")
     ap.add_argument("--big6-putback", action="store_true", help="the Big 6 step's put back alone (the form big6-putback)")
     ap.add_argument("--ibis-roll-lock", action="store_true", help="lock IBIS roll axis (4-axis stabilization: Pitch/Yaw/X/Y only, r16/r17) for anamorphic shooting; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE")
+    ap.add_argument("--awb-fx2", action="store_true", help="apply/putback FX2-style AWB Priority tuning (awb_fx2_s3_v1: O15/O16 apply, O17 put back; offline-emulated only, NOT yet run on a physical A7S III)")
     a = ap.parse_args(big6_argv(sys.argv[1:]))
     if a.movie_check and a.no_movie_check:
         raise SystemExit("--movie-check and --no-movie-check do not go together. Nothing was sent.")
@@ -470,10 +474,8 @@ def main():
     if a.ddxbase and not state:
         raise SystemExit("--ddxbase goes with an open-gate apply or put back (use ddxbase / ddxbase-putback standalone). Nothing was sent.")
     any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
-    if a.big6 and a.what == "ddxbase-check":
-        raise SystemExit("ddxbase-check is read-only; --big6 goes with a write form. Nothing was sent.")
-    if (any_nr or a.animal_eye_af or a.ibis_roll_lock) and a.what == "ddxbase-check":
-        raise SystemExit("ddxbase-check is read-only; write flags apply to write forms only. Nothing was sent.")
+    if a.what in ("ddxbase-check", "awb-fx2-check") and (a.big6 or any_nr or a.animal_eye_af or a.awb_fx2 or a.ibis_roll_lock):
+        raise SystemExit("%s is read-only; write flags apply to write forms only. Nothing was sent." % a.what)
     with_screen = state and not a.no_screen
     if state and with_screen:
         steps = steps + STEPS["screen"] if a.what in APPLIES else STEPS["screen-putback"] + steps
@@ -481,9 +483,11 @@ def main():
         steps = tuple({"L19": "N19", "K19": "J19"}.get(k, k) for k in steps)
     if a.rate300:
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6", "ibis-roll-lock")
+    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6", "ibis-roll-lock", "awb-fx2")
     if a.ddxbase:
         steps = steps + STEPS["ddxbase"] if a.what in APPLIES else STEPS["ddxbase-putback"] + steps
+    if a.awb_fx2 and a.what not in AWB_STATES:
+        steps = steps + STEPS["awb-fx2"] if applying else STEPS["awb-fx2-putback"] + steps
     if a.what in NR_STATES:
         steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
@@ -512,14 +516,19 @@ def main():
     if a.dry_run or a.selftest:
         return offline("--dry-run" if a.dry_run else "--selftest", plan, one=not a.replug)
     chk = last_check()
-    if applying and a.replug and a.what != "big6" and (chk is None or not chk[1]):
+    if applying and a.replug and a.what not in ("big6", "awb-fx2") and (chk is None or not chk[1]):
         raise SystemExit("The newest saved read-only check %s. Run the check first and get VERDICT READY (or leave out --replug: the check then "
                          "runs in the same session). Nothing was sent." % ("does not exist" if chk is None else "(%s) does not say READY" % chk[0]))
     say()
     if a.what == "ddxbase-check":
         say("This is READ-ONLY (zero memory writes): it checks all 4 guards, 39 cave words and 1 commit word of ddxbase_s3_v1.")
+    elif a.what == "awb-fx2-check":
+        say("This is READ-ONLY (zero memory writes): it checks all 3 guards and 3 cpapp-b.bin word sites of awb_fx2_s3_v1.")
     else:
         say("This WRITES into the running camera's memory (not its firmware, not its settings).")
+    if a.what in AWB_STATES or a.awb_fx2:
+        say("FX2-STYLE AWB PRIORITY (awb_fx2_s3_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON A PHYSICAL A7S III.")
+        say("  Tunes cpapp-b.bin AWB Priority consumer: White +88 (+0x930), Ambience -1 (+0x931), Standard untouched (0).")
     if a.what in DDX_STATES or a.ddxbase:
         say("OPEN-GATE DEAD/HOT-PIXEL FIX (ddxbase_s3_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON A PHYSICAL A7S III.")
         say("  The identical IMX510 mechanism was hardware-proven on ZV-E1 2.02 (ArcaneLantern/zve1-open-gate-test#34).")
@@ -569,7 +578,7 @@ def main():
         say("Before you go on: dial on stills, a charged battery, and a camera that was cold booted and has not been in movie mode since.")
         say("(If this state is already applied in this power-on, its steps will say NOTHING TO DO: that is fine. If ANOTHER open-gate state is")
         say(" applied, the first step that meets it stops and writes nothing: put that state back, or pull the battery for 10 seconds, first.)")
-    elif a.what in NR_STATES or a.what in ANIMAL_EYE_STATES or a.what in IBISROLL_STATES:
+    elif a.what in NR_STATES or a.what in ANIMAL_EYE_STATES or a.what in IBISROLL_STATES or a.what in ("awb-fx2", "awb-fx2-putback"):
         say("Before you go on: dial on stills and a charged battery.")
     elif a.what in BIG6_STATES:
         say("Before you go on: a charged battery. It works on a stock camera or on top of an open-gate state of this kit.")

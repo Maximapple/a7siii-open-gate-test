@@ -91,6 +91,12 @@ if [ "${1:-}" != "--only-ddxbase" ]; then
 for L in 36 37 38; do
   "${CC[@]}" -DLEVEL=$L '-DPB_H="expected_pb_big6_s3_v1.h"' readcheck.c -o "$H/libJit_s3_G$L.so"
 done
+# FX2-style AWB Priority tuning (awb_fx2_s3_v1): read-only check (O15), apply (O16), put back (O17).
+"${CC[@]}" -Wno-unused-function -Wno-unused-const-variable -Wno-unused-variable -DDUMP=0 \
+  -I "$H/../helper" -I "$H" "$H/awb_check.c" "$SEN" -o "$H/libJit_s3_awb15.so"
+for L in 16 17; do
+  "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_awb_fx2_s3_v1.h"' readcheck.c "$SEN" -o "$H/libJit_s3_awb$L.so"
+done
 fi
 # 4-Axis Anamorphic IBIS Roll Lock (disable Roll axis compensation, preserve Pitch/Yaw/X/Y; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE).
 for L in 16 17; do
@@ -104,5 +110,5 @@ if [ "${1:-}" = "--only-ddxbase" ]; then
   for N in B15 E16 E17 B16 B17; do echo "$(hash_file libJit_s3_$N.so) $(wc -c < libJit_s3_$N.so | tr -d ' ') step $N"; done
 else
   for L in 5 6 16 17 19 20; do echo "$(hash_file libJit_s3_L$L.so) $(wc -c < libJit_s3_L$L.so | tr -d ' ') level $L"; done
-  for N in S16 S17 C19 C20 N19 H5 H6 D16 D17 K16 K17 K19 K20 J19 R19 R20 N16 N17 V16 V17 Y16 Y17 U16 U17 Z16 Z17 A16 A17 A19 A20 B15 E16 E17 B16 B17 G36 G37 G38 r16 r17; do echo "$(hash_file libJit_s3_$N.so) $(wc -c < libJit_s3_$N.so | tr -d ' ') step $N"; done
+  for N in S16 S17 C19 C20 N19 H5 H6 D16 D17 K16 K17 K19 K20 J19 R19 R20 N16 N17 V16 V17 Y16 Y17 U16 U17 Z16 Z17 A16 A17 A19 A20 B15 E16 E17 B16 B17 G36 G37 G38 r16 r17 awb15 awb16 awb17; do echo "$(hash_file libJit_s3_$N.so) $(wc -c < libJit_s3_$N.so | tr -d ' ') step $N"; done
 fi

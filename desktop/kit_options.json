@@ -202,6 +202,27 @@
     "ibis-roll-lock-putback"
    ],
    "text": "Put the 4-Axis IBIS Roll Lock words back to stock 5-axis IBIS (r17)."
+  },
+  {
+   "name": "FX2-style AWB Priority check (read-only)",
+   "args": [
+    "awb-fx2-check"
+   ],
+   "text": "READ-ONLY check (O15) for awb_fx2_s3_v1: inspects all 3 guards and 3 cpapp-b.bin word sites. Zero writes."
+  },
+  {
+   "name": "FX2-style AWB Priority apply (offline-emulated)",
+   "args": [
+    "awb-fx2"
+   ],
+   "text": "OPTIONAL (OFFLINE-EMULATED ONLY, NOT YET RUN ON A PHYSICAL A7S III): awb_fx2_s3_v1 FX2-style AWB Priority tuning (O15 check, O16 apply: White +88, Ambience -1, Standard untouched). 0 B cave, 0 B BK4."
+  },
+  {
+   "name": "FX2-style AWB Priority putback",
+   "args": [
+    "awb-fx2-putback"
+   ],
+   "text": "Put awb_fx2_s3_v1 back to stock (O17 restores stock cpapp-b.bin LDRB.W instructions)."
   }
  ],
  "boxes": [
@@ -279,6 +300,14 @@
    ],
    "default": false,
    "text": "With an open-gate or screen apply/putback: also lock IBIS Roll axis (r16/r17, 4-axis Pitch/Yaw/X/Y only). OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE."
+  },
+  {
+   "name": "FX2-style AWB Priority tuning (offline-emulated)",
+   "args": [
+    "--awb-fx2"
+   ],
+   "default": false,
+   "text": "Combine awb_fx2_s3_v1 (O15/O16 apply, O17 put back: White +88, Ambience -1, Standard untouched in cpapp-b.bin RAM) with an apply/put back. Offline-emulated only; NOT yet run on a physical A7S III."
   }
  ],
  "extra": [
@@ -291,7 +320,8 @@
   "--animal-eye-af",
   "--ddxbase",
   "--big6",
-  "--ibis-roll-lock"
+  "--ibis-roll-lock",
+  "--awb-fx2"
  ],
  "modes": [
   {
