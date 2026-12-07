@@ -121,11 +121,15 @@ WRITE_STEPS = {
     "l36": ("libJit_s3_palhevc36.so", "71a4b5e5857106b31c0244df58dc7fa9a63f1afafdcba90374a70fcdeac80432", "check (read-only) pal25_hevc_422_s3_v1: 5 appFw.so guards + 2 VPC sites; zero writes (OFFLINE-EMULATED ONLY)"),
     "l37": ("libJit_s3_palhevc37.so", "57b0182f7c58d849604e5eba5f223bd46570b4b9e1a42c41adc661e0fb97a63e", "apply pal25_hevc_422_s3_v1 (XAVC S 4K 25p 4:2:2 10-bit 140M -> HEVC 4:2:2 10-bit via COW mprotect; OFFLINE-EMULATED ONLY)"),
     "l38": ("libJit_s3_palhevc38.so", "48c61012e376b2db1570324c9b2c9f46710fa05ace4c648f2332e4c08ff99e07", "put back pal25_hevc_422_s3_v1 (restore appFw.so VPC 7 -> 2)"),
+    # n36 / n37 / n38: RAM-only Video NR native menu + Custom Key + 2560p playback classifier (nrmenu_s3_v1; OFFLINE-EMULATED ONLY).
+    "n36": ("libJit_s3_nrmenu36.so", "d9ef0c8e6548426694baaf5530017c9b5b76a8328237674c98c0ba8cd12597c2", "check (read-only) nrmenu_s3_v1: 13 seg0 + 2 data guards, Custom Key gid=0x03 slot 6, rows 0xcce..0xcd2, 2560p playback, 4 fn ptrs, 2 tree entries; zero writes"),
+    "n37": ("libJit_s3_nrmenu37.so", "d0247a82dcdb4eee8d6f5133576d7fd4f11896615e0237cf86f3770745f9a077", "apply nrmenu_s3_v1 (RAM-only Video NR menu + Custom Key + 2560p playback classifier; OFFLINE-EMULATED ONLY)"),
+    "n38": ("libJit_s3_nrmenu38.so", "f58720303389f59a0af8f4fd61b61333f98ce5c82536e506a358426670225683", "put back nrmenu_s3_v1 (restore leaf/rows/Custom Key/2560p/trees/M-labels)"),
 }
 # The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
 STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "r": 3100, "O": 8000, "a": 8200, "l": 8300}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "r": 3100, "O": 8000, "a": 8200, "l": 8300, "n": 8400}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_s3_native.py, the firmware's own fit)
 

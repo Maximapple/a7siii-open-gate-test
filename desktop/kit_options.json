@@ -258,6 +258,27 @@
     "pal25-hevc422-putback"
    ],
    "text": "Put pal25_hevc_422_s3_v1 back to stock (l38 restores appFw.so VPC 7 -> 2)."
+  },
+  {
+   "name": "Video NR menu check (read-only)",
+   "args": [
+    "nrmenu-check"
+   ],
+   "text": "READ-ONLY check (n36) for nrmenu_s3_v1: inspects guards, leaf 0x43f, rows 0xcce..0xcd2, Custom Key gid=0x03 slot 6, 2560p playback classifier, pointers, and tree nodes. Zero writes."
+  },
+  {
+   "name": "Video NR menu + 2560p playback apply (offline-emulated)",
+   "args": [
+    "nrmenu"
+   ],
+   "text": "OPTIONAL (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE): nrmenu_s3_v1 adds 'Video NR' (Stock NR / NR Off / NR+LIM Off / 3DNR Off / Spatial Off) with Custom Key / My Menu support + 2560p playback classifier in volatile RAM (n36 check, n37 apply). Zero flash writes."
+  },
+  {
+   "name": "Video NR menu putback",
+   "args": [
+    "nrmenu-putback"
+   ],
+   "text": "Put nrmenu_s3_v1 back to stock (n38 restores leaf/rows/Custom Key/2560p/trees/M-labels)."
   }
  ],
  "boxes": [
@@ -359,6 +380,14 @@
    ],
    "default": false,
    "text": "Combine pal25_hevc_422_s3_v1 (l36/l37 apply, l38 put back) with an open-gate apply/put back. OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE."
+  },
+  {
+   "name": "Video NR native menu + 2560p playback (offline-emulated)",
+   "args": [
+    "--nr-menu"
+   ],
+   "default": false,
+   "text": "Combine nrmenu_s3_v1 (n36/n37 apply, n38 put back: Video NR native menu + Custom Key + 2560p playback classifier in volatile RAM) with an apply/put back. OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE."
   }
  ],
  "extra": [
@@ -366,6 +395,7 @@
   "--no-meta",
   "--playback",
   "--pal25-hevc422",
+  "--nr-menu",
   "--nr-off",
   "--nrv-off",
   "--nrs-off",
