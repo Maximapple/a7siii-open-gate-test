@@ -237,6 +237,27 @@
     "playback-putback"
    ],
    "text": "Put the in-camera 3:2 playback fix (a30, avdec32_s3_v2) back to stock."
+  },
+  {
+   "name": "PAL 25p HEVC 4:2:2 10-bit check (read-only)",
+   "args": [
+    "pal25-hevc422-check"
+   ],
+   "text": "READ-ONLY check (l36) for pal25_hevc_422_s3_v1: inspects all 5 appFw.so guards and 2 VPC sites. Zero writes."
+  },
+  {
+   "name": "PAL 25p HEVC 4:2:2 10-bit apply (offline-emulated)",
+   "args": [
+    "pal25-hevc422"
+   ],
+   "text": "OPTIONAL (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE): pal25_hevc_422_s3_v1 turns XAVC S 4K 25p 4:2:2 10-bit 140M into HEVC 4:2:2 10-bit (l36 check, l37 apply via appFw.so COW mprotect). On 25p 140M, RateCheck::Normal_HEVC_Long_4K returns rate_class=0 unless card-speed check is disabled or norm_fps maps 2->3."
+  },
+  {
+   "name": "PAL 25p HEVC 4:2:2 10-bit putback",
+   "args": [
+    "pal25-hevc422-putback"
+   ],
+   "text": "Put pal25_hevc_422_s3_v1 back to stock (l38 restores appFw.so VPC 7 -> 2)."
   }
  ],
  "boxes": [
@@ -330,12 +351,21 @@
    ],
    "default": false,
    "text": "With an open-gate apply or put back: also the in-camera 3:2 playback fix (a29/a30, avdec32_s3_v2; offline-emulated only, not yet run on a physical A7S III) in the same session. Put back an apply made with it with it ticked."
+  },
+  {
+   "name": "PAL 25p HEVC 4:2:2 10-bit (offline-emulated)",
+   "args": [
+    "--pal25-hevc422"
+   ],
+   "default": false,
+   "text": "Combine pal25_hevc_422_s3_v1 (l36/l37 apply, l38 put back) with an open-gate apply/put back. OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE."
   }
  ],
  "extra": [
   "--no-screen",
   "--no-meta",
   "--playback",
+  "--pal25-hevc422",
   "--nr-off",
   "--nrv-off",
   "--nrs-off",

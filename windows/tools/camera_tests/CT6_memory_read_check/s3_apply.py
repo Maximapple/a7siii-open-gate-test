@@ -117,7 +117,9 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          # FX2-style AWB Priority tuning (awb_fx2_s3_v1; offline-emulated only, NOT yet run on a physical A7S III)
          "awb-fx2-check": ("O15",), "awb-fx2": ("O15", "O16"), "awb-fx2-putback": ("O17",),
          # in-camera 3:2 playback fix for 3840x2560 10-bit clips (avdec32_s3_v2; offline-emulated only, not yet run on a physical A7S III)
-         "playback": ("a29",), "playback-putback": ("a30",)}
+         "playback": ("a29",), "playback-putback": ("a30",),
+         # PAL 25p HEVC 4:2:2 10-bit (pal25_hevc_422_s3_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
+         "pal25-hevc422-check": ("l36",), "pal25-hevc422": ("l36", "l37"), "pal25-hevc422-putback": ("l38",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 ANIMAL_EYE_STATES = ("animal-eye-af", "animal-eye-af-putback")
@@ -125,6 +127,7 @@ DDX_STATES = ("ddxbase-check", "ddxbase", "ddxbase-putback")
 BIG6_STATES = ("big6", "big6-putback")
 AWB_STATES = ("awb-fx2-check", "awb-fx2", "awb-fx2-putback")
 PLAYBACK_STATES = ("playback", "playback-putback")
+PAL25_HEVC422_STATES = ("pal25-hevc422-check", "pal25-hevc422", "pal25-hevc422-putback")
 BIG6_STATUS = ["Built and emulated (30/30 on the A7S III's own firmware); NOT RUN ON AN A7S III yet.",
                "The same three bytes work on an A7 IV (confirmed in full). The A7S III's Home opener is the A7 IV's code byte for byte."]
 BIG6_NOTES = ["MENU > Setup > Custom Key (movie): set a key other than C3 to HOME (C3 keeps the preview cycle).",
@@ -351,7 +354,7 @@ def plan_for(steps, applying):
     """The steps of one session: an apply (or screen) starts with the read-only check, the READY gate in the same connection.
     Steps that start with their own read-only check (B15) skip the generic check so they can run on top of an applied open-gate state; so
     does the Big 6 step alone (G37 checks its own three bytes and refuses any other value)."""
-    return (("check",) if applying and steps[0] not in ("B15", "G37", "O15") else ()) + tuple(steps)
+    return (("check",) if applying and steps[0] not in ("B15", "G37", "O15", "l36") else ()) + tuple(steps)
 
 
 def offline(mode, plan, one):
@@ -461,6 +464,7 @@ def main():
     ap.add_argument("--ibis-roll-lock", action="store_true", help="lock IBIS roll axis (4-axis stabilization: Pitch/Yaw/X/Y only, r16/r17) for anamorphic shooting; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE")
     ap.add_argument("--awb-fx2", action="store_true", help="apply/putback FX2-style AWB Priority tuning (awb_fx2_s3_v1: O15/O16 apply, O17 put back; offline-emulated only, NOT yet run on a physical A7S III)")
     ap.add_argument("--playback", action="store_true", help="with an open-gate apply or put back: also the in-camera 3:2 playback fix (a29 / a30, avdec32_s3_v2; offline-emulated only, not yet run on a physical A7S III) in the same session. Put back an apply made with --playback with --playback")
+    ap.add_argument("--pal25-hevc422", action="store_true", help="with an open-gate apply/putback: include pal25_hevc_422_s3_v1 (l36/l37 apply, l38 putback; XAVC S 4K 25p 4:2:2 10-bit 140M -> HEVC 4:2:2 10-bit; OFFLINE-EMULATED ONLY)")
     a = ap.parse_args(big6_argv(sys.argv[1:]))
     if a.movie_check and a.no_movie_check:
         raise SystemExit("--movie-check and --no-movie-check do not go together. Nothing was sent.")
@@ -480,8 +484,10 @@ def main():
         raise SystemExit("--ddxbase goes with an open-gate apply or put back (use ddxbase / ddxbase-putback standalone). Nothing was sent.")
     if a.playback and not state:
         raise SystemExit("--playback goes with an open-gate apply or put back (use 'playback' or 'playback-putback' on its own). Nothing was sent.")
+    if a.pal25_hevc422 and not state:
+        raise SystemExit("--pal25-hevc422 goes with an open-gate apply or put back (use pal25-hevc422 / pal25-hevc422-putback standalone). Nothing was sent.")
     any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
-    if a.what in ("ddxbase-check", "awb-fx2-check") and (a.big6 or any_nr or a.animal_eye_af or a.awb_fx2 or a.ibis_roll_lock or a.playback):
+    if a.what in ("ddxbase-check", "awb-fx2-check", "pal25-hevc422-check") and (a.big6 or any_nr or a.animal_eye_af or a.awb_fx2 or a.ibis_roll_lock or a.playback or a.pal25_hevc422):
         raise SystemExit("%s is read-only; write flags apply to write forms only. Nothing was sent." % a.what)
     with_screen = state and not a.no_screen
     if state and with_screen:
@@ -490,13 +496,15 @@ def main():
         steps = tuple({"L19": "N19", "K19": "J19"}.get(k, k) for k in steps)
     if a.rate300:
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6", "ibis-roll-lock", "awb-fx2", "playback")
+    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6", "ibis-roll-lock", "awb-fx2", "playback", "pal25-hevc422")
     if a.ddxbase:
         steps = steps + STEPS["ddxbase"] if a.what in APPLIES else STEPS["ddxbase-putback"] + steps
     if a.awb_fx2 and a.what not in AWB_STATES:
         steps = steps + STEPS["awb-fx2"] if applying else STEPS["awb-fx2-putback"] + steps
     if a.playback:
         steps = steps + STEPS["playback"] if applying else STEPS["playback-putback"] + steps
+    if a.pal25_hevc422:
+        steps = steps + STEPS["pal25-hevc422"] if a.what in APPLIES else STEPS["pal25-hevc422-putback"] + steps
     if a.what in NR_STATES:
         steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
@@ -533,8 +541,14 @@ def main():
         say("This is READ-ONLY (zero memory writes): it checks all 4 guards, 39 cave words and 1 commit word of ddxbase_s3_v1.")
     elif a.what == "awb-fx2-check":
         say("This is READ-ONLY (zero memory writes): it checks all 3 guards and 3 cpapp-b.bin word sites of awb_fx2_s3_v1.")
+    elif a.what == "pal25-hevc422-check":
+        say("This is READ-ONLY (zero memory writes): it checks all 5 appFw.so guards and 2 VPC sites of pal25_hevc_422_s3_v1.")
     else:
         say("This WRITES into the running camera's memory (not its firmware, not its settings).")
+    if a.what in PAL25_HEVC422_STATES or a.pal25_hevc422:
+        say("PAL 25p HEVC 4:2:2 10-bit (pal25_hevc_422_s3_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.")
+        say("  Changes appFw.so PT_LOAD[0] VPC 2 -> 7 (mov w0, #2 -> mov w0, #7) via COW mprotect, turning XAVC S 4K 25p 4:2:2 10-bit 140M into HEVC 4:2:2 10-bit.")
+        say("  RateCheck::Normal_HEVC_Long_4K note: libmpr.so has vq=14 (140M) rows only for fps_cls=3 (24p), not fps_cls=2 (25p), so 25p 140M returns rate_class=0 unless card-speed check is disabled or norm_fps maps 2->3.")
     if a.what in AWB_STATES or a.awb_fx2:
         say("FX2-STYLE AWB PRIORITY (awb_fx2_s3_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON A PHYSICAL A7S III.")
         say("  Tunes cpapp-b.bin AWB Priority consumer: White +88 (+0x930), Ambience -1 (+0x931), Standard untouched (0).")
@@ -572,13 +586,13 @@ def main():
         say("  (The identical avdec32 mechanism is hardware-proven on FX3 7.02, FX3A 2.02, and FX30 6.01.)")
         say("  Patches 10 code words across 7 pages of av-cam.bin (with 5 data guards): 10-bit 5/4 EBC YC in 4K 0x369/0x488 pools")
         say("  and native 3:2 aspect code 1 in imola_dec_state::get_aspect_ratio for 3840x2560 clips on LCD, EVF, and HDMI.")
-    elif applying:
+    elif applying and a.what not in DDX_STATES + PAL25_HEVC422_STATES:
         if not new_state:
             say("The open-gate steps and the screen steps have worked on one A7S III (2026-11-22)." if a.what == "apply" else "This adds the two screen steps to an applied open-gate state.")
         if with_screen:
             say("New in this kit, not run on a camera yet: a fourth C3 preview, 2.25:1 for 1.5x lenses (the C3 step is a new build).")
             say("If screen steps of an earlier kit are still in the camera's memory: switch the camera off and on, or pull the battery, first.")
-    else:
+    elif a.what not in DDX_STATES + PAL25_HEVC422_STATES:
         say("It has to follow an apply of this kit.")
     if a.animal_eye_af and a.what != "animal-eye-af":
         say("Animal Eye AF in video (%s) HAS NOT RUN ON A PHYSICAL CAMERA YET (emulated in Unicorn)." % ", ".join(k for k in steps if k.startswith("A")))
@@ -594,7 +608,7 @@ def main():
         say("Before you go on: dial on stills, a charged battery, and a camera that was cold booted and has not been in movie mode since.")
         say("(If this state is already applied in this power-on, its steps will say NOTHING TO DO: that is fine. If ANOTHER open-gate state is")
         say(" applied, the first step that meets it stops and writes nothing: put that state back, or pull the battery for 10 seconds, first.)")
-    elif a.what in NR_STATES or a.what in ANIMAL_EYE_STATES or a.what in IBISROLL_STATES or a.what in ("awb-fx2", "awb-fx2-putback") or a.what in PLAYBACK_STATES:
+    elif a.what in NR_STATES or a.what in ANIMAL_EYE_STATES or a.what in IBISROLL_STATES or a.what in ("awb-fx2", "awb-fx2-putback") or a.what in PLAYBACK_STATES or a.what in ("pal25-hevc422", "pal25-hevc422-putback"):
         say("Before you go on: dial on stills and a charged battery.")
     elif a.what in BIG6_STATES:
         say("Before you go on: a charged battery. It works on a stock camera or on top of an open-gate state of this kit.")
@@ -651,6 +665,9 @@ def main():
         say("In-camera 3:2 playback fix (a30, avdec32_s3_v2) put back to stock.")
     elif a.playback and applying:
         say("In-camera 3:2 playback fix (a29, avdec32_s3_v2) is also applied (offline-emulated only, not yet run on a physical A7S III).")
+    if any(k in ("l37", "l38") for k in steps):
+        say("PAL 25p HEVC 4:2:2 10-bit (pal25_hevc_422_s3_v1, OFFLINE-EMULATED ONLY) %s. Put back with pal25-hevc422-putback or a 10-second battery pull."
+            % ("applied" if applying else "put back"))
     if with_screen and applying:
         say("The screen steps: in movie mode the rear screen and the viewfinder should now show the whole picture at 3:2,")
         say("  with thin black bars above and below (the screen is 4:3). A circle should look round.")

@@ -116,11 +116,16 @@ WRITE_STEPS = {
     # offline-emulated only, NOT YET RUN ON A PHYSICAL A7S III; identical mechanism hardware-proven on FX3 7.02, FX3A 2.02, and FX30 6.01).
     "a29": ("libJit_s3_avdec29.so", "6599a13dceb077f8dfb6d0fd076f41a1b8cf92ba85dc68c9748fef0a37a206e5", "apply in-camera 3:2 playback fix avdec32_s3_v2 (10 code words across 7 pages + 5 data guards of av-cam.bin: 10-bit 5/4 EBC YC in 4K pools + get_aspect_ratio 3840x2560 -> 1; offline-emulated only, not yet run on a physical A7S III)"),
     "a30": ("libJit_s3_avdec30.so", "14f60c1b72b2204edc9fafe2bdc693df58c6c3c82b69182140e732fe3afcc2eb", "put back in-camera 3:2 playback fix avdec32_s3_v2"),
+    # l36 / l37 / l38: PAL 25p HEVC 4:2:2 10-bit (pal25_hevc_422_s3_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE).
+    # Changes appFw.so PT_LOAD[0] XAVC S 4K 4:2:2 10-bit VPC 2 -> 7 (mov w0, #2 -> mov w0, #7) via COW mprotect + I/D-cache sync.
+    "l36": ("libJit_s3_palhevc36.so", "71a4b5e5857106b31c0244df58dc7fa9a63f1afafdcba90374a70fcdeac80432", "check (read-only) pal25_hevc_422_s3_v1: 5 appFw.so guards + 2 VPC sites; zero writes (OFFLINE-EMULATED ONLY)"),
+    "l37": ("libJit_s3_palhevc37.so", "57b0182f7c58d849604e5eba5f223bd46570b4b9e1a42c41adc661e0fb97a63e", "apply pal25_hevc_422_s3_v1 (XAVC S 4K 25p 4:2:2 10-bit 140M -> HEVC 4:2:2 10-bit via COW mprotect; OFFLINE-EMULATED ONLY)"),
+    "l38": ("libJit_s3_palhevc38.so", "48c61012e376b2db1570324c9b2c9f46710fa05ace4c648f2332e4c08ff99e07", "put back pal25_hevc_422_s3_v1 (restore appFw.so VPC 7 -> 2)"),
 }
 # The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
 STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "r": 3100, "O": 8000, "a": 8200}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "r": 3100, "O": 8000, "a": 8200, "l": 8300}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_s3_native.py, the firmware's own fit)
 
