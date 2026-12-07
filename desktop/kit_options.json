@@ -223,6 +223,20 @@
     "awb-fx2-putback"
    ],
    "text": "Put awb_fx2_s3_v1 back to stock (O17 restores stock cpapp-b.bin LDRB.W instructions)."
+  },
+  {
+   "name": "In-camera 3:2 playback fix (3840 x 2560, not run)",
+   "args": [
+    "playback"
+   ],
+   "text": "Apply in-camera 3:2 playback fix (a29, avdec32_s3_v2: 10-bit 5/4 EBC YC output in 4K pools + native 3:2 get_aspect_ratio for 3840x2560 clips on 4:3 LCD/EVF and 16:9 HDMI). OFFLINE-EMULATED ONLY, NOT YET RUN ON A PHYSICAL A7S III (identical mechanism hardware-proven on FX3 7.02, FX3A 2.02, and FX30 6.01). Independent of the open-gate states (or combine via --playback)."
+  },
+  {
+   "name": "Put back in-camera 3:2 playback fix",
+   "args": [
+    "playback-putback"
+   ],
+   "text": "Put the in-camera 3:2 playback fix (a30, avdec32_s3_v2) back to stock."
   }
  ],
  "boxes": [
@@ -308,11 +322,20 @@
    ],
    "default": false,
    "text": "Combine awb_fx2_s3_v1 (O15/O16 apply, O17 put back: White +88, Ambience -1, Standard untouched in cpapp-b.bin RAM) with an apply/put back. Offline-emulated only; NOT yet run on a physical A7S III."
+  },
+  {
+   "name": "Add in-camera 3:2 playback fix (not run)",
+   "args": [
+    "--playback"
+   ],
+   "default": false,
+   "text": "With an open-gate apply or put back: also the in-camera 3:2 playback fix (a29/a30, avdec32_s3_v2; offline-emulated only, not yet run on a physical A7S III) in the same session. Put back an apply made with it with it ticked."
   }
  ],
  "extra": [
   "--no-screen",
   "--no-meta",
+  "--playback",
   "--nr-off",
   "--nrv-off",
   "--nrs-off",

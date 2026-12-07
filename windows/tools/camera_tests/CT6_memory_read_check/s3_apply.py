@@ -10,7 +10,8 @@
   python s3_apply.py realrows | realrows-putback [--no-screen] [--no-meta] [--dry-run]  its first half alone, into the proven 3840x2560 file
   python s3_apply.py animal-eye-af | animal-eye-af-putback [--dry-run]                  Animal Eye AF in video (emulated, not run on a camera yet)
   python s3_apply.py big6 | big6-putback [--dry-run]      (or --big6-only / --big6-putback)  the Big 6 Home Screen key alone (below)
-  every form also takes --selftest, --replug, --movie-check / --no-movie-check, --animal-eye-af, --big6 (below)
+  python s3_apply.py playback | playback-putback [--dry-run]                            in-camera 3:2 playback fix for 3840x2560 clips (offline-emulated only, not yet run on a physical A7S III)
+  every form also takes --selftest, --replug, --movie-check / --no-movie-check, --animal-eye-af, --big6, --awb-fx2, --playback (below)
 
 ONE USB CONNECTION (since 2026-11-29). Every step of a form goes to the camera in ONE service session (one_session.py, the engine the A7 IV
 kit uses; it generalises a contributor's fx2_batch.py, which ran on an FX2): one wait for the camera as a USB drive, then each pinned
@@ -114,13 +115,16 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          # 4-Axis Anamorphic IBIS Roll Lock (ibisroll_s3_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
          "ibis-roll-lock": ("r16",), "ibis-roll-lock-putback": ("r17",),
          # FX2-style AWB Priority tuning (awb_fx2_s3_v1; offline-emulated only, NOT yet run on a physical A7S III)
-         "awb-fx2-check": ("O15",), "awb-fx2": ("O15", "O16"), "awb-fx2-putback": ("O17",)}
+         "awb-fx2-check": ("O15",), "awb-fx2": ("O15", "O16"), "awb-fx2-putback": ("O17",),
+         # in-camera 3:2 playback fix for 3840x2560 10-bit clips (avdec32_s3_v2; offline-emulated only, not yet run on a physical A7S III)
+         "playback": ("a29",), "playback-putback": ("a30",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 ANIMAL_EYE_STATES = ("animal-eye-af", "animal-eye-af-putback")
 DDX_STATES = ("ddxbase-check", "ddxbase", "ddxbase-putback")
 BIG6_STATES = ("big6", "big6-putback")
 AWB_STATES = ("awb-fx2-check", "awb-fx2", "awb-fx2-putback")
+PLAYBACK_STATES = ("playback", "playback-putback")
 BIG6_STATUS = ["Built and emulated (30/30 on the A7S III's own firmware); NOT RUN ON AN A7S III yet.",
                "The same three bytes work on an A7 IV (confirmed in full). The A7S III's Home opener is the A7 IV's code byte for byte."]
 BIG6_NOTES = ["MENU > Setup > Custom Key (movie): set a key other than C3 to HOME (C3 keeps the preview cycle).",
@@ -416,7 +420,7 @@ def one_session_apply(what, plan, applying, new_state):
         say("STOPPED at step %d (%s): %s." % (n, k, res.get("one_session_stop") or "see the lines above"))
         say("The %d step(s) before it are %s, the rest are not. To be sure of the camera's state: cold boot it (battery out for 10 seconds)."
             % (written, "applied" if applying else "put back"))
-        if new_state:
+        if new_state and what in APPLIES:
             say("(To undo the steps that passed without a cold boot: s3_apply.py %s; a step with nothing to undo says NOTHING TO DO.)" % APPLIES[what])
         if n > 1:                                    # (with the check first, the first write is the session's second library)
             say("If the camera does not take a second library in one session: cold boot it and run this again with --replug.")
@@ -456,6 +460,7 @@ def main():
     ap.add_argument("--big6-putback", action="store_true", help="the Big 6 step's put back alone (the form big6-putback)")
     ap.add_argument("--ibis-roll-lock", action="store_true", help="lock IBIS roll axis (4-axis stabilization: Pitch/Yaw/X/Y only, r16/r17) for anamorphic shooting; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE")
     ap.add_argument("--awb-fx2", action="store_true", help="apply/putback FX2-style AWB Priority tuning (awb_fx2_s3_v1: O15/O16 apply, O17 put back; offline-emulated only, NOT yet run on a physical A7S III)")
+    ap.add_argument("--playback", action="store_true", help="with an open-gate apply or put back: also the in-camera 3:2 playback fix (a29 / a30, avdec32_s3_v2; offline-emulated only, not yet run on a physical A7S III) in the same session. Put back an apply made with --playback with --playback")
     a = ap.parse_args(big6_argv(sys.argv[1:]))
     if a.movie_check and a.no_movie_check:
         raise SystemExit("--movie-check and --no-movie-check do not go together. Nothing was sent.")
@@ -473,8 +478,10 @@ def main():
         raise SystemExit("--rate300 goes with apply4224 or putback4224, and not with --no-meta. Nothing was sent.")
     if a.ddxbase and not state:
         raise SystemExit("--ddxbase goes with an open-gate apply or put back (use ddxbase / ddxbase-putback standalone). Nothing was sent.")
+    if a.playback and not state:
+        raise SystemExit("--playback goes with an open-gate apply or put back (use 'playback' or 'playback-putback' on its own). Nothing was sent.")
     any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
-    if a.what in ("ddxbase-check", "awb-fx2-check") and (a.big6 or any_nr or a.animal_eye_af or a.awb_fx2 or a.ibis_roll_lock):
+    if a.what in ("ddxbase-check", "awb-fx2-check") and (a.big6 or any_nr or a.animal_eye_af or a.awb_fx2 or a.ibis_roll_lock or a.playback):
         raise SystemExit("%s is read-only; write flags apply to write forms only. Nothing was sent." % a.what)
     with_screen = state and not a.no_screen
     if state and with_screen:
@@ -483,11 +490,13 @@ def main():
         steps = tuple({"L19": "N19", "K19": "J19"}.get(k, k) for k in steps)
     if a.rate300:
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6", "ibis-roll-lock", "awb-fx2")
+    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6", "ibis-roll-lock", "awb-fx2", "playback")
     if a.ddxbase:
         steps = steps + STEPS["ddxbase"] if a.what in APPLIES else STEPS["ddxbase-putback"] + steps
     if a.awb_fx2 and a.what not in AWB_STATES:
         steps = steps + STEPS["awb-fx2"] if applying else STEPS["awb-fx2-putback"] + steps
+    if a.playback:
+        steps = steps + STEPS["playback"] if applying else STEPS["playback-putback"] + steps
     if a.what in NR_STATES:
         steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
@@ -558,6 +567,11 @@ def main():
         say("  Steps A16 (cpapp-b.bin) and A19 (appFw.so). Works standalone or together with open gate.")
     elif a.what in IBISROLL_STATES:
         say("4-Axis Anamorphic IBIS Roll Lock (ibisroll_s3_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.")
+    elif a.what == "playback":
+        say("IN-CAMERA 3:2 PLAYBACK FIX (a29, avdec32_s3_v2) IS OFFLINE-EMULATED ONLY AND HAS NOT YET RUN ON A PHYSICAL A7S III.")
+        say("  (The identical avdec32 mechanism is hardware-proven on FX3 7.02, FX3A 2.02, and FX30 6.01.)")
+        say("  Patches 10 code words across 7 pages of av-cam.bin (with 5 data guards): 10-bit 5/4 EBC YC in 4K 0x369/0x488 pools")
+        say("  and native 3:2 aspect code 1 in imola_dec_state::get_aspect_ratio for 3840x2560 clips on LCD, EVF, and HDMI.")
     elif applying:
         if not new_state:
             say("The open-gate steps and the screen steps have worked on one A7S III (2026-11-22)." if a.what == "apply" else "This adds the two screen steps to an applied open-gate state.")
@@ -571,6 +585,8 @@ def main():
     if a.big6 and a.what not in BIG6_STATES:
         say("Big 6 Home Screen (%s, big6_s3_v1): %s" % ("G37, the last step" if applying else "G38, put back first", BIG6_STATUS[0]))
         say("  " + BIG6_STATUS[1])
+    if a.playback:
+        say("In-camera 3:2 playback fix (%s, avdec32_s3_v2) IS OFFLINE-EMULATED ONLY AND HAS NOT YET RUN ON A PHYSICAL A7S III." % ("a29" if applying else "a30"))
     say("A cold boot (battery out for 10 seconds) returns the camera to stock. A warm power switch (without pulling the battery) can leave")
     say("the encoder side applied while coprocessor sites reset to stock (Issue #3): so pull the battery for 10 seconds before starting, and")
     say("KEEP THE CAMERA SWITCHED ON from now until the script says it is finished.")
@@ -578,7 +594,7 @@ def main():
         say("Before you go on: dial on stills, a charged battery, and a camera that was cold booted and has not been in movie mode since.")
         say("(If this state is already applied in this power-on, its steps will say NOTHING TO DO: that is fine. If ANOTHER open-gate state is")
         say(" applied, the first step that meets it stops and writes nothing: put that state back, or pull the battery for 10 seconds, first.)")
-    elif a.what in NR_STATES or a.what in ANIMAL_EYE_STATES or a.what in IBISROLL_STATES or a.what in ("awb-fx2", "awb-fx2-putback"):
+    elif a.what in NR_STATES or a.what in ANIMAL_EYE_STATES or a.what in IBISROLL_STATES or a.what in ("awb-fx2", "awb-fx2-putback") or a.what in PLAYBACK_STATES:
         say("Before you go on: dial on stills and a charged battery.")
     elif a.what in BIG6_STATES:
         say("Before you go on: a charged battery. It works on a stock camera or on top of an open-gate state of this kit.")
@@ -606,7 +622,7 @@ def main():
             say()
             say("STOPPED at step %d (%s): %s" % (n, k, "the session did not finish" if rc or which != k or not f else "outcome " + f["outcome"]))
             say("Steps before it are %s. To be sure of the camera's state: cold boot it (battery out for 10 seconds)." % ("applied" if applying else "put back"))
-            if new_state:
+            if new_state and a.what in APPLIES:
                 say("(To undo the steps that passed without a cold boot: s3_apply.py %s; a step with nothing to undo says NOTHING TO DO.)" % APPLIES[a.what])
             say("Please send the newest folders in camera_private.")
             raise SystemExit(1)
@@ -628,6 +644,13 @@ def main():
     if any(k in ("r16", "r17") for k in steps):
         say("4-Axis Anamorphic IBIS Roll Lock (ibisroll_s3_v1) %s (%s; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE). A cold boot (battery out for 10 seconds) or ibis-roll-lock-putback returns it to stock."
             % ("applied" if applying else "put back", ", ".join(k for k in steps if k in ("r16", "r17"))))
+    if a.what == "playback":
+        say("In-camera 3:2 playback fix (a29, avdec32_s3_v2) applied (offline-emulated only, not yet run on a physical A7S III).")
+        say("Unplug USB and test playback of a 3840x2560 clip on the rear LCD, EVF, and HDMI. Put back with playback-putback or battery out for 10 seconds.")
+    elif a.what == "playback-putback":
+        say("In-camera 3:2 playback fix (a30, avdec32_s3_v2) put back to stock.")
+    elif a.playback and applying:
+        say("In-camera 3:2 playback fix (a29, avdec32_s3_v2) is also applied (offline-emulated only, not yet run on a physical A7S III).")
     if with_screen and applying:
         say("The screen steps: in movie mode the rear screen and the viewfinder should now show the whole picture at 3:2,")
         say("  with thin black bars above and below (the screen is 4:3). A circle should look round.")
