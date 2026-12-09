@@ -90,14 +90,14 @@ WRITE_STEPS = {
     "A20": ("libJit_s3_A20.so", "6fb08f408e174aee8fc3dace726f83a9eebad3bea0914364fb93f8b8e3593b12", "put back Animal Eye AF in video appFw.so patch animaleye_appfw_s3_v1"),
     # B15 / E16 / E17 / B16 / B17: open-gate dead/hot-pixel fix (ddxbase_s3_v1; offline-emulated only, NOT yet run on a physical A7S III;
     # identical IMX510 mechanism hardware-proven on ZV-E1 2.02 in ArcaneLantern/zve1-open-gate-test#34).
-    # Atomic 2-step build in cpapp-b.bin RAM: step 1 writes 39 cave words into the dead-zero text tail 0xae3f40..0xae3fdc (E16);
+    # Atomic 2-step build in cpapp-b.bin RAM: step 1 writes 44 cave words into the dead-zero text tail 0xae3f40..0xae3ff0 (E16);
     # step 2 commits 1 single 4-byte word at 0x7abe34 (B16) so open-gate 0x8c0/0x28c0/0x820/0x2820 redirects its DDX lookup to
-    # Sony's full-sensor 0x8000 BASE defect list.
-    "B15": ("libJit_s3_B15.so", "3df5167d22cb9862069581fddc435a78dc8f7d00c19a539c13f353bbb339d073", "check (read-only) ddxbase_s3_v1: all 4 guards, 39 cave words and 1 commit word; no write"),
-    "E16": ("libJit_s3_E16.so", "2357600ace34997798515df2cdda7bb871e3a4391aca558232107279ad8e041b", "apply ddxbase_s3_v1 step 1 (cave: 39 dead-code words at 0xae3f40..0xae3fdc)"),
-    "E17": ("libJit_s3_E17.so", "2b2559a14d7f9436045735d52266ead3298a268b71bc7a1766fed0eaf0cefa22", "put back ddxbase_s3_v1 step 2 (zero 39 cave words at 0xae3f40..0xae3fdc)"),
-    "B16": ("libJit_s3_B16.so", "1f4771438094448bffe98d0f3d33449afc200995667de94ff980a1d3783d0e30", "apply ddxbase_s3_v1 step 2 (1 single atomic commit word at 0x7abe34)"),
-    "B17": ("libJit_s3_B17.so", "7cf832e7695fc95605246891bc32df01f49b3d4b6355e03cf58b71a08bba7658", "put back ddxbase_s3_v1 step 1 (1 single atomic commit word at 0x7abe34 back to stock)"),
+    # Sony's full-sensor 0x8000 BASE defect list (with +(2848 - rect_h) >> 1 = +8 row HW origin shift for 4224x2816 h=2832).
+    "B15": ("libJit_s3_B15.so", "1f174a89e015b6bc2bc3ccb2cd0d2833fe55a9e56b1f18619ac8338be6525d8b", "check (read-only) ddxbase_s3_v1: all 4 guards, 44 cave words and 1 commit word; no write"),
+    "E16": ("libJit_s3_E16.so", "74b0f1b71eff1e4c430317d851c42d54041d324c43b98a3b0956538cc0af9db3", "apply ddxbase_s3_v1 step 1 (cave: 44 dead-code words at 0xae3f40..0xae3ff0)"),
+    "E17": ("libJit_s3_E17.so", "e9980b40d0d4f8f307a1de828884629bd769833ba089e3ad237486e8b6ee05bb", "put back ddxbase_s3_v1 step 2 (zero 44 cave words at 0xae3f40..0xae3ff0)"),
+    "B16": ("libJit_s3_B16.so", "94f05b7e07abc7f3bedff377232f967ff9f28f859cf3d35464f23bd247b41a6f", "apply ddxbase_s3_v1 step 2 (1 single atomic commit word at 0x7abe34)"),
+    "B17": ("libJit_s3_B17.so", "f674ecf4285ca1ae7f99bd832f5fa4706db9f8be6b12db4290aef6888438c32f", "put back ddxbase_s3_v1 step 1 (1 single atomic commit word at 0x7abe34 back to stock)"),
     # G36 / G37 / G38 (2026-12-06): Big 6 Home Screen, big6_s3_v1 (port of the A7 IV's big6_v1, which works on an A7 IV): Sony's HOME function on
     # the movie custom keys, three key-type bytes of appFw.so's custom-key table (0x3f0ee8e, 0x3f0ee8f, 0x3f0ee93: column 6, types 0xe / 0xf /
     # 0x13). Levels 36 (check, read-only), 37 (apply) and 38 (put back) of helper/readcheck.c; each library prints the design's build id, which

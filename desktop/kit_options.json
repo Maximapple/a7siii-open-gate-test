@@ -159,7 +159,7 @@
    "args": [
     "ddxbase-check"
    ],
-   "text": "READ-ONLY check (B15) for ddxbase_s3_v1: inspects all 4 guards, 39 cave words and 1 commit word. Zero writes."
+   "text": "READ-ONLY check (B15) for ddxbase_s3_v1: inspects all 4 guards, 44 cave words and 1 commit word. Zero writes."
   },
   {
    "name": "Dead/hot-pixel fix apply (ddxbase, offline-emulated)",

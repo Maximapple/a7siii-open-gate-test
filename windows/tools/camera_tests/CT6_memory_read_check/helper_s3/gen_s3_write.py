@@ -112,7 +112,7 @@ WORD_REGIONS = {"outsz2560_s3_v1": ((SIZE_TABLE,), ()),
                 # Animal Eye AF in video (CameraParamImpl::vfn2 movie gate bypass in cpapp-b.bin)
                 "animaleye_cp_s3_v1": (((0x799798, 0x79979C), (0x7997B8, 0x7997BC)), ((0x799788, 0x7997CC),)),
                 # Open-gate dead/hot-pixel fix (ddxbase_s3_v1: cave in dead-zero .text tail + single atomic commit word)
-                "ddxbase_s3_cave_v1": (((0xAE3F40, 0xAE3FDC),), ((0xAE3F30, 0xAE3F40), (0xAE3FDC, 0xAE3FEC))),
+                "ddxbase_s3_cave_v1": (((0xAE3F40, 0xAE3FF0),), ((0xAE3F30, 0xAE3F40), (0xAE3FF0, 0xAE4000))),
                 "ddxbase_s3_commit_v1": (((0x7ABE34, 0x7ABE38),), ((0x7ABE24, 0x7ABE34), (0x7ABE38, 0x7ABE48))),
                 # Blackmagic RAW metadata (M16 / M17; EXPERIMENTAL, not run): the code in the code section's padding (below ddxbase's cave at
                 # 0xae3f40) and the three hook words; guards beside each hook and at the end of the code before the padding
