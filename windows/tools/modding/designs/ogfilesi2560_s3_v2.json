@@ -1,0 +1,379 @@
+{
+ "design": "ogfilesi2560_s3_v2",
+ "title": "A 3840 by 2560 file in XAVC S-I 4K (AVC All-Intra 4:2:2 10-bit) at 23.98p, 25p, 29.97p",
+ "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical A7S III hardware",
+ "generated_by": "windows/tools/modding/s3/build_ogfile30_s3.py",
+ "family": "si",
+ "build": "a7s3_501",
+ "format": "XAVC S-I 4K (AVC Intra)",
+ "raster": [
+  3840,
+  2560
+ ],
+ "rates": [
+  "23.98p",
+  "25p",
+  "29.97p"
+ ],
+ "goes_with": "ogfile2560_hs_s_s3_v3 (CLIP + UNIT_TABLE + MP4 avc1/hvc1 size) + ogsq_s3_30_v1 + outsz2560_s3_v1 (+ dmmwb_s3_v1)",
+ "artifact_sha256": {
+  "libmpr.so": "59ea134f5a40166379258126b7ff02c0b36b9846129b22b4cdc7faa52c927459",
+  "av-cam.bin": "27b7ab03f0b7a3ad93329e19a9d6c873cc3b22253edc7b18b2821dca3675666b"
+ },
+ "summary": {
+  "libmpr.so": {
+   "sites": 1,
+   "bytes": 2,
+   "code_sites": 0
+  },
+  "av-cam.bin": {
+   "sites": 24,
+   "bytes": 60,
+   "code_sites": 0
+  }
+ },
+ "sites_by_kind": {
+  "L1-comb": 1,
+  "A1-desc": 6,
+  "A2-profile": 18
+ },
+ "descriptors": [
+  {
+   "descriptor": 112,
+   "family": "si",
+   "format": "4:2:2 10-bit intra",
+   "rate": "29.97p",
+   "coding_rate_code": 2,
+   "input_rate": 0,
+   "quality_class": 12,
+   "f0c": 0,
+   "profile_key": 105204,
+   "pred_mode": 0,
+   "use_core": 2,
+   "level_byte": 51
+  },
+  {
+   "descriptor": 113,
+   "family": "si",
+   "format": "4:2:2 10-bit intra",
+   "rate": "25p",
+   "coding_rate_code": 3,
+   "input_rate": 0,
+   "quality_class": 13,
+   "f0c": 0,
+   "profile_key": 105205,
+   "pred_mode": 0,
+   "use_core": 2,
+   "level_byte": 51
+  },
+  {
+   "descriptor": 114,
+   "family": "si",
+   "format": "4:2:2 10-bit intra",
+   "rate": "23.98p",
+   "coding_rate_code": 5,
+   "input_rate": 0,
+   "quality_class": 14,
+   "f0c": 0,
+   "profile_key": 105206,
+   "pred_mode": 0,
+   "use_core": 2,
+   "level_byte": 51
+  },
+  {
+   "descriptor": 115,
+   "family": "si",
+   "format": "4:2:2 10-bit intra",
+   "rate": "29.97p",
+   "coding_rate_code": 2,
+   "input_rate": 0,
+   "quality_class": 15,
+   "f0c": 0,
+   "profile_key": 105207,
+   "pred_mode": 0,
+   "use_core": 2,
+   "level_byte": 51
+  },
+  {
+   "descriptor": 116,
+   "family": "si",
+   "format": "4:2:2 10-bit intra",
+   "rate": "25p",
+   "coding_rate_code": 3,
+   "input_rate": 0,
+   "quality_class": 18,
+   "f0c": 0,
+   "profile_key": 105208,
+   "pred_mode": 0,
+   "use_core": 2,
+   "level_byte": 51
+  },
+  {
+   "descriptor": 117,
+   "family": "si",
+   "format": "4:2:2 10-bit intra",
+   "rate": "23.98p",
+   "coding_rate_code": 5,
+   "input_rate": 0,
+   "quality_class": 19,
+   "f0c": 0,
+   "profile_key": 105209,
+   "pred_mode": 0,
+   "use_core": 2,
+   "level_byte": 51
+  }
+ ],
+ "patches": [
+  {
+   "binary": "libmpr.so",
+   "kind": "L1-comb",
+   "file_off": "0x2d44e6",
+   "va": "0x2d44e6",
+   "old": "7008",
+   "new": "000a",
+   "note": "g_videoParamComb row 9 (XAVC S-I 4K, AVC intra 4:2:2 10-bit): height 2160 -> 2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3918e8",
+   "va": "0xffffffc0013918e8",
+   "old": "7008",
+   "new": "000a",
+   "note": "descriptor #112 (XAVC S-I 4K, 4:2:2 10-bit, 29.97p, cls 12, key 105204, UseCore 2): height -> 2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3acbfe",
+   "va": "0xffffffc0013acbfe",
+   "old": "7008",
+   "new": "000a",
+   "note": "profile key 105204: raster height +0x06 -> 2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3acc30",
+   "va": "0xffffffc0013acc30",
+   "old": "70080000",
+   "new": "000a0000",
+   "note": "profile key 105204: raster height +0x38 -> 2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3acc4e",
+   "va": "0xffffffc0013acc4e",
+   "old": "3004",
+   "new": "0005",
+   "note": "profile key 105204: rows for first core +0x56: 1072 -> 1280",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x391978",
+   "va": "0xffffffc001391978",
+   "old": "7008",
+   "new": "000a",
+   "note": "descriptor #113 (XAVC S-I 4K, 4:2:2 10-bit, 25p, cls 13, key 105205, UseCore 2): height -> 2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3accfe",
+   "va": "0xffffffc0013accfe",
+   "old": "7008",
+   "new": "000a",
+   "note": "profile key 105205: raster height +0x06 -> 2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3acd30",
+   "va": "0xffffffc0013acd30",
+   "old": "70080000",
+   "new": "000a0000",
+   "note": "profile key 105205: raster height +0x38 -> 2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3acd4e",
+   "va": "0xffffffc0013acd4e",
+   "old": "3004",
+   "new": "0005",
+   "note": "profile key 105205: rows for first core +0x56: 1072 -> 1280",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x391a08",
+   "va": "0xffffffc001391a08",
+   "old": "7008",
+   "new": "000a",
+   "note": "descriptor #114 (XAVC S-I 4K, 4:2:2 10-bit, 23.98p, cls 14, key 105206, UseCore 2): height -> 2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3acdfe",
+   "va": "0xffffffc0013acdfe",
+   "old": "7008",
+   "new": "000a",
+   "note": "profile key 105206: raster height +0x06 -> 2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ace30",
+   "va": "0xffffffc0013ace30",
+   "old": "70080000",
+   "new": "000a0000",
+   "note": "profile key 105206: raster height +0x38 -> 2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ace4e",
+   "va": "0xffffffc0013ace4e",
+   "old": "3004",
+   "new": "0005",
+   "note": "profile key 105206: rows for first core +0x56: 1072 -> 1280",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x391a98",
+   "va": "0xffffffc001391a98",
+   "old": "7008",
+   "new": "000a",
+   "note": "descriptor #115 (XAVC S-I 4K, 4:2:2 10-bit, 29.97p, cls 15, key 105207, UseCore 2): height -> 2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3acefe",
+   "va": "0xffffffc0013acefe",
+   "old": "7008",
+   "new": "000a",
+   "note": "profile key 105207: raster height +0x06 -> 2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3acf30",
+   "va": "0xffffffc0013acf30",
+   "old": "70080000",
+   "new": "000a0000",
+   "note": "profile key 105207: raster height +0x38 -> 2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3acf4e",
+   "va": "0xffffffc0013acf4e",
+   "old": "3004",
+   "new": "0005",
+   "note": "profile key 105207: rows for first core +0x56: 1072 -> 1280",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x391b28",
+   "va": "0xffffffc001391b28",
+   "old": "7008",
+   "new": "000a",
+   "note": "descriptor #116 (XAVC S-I 4K, 4:2:2 10-bit, 25p, cls 18, key 105208, UseCore 2): height -> 2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3acffe",
+   "va": "0xffffffc0013acffe",
+   "old": "7008",
+   "new": "000a",
+   "note": "profile key 105208: raster height +0x06 -> 2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ad030",
+   "va": "0xffffffc0013ad030",
+   "old": "70080000",
+   "new": "000a0000",
+   "note": "profile key 105208: raster height +0x38 -> 2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ad04e",
+   "va": "0xffffffc0013ad04e",
+   "old": "3004",
+   "new": "0005",
+   "note": "profile key 105208: rows for first core +0x56: 1072 -> 1280",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x391bb8",
+   "va": "0xffffffc001391bb8",
+   "old": "7008",
+   "new": "000a",
+   "note": "descriptor #117 (XAVC S-I 4K, 4:2:2 10-bit, 23.98p, cls 19, key 105209, UseCore 2): height -> 2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ad0fe",
+   "va": "0xffffffc0013ad0fe",
+   "old": "7008",
+   "new": "000a",
+   "note": "profile key 105209: raster height +0x06 -> 2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ad130",
+   "va": "0xffffffc0013ad130",
+   "old": "70080000",
+   "new": "000a0000",
+   "note": "profile key 105209: raster height +0x38 -> 2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ad14e",
+   "va": "0xffffffc0013ad14e",
+   "old": "3004",
+   "new": "0005",
+   "note": "profile key 105209: rows for first core +0x56: 1072 -> 1280",
+   "code": false
+  }
+ ],
+ "memory": "stock unit type 4 for intra > 8,847,360 px already resolves to (0x486, 0x474, 0x477, 0x47a)"
+}

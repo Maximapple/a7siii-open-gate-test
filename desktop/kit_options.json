@@ -211,6 +211,50 @@
    "text": "Disable IBIS Roll axis compensation (r16: 5 words in cpapp-b.bin) while keeping 4-axis Pitch/Yaw/X/Y stabilization active for anamorphic lenses. OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE."
   },
   {
+   "name": "Apply 3840 x 2560 (24p + 30p / 29.97p, offline-emulated)",
+   "args": [
+    "apply30"
+   ],
+   "text": "Apply 3840x2560 open gate at 24p and 30p (29.97p), including SteadyShot Active modes (TO5, L16, TO19, S16, C19). OFFLINE-EMULATED ONLY — not yet tested on physical A7S III hardware."
+  },
+  {
+   "name": "Put back 3840 x 2560 (24p + 30p)",
+   "args": [
+    "putback30"
+   ],
+   "text": "Put the 3840x2560 24p+30p state back to stock (press C3 until the screen is at 3:2 first; pass --no-meta or --si if applied with them)."
+  },
+  {
+   "name": "Apply 4224 x 2816 (24p + 30p / 29.97p, offline-emulated)",
+   "args": [
+    "apply4224-30"
+   ],
+   "text": "Apply 4224x2816 open gate at 24p and 30p (29.97p), including SteadyShot Active modes (N16, TW5, K16, TW19, S16, C19). OFFLINE-EMULATED ONLY — not yet tested on physical A7S III hardware."
+  },
+  {
+   "name": "Apply 4224 x 2816 at 300 Mbps (24p + 30p, offline-emulated)",
+   "args": [
+    "apply4224-30",
+    "--rate300"
+   ],
+   "text": "Apply 4224x2816 at 24p and 30p (29.97p) with 300 Mbps on >=100M settings (TWR19). OFFLINE-EMULATED ONLY — not yet tested on physical A7S III hardware."
+  },
+  {
+   "name": "Put back 4224 x 2816 (24p + 30p)",
+   "args": [
+    "putback4224-30"
+   ],
+   "text": "Put the 4224x2816 24p+30p state back to stock (press C3 until the screen is at 3:2 first)."
+  },
+  {
+   "name": "Put back 4224 x 2816 at 300 Mbps (24p + 30p)",
+   "args": [
+    "putback4224-30",
+    "--rate300"
+   ],
+   "text": "Put the 4224x2816 24p+30p 300 Mbps state back to stock (press C3 until the screen is at 3:2 first)."
+  },
+  {
    "name": "Put back 4-Axis IBIS Roll Lock (restore 5-axis stock)",
    "args": [
     "ibis-roll-lock-putback"
@@ -293,11 +337,20 @@
    ],
    "default": false,
    "text": "With an open-gate or screen apply/putback: also lock IBIS Roll axis (r16/r17, 4-axis Pitch/Yaw/X/Y only). OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE."
+  },
+  {
+   "name": "XAVC S-I 4K 3840x2560 (with apply30/putback30, offline-emulated)",
+   "args": [
+    "--si"
+   ],
+   "default": false,
+   "text": "With apply30/putback30 (and not --no-meta/--rate300): also patch XAVC S-I 4K at 3840x2560 for 24p/25p/30p (TOI19/TOI20). OFFLINE-EMULATED ONLY — not yet tested on physical A7S III hardware."
   }
  ],
  "extra": [
   "--no-screen",
   "--no-meta",
+  "--si",
   "--nr-off",
   "--nrv-off",
   "--nrs-off",

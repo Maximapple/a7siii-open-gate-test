@@ -114,11 +114,48 @@ WRITE_STEPS = {
     # r16 / r17: 4-Axis Anamorphic IBIS Roll Lock ibisroll_s3_v1 (5 words in cpapp-b.bin; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
     "r16": ("libJit_s3_r16.so", "080be0ecc99da8983cc3efce106012cff4fd68f4afb1132ab4904b6edc81b08e", "apply ibisroll_s3_v1 (4-Axis Anamorphic IBIS Roll Lock: disable Roll axis compensation, preserve Pitch/Yaw/X/Y; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
     "r17": ("libJit_s3_r17.so", "2f5d008a24316fb0210c9cbad6f9a07cc1dd643003a11e4ee072554653d0c1e5", "put back ibisroll_s3_v1 (restore stock 5-axis IBIS)"),
+    # 29.97p (30p) union states (OFFLINE-EMULATED ONLY — not yet tested on physical A7S III hardware):
+    "TO5":   ("libJit_s3_TO5.so",   "44aefd7e50ab08d7a8b97006c8f662aeade7b60f8e62f6e52a3ea68cf053b25c", "apply ogsq_s3_30_v1 (3840x2560 at 23.98p and 29.97p, 0x8c0/0x28c0+0x820/0x2820; OFFLINE-EMULATED ONLY — not yet tested on physical A7S III hardware)"),
+    "TO6":   ("libJit_s3_TO6.so",   "f4b4228cb2a948df6519a1d09c61890126a13ff322dd6f2d99ae6bebefd4a1fd", "put back ogsq_s3_30_v1 (restore 0x8c0/0x28c0/0x820/0x2820 sensor tables + records)"),
+    "TO19":  ("libJit_s3_TO19.so",  "711edb9d4f2a9337fc84e5f09db5e3561ad0b325dc67ce9d8dd0e4b934b0783c", "apply ogfile2560_hs_s_s3_v3 (3840x2560 23.98p/25p/29.97p + MP4 meta; OFFLINE-EMULATED ONLY — not yet tested on physical A7S III hardware)"),
+    "TO20":  ("libJit_s3_TO20.so",  "ea2f8229a86165bb95785e56276404aec79a37e8f628d1dbde0b23cbc39b467b", "put back ogfile2560_hs_s_s3_v3 (restore stock av-cam.bin / libmpr.so)"),
+    "TON19": ("libJit_s3_TON19.so", "6c62e6b9dfc04487e37a524a349c6c434d1bc3053f52fb6c153f7789e6fcad4c", "apply ogfile2560_hs_s_s3_v3nm (3840x2560 23.98p/25p/29.97p, --no-meta; OFFLINE-EMULATED ONLY — not yet tested on physical A7S III hardware)"),
+    "TON20": ("libJit_s3_TON20.so", "7fd344ac98836f9400fab972008c8d6290cf0a3ccb323c4ae09cf738abbb4148", "put back ogfile2560_hs_s_s3_v3nm"),
+    "TOI19": ("libJit_s3_TOI19.so", "d55dd1be9abe7c53dd72a30f3dad106b74aeadd03b961d8b1c02c83be7c9c971", "apply ogfilesi2560_s3_v2 (3840x2560 XAVC S-I 4K 23.98p/25p/29.97p; OFFLINE-EMULATED ONLY — not yet tested on physical A7S III hardware)"),
+    "TOI20": ("libJit_s3_TOI20.so", "7cbe4d0b53de7e87ba094ab7122f57cb3b9abf4f34bc34ecccfe13553db58f93", "put back ogfilesi2560_s3_v2"),
+    "TW5":   ("libJit_s3_TW5.so",   "f675920cf720421252f0cd5a9f508dd46a9de998b8fe312eae03d0f8bbb08a02", "apply ogh2816_s3_30_v1 (4224x2816 at 23.98p and 29.97p, 0x8c0/0x28c0+0x820/0x2820; OFFLINE-EMULATED ONLY — not yet tested on physical A7S III hardware)"),
+    "TW6":   ("libJit_s3_TW6.so",   "8b6d554f7e328f29f3637e94cc58e3497321953e19fa22ffe703ea619311c35f", "put back ogh2816_s3_30_v1 (restore 0x8c0/0x28c0/0x820/0x2820 sensor tables + records)"),
+    "TW19":  ("libJit_s3_TW19.so",  "30d45053a151e75b37fe53b9d7a6a6b9f23118337ab80eae1daddcbedd99faa0", "apply ogfile4224_s3_v2 (4224x2816 23.98p/25p/29.97p + MP4 meta; OFFLINE-EMULATED ONLY — not yet tested on physical A7S III hardware)"),
+    "TW20":  ("libJit_s3_TW20.so",  "368c00418aee23857fa6591123852b2e59548d428268194e9c65c6d7bec8d9a4", "put back ogfile4224_s3_v2"),
+    "TWN19": ("libJit_s3_TWN19.so", "828214eef95de94289c25cbef0bf9c261bf714f8b6283b87bcc0286c1583d1f0", "apply ogfile4224nm_s3_v2 (4224x2816 23.98p/25p/29.97p, --no-meta; OFFLINE-EMULATED ONLY — not yet tested on physical A7S III hardware)"),
+    "TWN20": ("libJit_s3_TWN20.so", "56a638b8541aa8bac480e4d86b8adac272f64bc9e3b9716152183e52f5ebd5ba", "put back ogfile4224nm_s3_v2"),
+    "TWR19": ("libJit_s3_TWR19.so", "90ad9e01424fc90417b32d3d54086a6dace5fb028a7437cf13dad9fe73a81b87", "apply ogfile4224r300_s3_v2 (4224x2816 23.98p/25p/29.97p, 300 Mbps on >=100M; OFFLINE-EMULATED ONLY — not yet tested on physical A7S III hardware)"),
+    "TWR20": ("libJit_s3_TWR20.so", "00207b5fcba8f700077ca0d8ef075347da0854645a40e3a6a55ee4e70cbed6df", "put back ogfile4224r300_s3_v2"),
 }
 # The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
 STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}
+_PREFIX_BASE = {
+    "L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900,
+    "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600,
+    "E": 1700, "G": 1800, "M": 1900, "r": 3100,
+    "TO": 9100, "TON": 9200, "TOI": 9300, "TW": 9400, "TWN": 9500, "TWR": 9600,
+}
+
+
+def _split_step(k):
+    for p in sorted(_PREFIX_BASE, key=len, reverse=True):
+        if k.startswith(p) and k[len(p):].isdigit():
+            return p, int(k[len(p):])
+    raise KeyError(k)
+
+
+def _step_level(k):
+    p, n = _split_step(k)
+    return _PREFIX_BASE[p] + n
+
+
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "M": 1900, "r": 3100}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: _step_level(k) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_s3_native.py, the firmware's own fit)
 
@@ -140,7 +177,8 @@ def write_result(data):
         if got != want:
             problems.append("!! the library reports build %s, not %s: it is not the library this kit pins" % (got or "(none)", want))
             outcome = "NOT THE PINNED BUILD (" + outcome + ")"
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
+    lvl = str(_split_step(WHICH)[1]) if WHICH in WRITE_STEPS else WHICH[1:]
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % lvl),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
             "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO", "CHECK READY", "CHECK APPLIED"),
@@ -426,8 +464,9 @@ def run_helper(data):
     """What loading the uploaded bytes gives on a model A7S III: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_s3/emu_s3_write.py; here only the session flow is simulated
         build = R.DESIGN_BUILD.get(STEP_DESIGN.get(WHICH, ""))
+        lvl = str(_split_step(WHICH)[1])
         text = "readcheck 1 level %s\n%seuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (
-            WHICH[1:], "build %s\n" % build if build else "", WHICH[1:])
+            lvl, "build %s\n" % build if build else "", lvl)
         return text.encode(), "canned"
     try:
         import emu_s3

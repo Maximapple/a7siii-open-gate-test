@@ -354,3 +354,15 @@ The A7S III's 5.01 firmware lacks all three parts the FX bodies added, so changi
 - Whether the A7S III's RAW output setting turns on with the Video Assist attached once the sink is recognised. The camera's raw
   picture itself is unchanged.
 - The lens offsets `0x192`/`0x194` are inferred from the layout, not seen being written.
+
+## 29.97p (30p) union port (`feat/og-30p-s3`, OFFLINE-EMULATED ONLY — not yet tested on physical A7S III hardware)
+
+Ported from the ZV-E1 `2.02` `29.97p` (`30p`) union design (`ogsq_zv_30_v1` / `ogh2816_zv_30_v1`, where `4224×2816` 30p was hardware-confirmed in `zve1#66`):
+
+- **Sensor (`TO5`/`TO6` `ogsq_s3_30_v1`, `TW5`/`TW6` `ogh2816_s3_30_v1`)**: `MULTI_REC` merged 4-mode `59.94 Hz` (`hz_flag=0`, `REC=0x15c=348` B) patch over `0x8c0` (idx 12), `0x28c0` (idx 13), `0x820` (idx 10), and `0x2820` (idx 11), `78` sites (`6,368` B). In ARM32 Thumb-2 Unicorn on A7S III `5.01` `cpapp-b.bin`: all 40 stock records match `s3_reference.json`, only those 4 modes change, `0x8c0` matches `ogsq_s3_v5` / `ogh2816_s3_v1` bit-for-bit, and `0x820`/`0x2820` timings are `(313, 3836, 137, 19)` / `(313, 4600, 23, 1)` at `4240×2832`.
+- **Encoder (`TO19`/`TO20` `ogfile2560_hs_s_s3_v3`, `TON19`/`TON20` `v3nm`, `TOI19`/`TOI20` `ogfilesi2560_s3_v2`, `TW19`/`TW20` `ogfile4224_s3_v2`, `TWN19`/`TWN20` `nm_s3_v2`, `TWR19`/`TWR20` `r300_s3_v2`)**: `{23.98p, 25p, 29.97p}` union across `43` Long-GOP descriptors (`av-cam.bin` `MATCH` `0x21FC6C`, `UNITFN` `0x217BB0`, `CLIPFN` `0x195800`; `libmpr.so` `config` `0x223C4C`) plus `6` XAVC S-I 4K descriptors (`#112..#117`, `UseCore=2`, keys `105204..105209`) under `--si`. Mutually exclusive with any other open-gate / `--sihevc` state on `av-cam.bin` / `libmpr.so`.
+- **VCD MIPS32 (`vcd_firmware_imola2.bin` `0x800663F4`)**: calibrated on `5760×3840` (`ld = 66,387,968 / 88,506,368`, `multi = 25,559,040`); both `3840×2560` (Long-GOP and XAVC S-I) and `4224×2816` (`47.6 MB` LD, `13.9 MB` multi, `13.4 MB` 4:2:0 single-frame CD) fit inside A7S III's 4K pool budgets (`14.2 / 100.8 / 50.8 / 138.7 MB`).
+- **Session collision safety**: steps use prefixes `TO`, `TON`, `TOI`, `TW`, `TWN`, `TWR` (`LEVELS` `9105..9620`).
+- **Status**: **OFFLINE-EMULATED ONLY — not yet tested on physical A7S III hardware.**
+
+
