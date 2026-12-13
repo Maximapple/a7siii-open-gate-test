@@ -216,6 +216,20 @@
     "ibis-roll-lock-putback"
    ],
    "text": "Put the 4-Axis IBIS Roll Lock words back to stock 5-axis IBIS (r17)."
+  },
+  {
+   "name": "Apply Dual Base ISO toggle (OFFLINE-EMULATED ONLY)",
+   "args": [
+    "dualbaseiso"
+   ],
+   "text": "OFFLINE-EMULATED ONLY -- not yet tested on physical hardware. In Movie mode (non-Cine-EI), Trash/Delete or Switch Base ISO custom key toggles ISO 640 <-> 12800 in volatile RAM (zero NVRAM backup writes)."
+  },
+  {
+   "name": "Put back Dual Base ISO toggle",
+   "args": [
+    "dualbaseiso-putback"
+   ],
+   "text": "Put the Dual Base ISO toggle hooks back to stock (q38)."
   }
  ],
  "boxes": [

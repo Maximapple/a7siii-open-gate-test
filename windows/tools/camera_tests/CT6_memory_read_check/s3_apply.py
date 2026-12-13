@@ -126,7 +126,9 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          # Blackmagic RAW metadata to a Video Assist (brawmeta_s3_v1; EXPERIMENTAL, NOT RUN on a camera or with a Video Assist)
          "braw": ("M16",), "braw-putback": ("M17",),
          # 4-Axis Anamorphic IBIS Roll Lock (ibisroll_s3_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
-         "ibis-roll-lock": ("r16",), "ibis-roll-lock-putback": ("r17",)}
+         "ibis-roll-lock": ("r16",), "ibis-roll-lock-putback": ("r17",),
+         # One-Button Dual Base ISO Toggle in Movie (dualbaseiso_s3_v1; OFFLINE-EMULATED ONLY -- not yet tested on physical hardware)
+         "dualbaseiso-check": ("q36",), "dualbaseiso": ("q36", "q37"), "dualbaseiso-putback": ("q38",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 ANIMAL_EYE_STATES = ("animal-eye-af", "animal-eye-af-putback")
@@ -156,6 +158,7 @@ def big6_argv(argv):
 
 
 IBISROLL_STATES = ("ibis-roll-lock", "ibis-roll-lock-putback")
+DUALBASEISO_STATES = ("dualbaseiso-check", "dualbaseiso", "dualbaseiso-putback")
 FIT_4224 = s3_run.FIT_4224
 
 
@@ -359,9 +362,9 @@ def engine(name="one_session"):
 
 def plan_for(steps, applying):
     """The steps of one session: an apply (or screen) starts with the read-only check, the READY gate in the same connection.
-    Steps that start with their own read-only check (B15) skip the generic check so they can run on top of an applied open-gate state; so
+    Steps that start with their own read-only check (B15, q36) skip the generic check so they can run on top of an applied open-gate state; so
     does the Big 6 step alone (G37 checks its own three bytes and refuses any other value)."""
-    return (("check",) if applying and steps[0] not in ("B15", "G37") else ()) + tuple(steps)
+    return (("check",) if applying and steps[0] not in ("B15", "G37", "q36") else ()) + tuple(steps)
 
 
 def offline(mode, plan, one):
@@ -487,12 +490,12 @@ def main():
     if a.ddxbase and not state:
         raise SystemExit("--ddxbase goes with an open-gate apply or put back (use ddxbase / ddxbase-putback standalone). Nothing was sent.")
     any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
-    if a.big6 and a.what == "ddxbase-check":
-        raise SystemExit("ddxbase-check is read-only; --big6 goes with a write form. Nothing was sent.")
+    if a.big6 and a.what in ("ddxbase-check", "dualbaseiso-check"):
+        raise SystemExit("%s is read-only; --big6 goes with a write form. Nothing was sent." % a.what)
     if a.what in BRAW_STATES and (any_nr or a.animal_eye_af or a.big6 or a.ddxbase or a.ibis_roll_lock):
         raise SystemExit("braw and braw-putback go alone (apply the other steps in their own run). Nothing was sent.")
-    if (any_nr or a.animal_eye_af or a.ibis_roll_lock) and a.what == "ddxbase-check":
-        raise SystemExit("ddxbase-check is read-only; write flags apply to write forms only. Nothing was sent.")
+    if (any_nr or a.animal_eye_af or a.ibis_roll_lock) and a.what in ("ddxbase-check", "dualbaseiso-check"):
+        raise SystemExit("%s is read-only; write flags apply to write forms only. Nothing was sent." % a.what)
     with_screen = state and not a.no_screen
     if state and with_screen:
         steps = steps + STEPS["screen"] if a.what in APPLIES else STEPS["screen-putback"] + steps
@@ -500,7 +503,7 @@ def main():
         steps = tuple({"L19": "N19", "K19": "J19"}.get(k, k) for k in steps)
     if a.rate300:
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6", "ibis-roll-lock")
+    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6", "ibis-roll-lock", "dualbaseiso")
     if a.ddxbase:
         steps = steps + STEPS["ddxbase"] if a.what in APPLIES else STEPS["ddxbase-putback"] + steps
     if a.what in NR_STATES:
@@ -574,6 +577,9 @@ def main():
             say("  This takes the three hooks out again (the recorder then gets the A7S III's usual metadata). Power-off does the same.")
     elif a.what in IBISROLL_STATES:
         say("4-Axis Anamorphic IBIS Roll Lock (ibisroll_s3_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.")
+    elif a.what in DUALBASEISO_STATES:
+        say("DUAL BASE ISO TOGGLE (dualbaseiso_s3_v1): OFFLINE-EMULATED ONLY -- not yet tested on physical hardware.")
+        say("  In Movie mode (non-Cine-EI), Trash/Delete (0x02030000) or Custom Key Switch Base ISO (0x021A005C) toggles ISO 640 <-> 12800 in RAM only (zero NVRAM backup writes).")
     elif applying:
         if not new_state:
             say("The open-gate steps and the screen steps have worked on one A7S III (2026-11-22)." if a.what == "apply" else "This adds the two screen steps to an applied open-gate state.")

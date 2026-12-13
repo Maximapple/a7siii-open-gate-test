@@ -114,11 +114,16 @@ WRITE_STEPS = {
     # r16 / r17: 4-Axis Anamorphic IBIS Roll Lock ibisroll_s3_v1 (5 words in cpapp-b.bin; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
     "r16": ("libJit_s3_r16.so", "080be0ecc99da8983cc3efce106012cff4fd68f4afb1132ab4904b6edc81b08e", "apply ibisroll_s3_v1 (4-Axis Anamorphic IBIS Roll Lock: disable Roll axis compensation, preserve Pitch/Yaw/X/Y; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
     "r17": ("libJit_s3_r17.so", "2f5d008a24316fb0210c9cbad6f9a07cc1dd643003a11e4ee072554653d0c1e5", "put back ibisroll_s3_v1 (restore stock 5-axis IBIS)"),
+    # q36 / q37 / q38: Dual Base ISO Toggle in Movie (dualbaseiso_s3_v1, contrib/a7siii/dualbaseiso).
+    # OFFLINE-EMULATED ONLY -- not yet tested on physical hardware.
+    "q36": ("libJit_s3_q36.so", "b3828ad2d245482d7d5266261f72d0aa9f032016612a0d9f3e91f7497e53d2d7", "check (read-only) dualbaseiso_s3_v1: ELF guard, cave, and 5 hooks; no write"),
+    "q37": ("libJit_s3_q37.so", "a3c85960139646df0b19c4ebfaa9a25b2e0994957e2040502f4b4c38f3b5d26f", "apply dualbaseiso_s3_v1 (Trash/Delete or Switch Base ISO custom key toggles 640 <-> 12800 in Movie; shadow + Backup_write suppressed)"),
+    "q38": ("libJit_s3_q38.so", "f67fed52d69102fac2eb33b2018764b82c76575893ff4bb9c0cfc783651b14d3", "put back dualbaseiso_s3_v1 (5 hooks first, cave last)"),
 }
 # The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
 STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "M": 1900, "r": 3100}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "M": 1900, "r": 3100, "q": 8500}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_s3_native.py, the firmware's own fit)
 
