@@ -16,8 +16,8 @@ CT6 = ROOT / "windows/tools/camera_tests/CT6_memory_read_check"
 sys.path.insert(0, str(CT6))
 sys.path.insert(0, str(ROOT / "contrib/a7siii/dualbaseiso"))
 
-import ct1_common as c  # noqa: E402
 import s3_apply  # noqa: E402
+import ct1_common as c  # noqa: E402
 import s3_run  # noqa: E402
 import build_dualbaseiso as bdb  # noqa: E402
 
