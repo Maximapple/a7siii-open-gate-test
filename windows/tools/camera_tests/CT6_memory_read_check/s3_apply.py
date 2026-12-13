@@ -126,13 +126,16 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          # Blackmagic RAW metadata to a Video Assist (brawmeta_s3_v1; EXPERIMENTAL, NOT RUN on a camera or with a Video Assist)
          "braw": ("M16",), "braw-putback": ("M17",),
          # 4-Axis Anamorphic IBIS Roll Lock (ibisroll_s3_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
-         "ibis-roll-lock": ("r16",), "ibis-roll-lock-putback": ("r17",)}
+         "ibis-roll-lock": ("r16",), "ibis-roll-lock-putback": ("r17",),
+         # Native 17^3 User 3D-LUT (lutclamp_s3_v1 + user3dlut_ap_s3_v1; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE)
+         "user-3dlut-check": ("LC36", "UA36"), "user-3dlut": ("LC37", "UA37"), "user-3dlut-putback": ("UA38", "LC38")}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 ANIMAL_EYE_STATES = ("animal-eye-af", "animal-eye-af-putback")
 DDX_STATES = ("ddxbase-check", "ddxbase", "ddxbase-putback")
 BIG6_STATES = ("big6", "big6-putback")
 BRAW_STATES = ("braw", "braw-putback")                       # standalone: no read-only check (its sites are not the open-gate ones)
+USER3DLUT_STATES = ("user-3dlut-check", "user-3dlut", "user-3dlut-putback")
 BIG6_STATUS = ["Ran on an A7S III: works (as on an A7 IV).",
                "A key set to HOME keeps that setting after a cold boot and still opens the Big 6 screen; set it to another function to stop it."]
 BIG6_NOTES = ["MENU > Setup > Custom Key (movie): set a key other than C3 to HOME (C3 keeps the preview cycle).",
@@ -144,15 +147,22 @@ BIG6_NOTES = ["MENU > Setup > Custom Key (movie): set a key other than C3 to HOM
               "To stop it, set the key to another function."]
 
 
-def big6_argv(argv):
-    """--big6-only / --big6-putback (the A7 IV kit's options, and the desktop window's actions): the form big6 / big6-putback alone. Open-gate
-    choices the window adds (a form, its boxes) are left out; --dry-run, --selftest and --replug are kept."""
+def form_argv(argv):
+    """--big6-only / --big6-putback and --user-3dlut-only / --user-3dlut-putback standalone forms.
+    Open-gate choices the desktop window adds are left out; --dry-run, --selftest and --replug are kept."""
     only, back = "--big6-only" in argv, "--big6-putback" in argv
-    if not (only or back):
-        return argv
-    if only and back:
-        raise SystemExit("--big6-only and --big6-putback do not go together. Nothing was sent.")
-    return ["big6-putback" if back else "big6"] + [t for t in argv if t in ("--dry-run", "--selftest", "--replug")]
+    u_only, u_back = "--user-3dlut-only" in argv, "--user-3dlut-putback" in argv
+    if (only or back) and (u_only or u_back):
+        raise SystemExit("--big6-* and --user-3dlut-* standalone flags do not go together. Nothing was sent.")
+    if only or back:
+        if only and back:
+            raise SystemExit("--big6-only and --big6-putback do not go together. Nothing was sent.")
+        return ["big6-putback" if back else "big6"] + [t for t in argv if t in ("--dry-run", "--selftest", "--replug")]
+    if u_only or u_back:
+        if u_only and u_back:
+            raise SystemExit("--user-3dlut-only and --user-3dlut-putback do not go together. Nothing was sent.")
+        return ["user-3dlut-putback" if u_back else "user-3dlut"] + [t for t in argv if t in ("--dry-run", "--selftest", "--replug")]
+    return argv
 
 
 IBISROLL_STATES = ("ibis-roll-lock", "ibis-roll-lock-putback")
@@ -361,7 +371,7 @@ def plan_for(steps, applying):
     """The steps of one session: an apply (or screen) starts with the read-only check, the READY gate in the same connection.
     Steps that start with their own read-only check (B15) skip the generic check so they can run on top of an applied open-gate state; so
     does the Big 6 step alone (G37 checks its own three bytes and refuses any other value)."""
-    return (("check",) if applying and steps[0] not in ("B15", "G37") else ()) + tuple(steps)
+    return (("check",) if applying and steps[0] not in ("B15", "G37", "r16", "LC36", "LC37") else ()) + tuple(steps)
 
 
 def offline(mode, plan, one):
@@ -469,7 +479,10 @@ def main():
     ap.add_argument("--big6-only", action="store_true", help="the Big 6 step alone (the form big6)")
     ap.add_argument("--big6-putback", action="store_true", help="the Big 6 step's put back alone (the form big6-putback)")
     ap.add_argument("--ibis-roll-lock", action="store_true", help="lock IBIS roll axis (4-axis stabilization: Pitch/Yaw/X/Y only, r16/r17) for anamorphic shooting; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE")
-    a = ap.parse_args(big6_argv(sys.argv[1:]))
+    ap.add_argument("--user-3dlut", action="store_true", help="enable Native 17^3 User 3D-LUT (PPLUT1-4, Display LUT, User1-16 .cube; 100%% volatile RAM-only LC37+UA37, UA38+LC38 put back; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)")
+    ap.add_argument("--user-3dlut-only", action="store_true", help="Native 17^3 User 3D-LUT alone (the form user-3dlut)")
+    ap.add_argument("--user-3dlut-putback", action="store_true", help="put back Native 17^3 User 3D-LUT alone (the form user-3dlut-putback)")
+    a = ap.parse_args(form_argv(sys.argv[1:]))
     if a.movie_check and a.no_movie_check:
         raise SystemExit("--movie-check and --no-movie-check do not go together. Nothing was sent.")
     if a.dry_run and a.selftest:
@@ -487,12 +500,12 @@ def main():
     if a.ddxbase and not state:
         raise SystemExit("--ddxbase goes with an open-gate apply or put back (use ddxbase / ddxbase-putback standalone). Nothing was sent.")
     any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
-    if a.big6 and a.what == "ddxbase-check":
-        raise SystemExit("ddxbase-check is read-only; --big6 goes with a write form. Nothing was sent.")
-    if a.what in BRAW_STATES and (any_nr or a.animal_eye_af or a.big6 or a.ddxbase or a.ibis_roll_lock):
+    if (a.big6 or a.user_3dlut) and a.what in ("ddxbase-check", "user-3dlut-check"):
+        raise SystemExit("%s is read-only; write flags go with a write form. Nothing was sent." % a.what)
+    if a.what in BRAW_STATES and (any_nr or a.animal_eye_af or a.big6 or a.ddxbase or a.ibis_roll_lock or a.user_3dlut):
         raise SystemExit("braw and braw-putback go alone (apply the other steps in their own run). Nothing was sent.")
-    if (any_nr or a.animal_eye_af or a.ibis_roll_lock) and a.what == "ddxbase-check":
-        raise SystemExit("ddxbase-check is read-only; write flags apply to write forms only. Nothing was sent.")
+    if (any_nr or a.animal_eye_af or a.ibis_roll_lock) and a.what in ("ddxbase-check", "user-3dlut-check"):
+        raise SystemExit("%s is read-only; write flags apply to write forms only. Nothing was sent." % a.what)
     with_screen = state and not a.no_screen
     if state and with_screen:
         steps = steps + STEPS["screen"] if a.what in APPLIES else STEPS["screen-putback"] + steps
@@ -500,7 +513,7 @@ def main():
         steps = tuple({"L19": "N19", "K19": "J19"}.get(k, k) for k in steps)
     if a.rate300:
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6", "ibis-roll-lock")
+    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6", "ibis-roll-lock", "user-3dlut")
     if a.ddxbase:
         steps = steps + STEPS["ddxbase"] if a.what in APPLIES else STEPS["ddxbase-putback"] + steps
     if a.what in NR_STATES:
@@ -513,6 +526,9 @@ def main():
         steps = steps + extra_ae if applying else extra_ae + steps
     if a.ibis_roll_lock and a.what not in IBISROLL_STATES:
         steps = steps + ("r16",) if applying else ("r17",) + steps
+    if a.user_3dlut and a.what not in USER3DLUT_STATES:
+        extra_u3d = STEPS["user-3dlut"] if applying else STEPS["user-3dlut-putback"]
+        steps = steps + extra_u3d if applying else extra_u3d + steps
     if a.big6 and a.what not in BIG6_STATES:         # last of an apply: nothing depends on it; first of a put back
         steps = steps + STEPS["big6"] if applying else STEPS["big6-putback"] + steps
     new_state = a.what in ("apply4224", "realrows")
@@ -535,8 +551,8 @@ def main():
         raise SystemExit("The newest saved read-only check %s. Run the check first and get VERDICT READY (or leave out --replug: the check then "
                          "runs in the same session). Nothing was sent." % ("does not exist" if chk is None else "(%s) does not say READY" % chk[0]))
     say()
-    if a.what == "ddxbase-check":
-        say("This is READ-ONLY (zero memory writes): it checks all 4 guards, 39 cave words and 1 commit word of ddxbase_s3_v1.")
+    if a.what in ("ddxbase-check", "user-3dlut-check"):
+        say("This is READ-ONLY (zero memory writes): it checks all guards and sites of %s." % a.what)
     else:
         say("This WRITES into the running camera's memory (not its firmware, not its settings).")
     if a.what in DDX_STATES or a.ddxbase:
@@ -574,6 +590,10 @@ def main():
             say("  This takes the three hooks out again (the recorder then gets the A7S III's usual metadata). Power-off does the same.")
     elif a.what in IBISROLL_STATES:
         say("4-Axis Anamorphic IBIS Roll Lock (ibisroll_s3_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.")
+    elif a.what in USER3DLUT_STATES:
+        say("Native 17^3 User 3D-LUT (lutclamp_s3_v1 + user3dlut_ap_s3_v1): OFFLINE-EMULATED ONLY — not yet tested on physical hardware.")
+        say("  100%% volatile RAM-only: caches redirected to tmpfs /tmp_wbshd/l and persistent Backup_write LUT/Log/PPLUT writes clamped.")
+        say("  Keep .cube LUTs on the SD card (/PRIVATE/SONY/PRO/LUT/*.cube); a cold boot (battery out 10s) restores stock.")
     elif applying:
         if not new_state:
             say("The open-gate steps and the screen steps have worked on one A7S III (2026-11-22)." if a.what == "apply" else "This adds the two screen steps to an applied open-gate state.")
@@ -596,7 +616,7 @@ def main():
         say(" applied, the first step that meets it stops and writes nothing: put that state back, or pull the battery for 10 seconds, first.)")
     elif a.what in NR_STATES or a.what in ANIMAL_EYE_STATES or a.what in IBISROLL_STATES:
         say("Before you go on: dial on stills and a charged battery.")
-    elif a.what in BIG6_STATES:
+    elif a.what in BIG6_STATES or a.what in USER3DLUT_STATES:
         say("Before you go on: a charged battery. It works on a stock camera or on top of an open-gate state of this kit.")
     elif a.what == "braw":
         say("Before you go on: a charged battery, and the HDMI cable UNPLUGGED (plug it into the Video Assist after this has finished).")
@@ -658,6 +678,9 @@ def main():
     if any(k in ("r16", "r17") for k in steps):
         say("4-Axis Anamorphic IBIS Roll Lock (ibisroll_s3_v1) %s (%s; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE). A cold boot (battery out for 10 seconds) or ibis-roll-lock-putback returns it to stock."
             % ("applied" if applying else "put back", ", ".join(k for k in steps if k in ("r16", "r17"))))
+    if any(k.startswith(("LC", "UA")) for k in steps):
+        say("Native 17^3 User 3D-LUT %s: %s (OFFLINE-EMULATED ONLY — not yet tested on physical hardware). A cold boot (battery out for 10 seconds) or user-3dlut-putback returns it to stock."
+            % ("applied" if applying else "put back", ", ".join(k for k in steps if k.startswith(("LC", "UA")))))
     if with_screen and applying:
         say("The screen steps: in movie mode the rear screen and the viewfinder should now show the whole picture at 3:2,")
         say("  with thin black bars above and below (the screen is 4:3). A circle should look round.")

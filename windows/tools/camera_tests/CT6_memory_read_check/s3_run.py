@@ -114,11 +114,32 @@ WRITE_STEPS = {
     # r16 / r17: 4-Axis Anamorphic IBIS Roll Lock ibisroll_s3_v1 (5 words in cpapp-b.bin; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
     "r16": ("libJit_s3_r16.so", "080be0ecc99da8983cc3efce106012cff4fd68f4afb1132ab4904b6edc81b08e", "apply ibisroll_s3_v1 (4-Axis Anamorphic IBIS Roll Lock: disable Roll axis compensation, preserve Pitch/Yaw/X/Y; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
     "r17": ("libJit_s3_r17.so", "2f5d008a24316fb0210c9cbad6f9a07cc1dd643003a11e4ee072554653d0c1e5", "put back ibisroll_s3_v1 (restore stock 5-axis IBIS)"),
+    # LC36 / LC37 / LC38 / UA36 / UA37 / UA38: Native 17^3 User 3D-LUT unlock (100% volatile RAM-only + Backup_write clamp;
+    # OFFLINE-EMULATED ONLY — not yet tested on physical hardware).
+    "LC36": ("libJit_s3_LC36.so", "d76edac34aa94a6ba24454c7eb40e88a6d55cf19f1f7e2d2e8bad3c045985aa9", "check (read-only) lutclamp_s3_v1 (appFw.so Backup_write@PLT+8 LUT/Log/PPLUT clamp); no write"),
+    "LC37": ("libJit_s3_LC37.so", "2cb57bb0b6fa8c1165e7344f09d8735e32ee9a28afdb1e0f4ba956a8f9366441", "apply lutclamp_s3_v1 (Backup_write@PLT+8 clamp for PPLUT1-4 & 23 LUT/Log BKIDs; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
+    "LC38": ("libJit_s3_LC38.so", "ff85fb370e10f83626860b2b295679bbd4822270da2e6a30e0300de5db37ca1d", "put back lutclamp_s3_v1 (restore Backup_write@PLT+8 and clear cave)"),
+    "UA36": ("libJit_s3_UA36.so", "d0841a2d2ca834e096db1f3d1ef97bbefaddcae486789a5d7b8dda91d4cbe2d0", "check (read-only) user3dlut_ap_s3_v1 (PPLUT1-4, tmpfs /tmp_wbshd/l redirect, 10 HAITA stubs, 7 UIPC/ISP hooks); no write"),
+    "UA37": ("libJit_s3_UA37.so", "18cd3d5a3b2d6fd84047fac3bdcc27b933356e214ce259904f17f00ae71a99e3", "apply user3dlut_ap_s3_v1 (Native 17^3 User 3D-LUT AP unlock + S-Log3 ISP + tmpfs redirect; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
+    "UA38": ("libJit_s3_UA38.so", "0f857eebb0d5da7bba74ac456eae32e8e450263547b261d7e0dfd7612f9a38f6", "put back user3dlut_ap_s3_v1 (restore UIPC hooks, HAITA relocs, PP_TABLE, SetDisplayLut, mount_lut, /usr/data/lut)"),
 }
 # The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
 STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}
+READ_ONLY_STEPS = ("B15", "G36", "LC36", "UA36")
+PREFIX_BASES = {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100,
+                "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "M": 1900, "r": 3100,
+                "LC": 8600, "UA": 8700}
+
+
+def _step_split(k):
+    for i, ch in enumerate(k):
+        if ch.isdigit():
+            return k[:i], k[i:]
+    return k, ""
+
+
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "M": 1900, "r": 3100}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: PREFIX_BASES[_step_split(k)[0]] + int(_step_split(k)[1]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_s3_native.py, the firmware's own fit)
 
@@ -140,7 +161,7 @@ def write_result(data):
         if got != want:
             problems.append("!! the library reports build %s, not %s: it is not the library this kit pins" % (got or "(none)", want))
             outcome = "NOT THE PINNED BUILD (" + outcome + ")"
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % _step_split(WHICH)[1]),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
             "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO", "CHECK READY", "CHECK APPLIED"),
@@ -426,8 +447,11 @@ def run_helper(data):
     """What loading the uploaded bytes gives on a model A7S III: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_s3/emu_s3_write.py; here only the session flow is simulated
         build = R.DESIGN_BUILD.get(STEP_DESIGN.get(WHICH, ""))
-        text = "readcheck 1 level %s\n%seuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (
-            WHICH[1:], "build %s\n" % build if build else "", WHICH[1:])
+        lvl = _step_split(WHICH)[1]
+        tail = ("== level %s verdict: READY: every guard is as in the file and every site holds the stock bytes (canned)\n" % lvl
+                if WHICH in READ_ONLY_STEPS else "DONE: every site holds the target bytes (canned)\n")
+        text = "readcheck 1 level %s\n%seuid 0\n== level %s\n%s== done, bytes written before this line: 0\n" % (
+            lvl, "build %s\n" % build if build else "", lvl, tail)
         return text.encode(), "canned"
     try:
         import emu_s3
