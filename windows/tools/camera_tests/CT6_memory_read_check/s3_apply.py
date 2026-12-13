@@ -126,13 +126,40 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          # Blackmagic RAW metadata to a Video Assist (brawmeta_s3_v1; EXPERIMENTAL, NOT RUN on a camera or with a Video Assist)
          "braw": ("M16",), "braw-putback": ("M17",),
          # 4-Axis Anamorphic IBIS Roll Lock (ibisroll_s3_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
-         "ibis-roll-lock": ("r16",), "ibis-roll-lock-putback": ("r17",)}
+         "ibis-roll-lock": ("r16",), "ibis-roll-lock-putback": ("r17",),
+         # Erlla Method 13 popup suppression (hs10bit_a7siii_v1 + ntscpal_a7siii_v1; OFFLINE-EMULATED ONLY)
+         "suppress-popups": ("HS37", "NP37"), "suppress-popups-putback": ("NP38", "HS38"), "suppress-popups-check": ("HS36", "NP36"),
+         "suppress-hs10bit": ("HS37",), "suppress-hs10bit-putback": ("HS38",), "suppress-hs10bit-check": ("HS36",),
+         "suppress-ntsc-pal": ("NP37",), "suppress-ntsc-pal-putback": ("NP38",), "suppress-ntsc-pal-check": ("NP36",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 ANIMAL_EYE_STATES = ("animal-eye-af", "animal-eye-af-putback")
 DDX_STATES = ("ddxbase-check", "ddxbase", "ddxbase-putback")
 BIG6_STATES = ("big6", "big6-putback")
 BRAW_STATES = ("braw", "braw-putback")                       # standalone: no read-only check (its sites are not the open-gate ones)
+POPUP_FORMS = (
+    "suppress-popups", "suppress-popups-putback", "suppress-popups-check",
+    "suppress-hs10bit", "suppress-hs10bit-putback", "suppress-hs10bit-check",
+    "suppress-ntsc-pal", "suppress-ntsc-pal-putback", "suppress-ntsc-pal-check",
+)
+POPUP_CHECK_FORMS = ("suppress-popups-check", "suppress-hs10bit-check", "suppress-ntsc-pal-check")
+POPUP_FLAG_MAP = {
+    "--suppress-popups-only": "suppress-popups",
+    "--suppress-popups-putback": "suppress-popups-putback",
+    "--suppress-popups-check": "suppress-popups-check",
+    "--suppress-hs10bit-only": "suppress-hs10bit",
+    "--suppress-hs10bit-putback": "suppress-hs10bit-putback",
+    "--suppress-hs10bit-check": "suppress-hs10bit-check",
+    "--suppress-ntsc-pal-only": "suppress-ntsc-pal",
+    "--suppress-ntsc-pal-putback": "suppress-ntsc-pal-putback",
+    "--suppress-ntsc-pal-check": "suppress-ntsc-pal-check",
+}
+POPUP_NOTES = [
+    "Suppress Popups (Erlla Method 13): 100% volatile RAM-only appFw.so patches (zero flash, NAND, Backup.bin, or sdboot-loader writes).",
+    "hs10bit (hs10bit_a7siii_v1, 31 sites: 2 callers + 11 getters + 18 .rodata rows, 0x45c -> 0x4cf): takes effect immediately in RAM.",
+    "ntsc-pal (ntscpal_a7siii_v1, 2 sites, 0x379/0x381): applies to warm standby/resume cycles only (not cold boot).",
+    "OFFLINE-EMULATED ONLY — not yet tested on physical hardware.",
+]
 BIG6_STATUS = ["Ran on an A7S III: works (as on an A7 IV).",
                "A key set to HOME keeps that setting after a cold boot and still opens the Big 6 screen; set it to another function to stop it."]
 BIG6_NOTES = ["MENU > Setup > Custom Key (movie): set a key other than C3 to HOME (C3 keeps the preview cycle).",
@@ -469,7 +496,20 @@ def main():
     ap.add_argument("--big6-only", action="store_true", help="the Big 6 step alone (the form big6)")
     ap.add_argument("--big6-putback", action="store_true", help="the Big 6 step's put back alone (the form big6-putback)")
     ap.add_argument("--ibis-roll-lock", action="store_true", help="lock IBIS roll axis (4-axis stabilization: Pitch/Yaw/X/Y only, r16/r17) for anamorphic shooting; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE")
-    a = ap.parse_args(big6_argv(sys.argv[1:]))
+    ap.add_argument("--suppress-popups", action="store_true", help="append Erlla Method 13 popup suppression (hs10bit_a7siii_v1 + ntscpal_a7siii_v1, or filtered by --popup-mode; "
+                                                                  "hs10bit immediate in RAM, ntsc-pal warm standby/resume only; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--suppress-hs10bit", action="store_true", help="append XAVC HS 4:2:2 10bit caution 0x45c -> 0x4cf suppression (hs10bit_a7siii_v1, HS37; immediate in RAM; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--suppress-ntsc-pal", action="store_true", help="append NTSC/PAL caution 0x379/0x381 suppression (ntscpal_a7siii_v1, NP37; warm standby/resume cycles only, not cold boot; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--popup-mode", choices=("both", "hs10bit", "ntsc-pal"), default="both",
+                    help="popup group for --suppress-popups / standalone suppress-popups* (default: both); hs10bit is immediate in RAM, ntsc-pal applies to warm standby/resume cycles only")
+    raw_argv = list(sys.argv[1:])
+    found_pop = [f for f in POPUP_FLAG_MAP if f in raw_argv]
+    if len(found_pop) > 1:
+        raise SystemExit("Choose only one --suppress-*-check / -only / -putback flag. Nothing was sent.")
+    if found_pop:
+        f = found_pop[0]
+        raw_argv = [POPUP_FLAG_MAP[f] if x == f else x for x in raw_argv]
+    a = ap.parse_args(big6_argv(raw_argv))
     if a.movie_check and a.no_movie_check:
         raise SystemExit("--movie-check and --no-movie-check do not go together. Nothing was sent.")
     if a.dry_run and a.selftest:
@@ -477,6 +517,9 @@ def main():
     closing = a.what in APPLIES or a.what == "screen"
     movie = closing and not a.no_movie_check           # A7S III: on for open-gate/screen applies unless left out
     steps = STEPS[a.what]
+    if a.what in ("suppress-popups-check", "suppress-popups", "suppress-popups-putback") and a.popup_mode != "both":
+        suffix = {"suppress-popups-check": "-check", "suppress-popups": "", "suppress-popups-putback": "-putback"}[a.what]
+        steps = STEPS[f"suppress-{a.popup_mode}{suffix}"]
     state = a.what in APPLIES or a.what in APPLIES.values()          # an open-gate state or its put back (not the screen steps alone)
     if a.no_screen and not state:
         raise SystemExit("--no-screen goes with the apply or the put back of a state. Nothing was sent.")
@@ -515,6 +558,14 @@ def main():
         steps = steps + ("r16",) if applying else ("r17",) + steps
     if a.big6 and a.what not in BIG6_STATES:         # last of an apply: nothing depends on it; first of a put back
         steps = steps + STEPS["big6"] if applying else STEPS["big6-putback"] + steps
+    if a.suppress_popups or a.suppress_hs10bit or a.suppress_ntsc_pal:
+        if a.what in POPUP_FORMS:
+            raise SystemExit("%s already selects popup suppression steps. Nothing was sent." % a.what)
+        want_hs = a.suppress_hs10bit or (a.suppress_popups and a.popup_mode in ("both", "hs10bit"))
+        want_np = a.suppress_ntsc_pal or (a.suppress_popups and a.popup_mode in ("both", "ntsc-pal"))
+        pop_apply = tuple((["HS37"] if want_hs else []) + (["NP37"] if want_np else []))
+        pop_putback = tuple((["NP38"] if want_np else []) + (["HS38"] if want_hs else []))
+        steps = (steps + pop_apply) if applying else (pop_putback + steps)
     new_state = a.what in ("apply4224", "realrows")
     for k in steps:                                  # every library must be the pinned one before anything starts
         name, sha, _ = s3_run.WRITE_STEPS[k]
@@ -535,10 +586,13 @@ def main():
         raise SystemExit("The newest saved read-only check %s. Run the check first and get VERDICT READY (or leave out --replug: the check then "
                          "runs in the same session). Nothing was sent." % ("does not exist" if chk is None else "(%s) does not say READY" % chk[0]))
     say()
-    if a.what == "ddxbase-check":
-        say("This is READ-ONLY (zero memory writes): it checks all 4 guards, 39 cave words and 1 commit word of ddxbase_s3_v1.")
+    if a.what in ("ddxbase-check",) + POPUP_CHECK_FORMS:
+        say("This is READ-ONLY (zero memory writes): checks guards/sites in %s." % ", ".join(steps))
     else:
         say("This WRITES into the running camera's memory (not its firmware, not its settings).")
+    if any(k.startswith(("HS", "NP")) for k in steps):
+        for line in POPUP_NOTES:
+            say("  " + line)
     if a.what in DDX_STATES or a.ddxbase:
         say("OPEN-GATE DEAD/HOT-PIXEL FIX (ddxbase_s3_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON A PHYSICAL A7S III.")
         say("  The identical IMX510 mechanism was hardware-proven on ZV-E1 2.02 (ArcaneLantern/zve1-open-gate-test#34).")
@@ -594,7 +648,7 @@ def main():
         say("Before you go on: dial on stills, a charged battery, and a camera that was cold booted and has not been in movie mode since.")
         say("(If this state is already applied in this power-on, its steps will say NOTHING TO DO: that is fine. If ANOTHER open-gate state is")
         say(" applied, the first step that meets it stops and writes nothing: put that state back, or pull the battery for 10 seconds, first.)")
-    elif a.what in NR_STATES or a.what in ANIMAL_EYE_STATES or a.what in IBISROLL_STATES:
+    elif a.what in NR_STATES or a.what in ANIMAL_EYE_STATES or a.what in IBISROLL_STATES or a.what in POPUP_FORMS:
         say("Before you go on: dial on stills and a charged battery.")
     elif a.what in BIG6_STATES:
         say("Before you go on: a charged battery. It works on a stock camera or on top of an open-gate state of this kit.")
@@ -607,7 +661,7 @@ def main():
         say("Before you go on: a charged battery." + (" Keep the dial on stills." if a.animal_eye_af else "") + (" Press C3 until the rear screen is back at 3:2." if a.what != "screen" and with_screen else ""))
     if input("Firmware version in the camera's menu: ").strip() != FIRMWARE:
         raise SystemExit("Not %s. Nothing was sent." % FIRMWARE)
-    if input("Type YES to write to the camera's memory: ").strip() != "YES":
+    if input("Type YES to %s: " % ("run the read-only check" if a.what in POPUP_CHECK_FORMS else "write to the camera's memory")).strip() != "YES":
         raise SystemExit("Not confirmed. Nothing was sent.")
     if not a.replug:
         one_session_apply(a.what, plan, applying, new_state)

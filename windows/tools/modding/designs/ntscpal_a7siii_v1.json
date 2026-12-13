@@ -1,0 +1,86 @@
+{
+ "schema_version": 1,
+ "design": "ntscpal_a7siii_v1",
+ "build": "s3_501",
+ "camera": "ILCE-7SM3 (A7S III), firmware 5.01",
+ "title": "Suppress NTSC/PAL boot modal popups (0x379/0x381, volatile RAM, warm resume only)",
+ "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+ "timing_note": "Applies to warm standby/resume cycles only (not cold boot).",
+ "target_library": "appFw.so",
+ "persistent_writes": false,
+ "caution_ids": {
+  "ntsc": "0x379",
+  "pal": "0x381"
+ },
+ "artifact_sha256": {
+  "appFw.so": "eba89299273542e9de89d64f3bd380114b2b9df67a246a6927cd7a83f2043781"
+ },
+ "patches": [
+  {
+   "id": "NTSCPAL-boot-1",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "rep_boot_controller::init",
+   "file_off": "0x20c7894",
+   "va": "0x20c7894",
+   "old": "15020034",
+   "new": "10000014",
+   "code": true,
+   "note": "cbz w21, #0x20c78d4 -> b #0x20c78d4 (skip NTSC/PAL modal 1)"
+  },
+  {
+   "id": "NTSCPAL-boot-2",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "rep_boot_controller::init",
+   "file_off": "0x20c7da0",
+   "va": "0x20c7da0",
+   "old": "f5010034",
+   "new": "0f000014",
+   "code": true,
+   "note": "cbz w21, #0x20c7ddc -> b #0x20c7ddc (skip NTSC/PAL modal 2)"
+  }
+ ],
+ "guards": [
+  {
+   "binary": "appFw.so",
+   "file_off": "0x0",
+   "va": "0x0",
+   "len": 16,
+   "expected": "7f454c46020101030000000000000000",
+   "note": "ELF64 header magic"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x20c7884",
+   "va": "0x20c7884",
+   "len": 16,
+   "expected": "cb4dd897150040b9e00313aa3ac23694",
+   "note": "rep_boot_controller::init NTSC/PAL site 1 pre-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x20c7898",
+   "va": "0x20c7898",
+   "len": 16,
+   "expected": "a0cf40b9400100341f04007140010054",
+   "note": "rep_boot_controller::init NTSC/PAL site 1 post-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x20c7d90",
+   "va": "0x20c7d90",
+   "len": 16,
+   "expected": "884cd897150040b9e00313aaf7c03694",
+   "note": "rep_boot_controller::init NTSC/PAL site 2 pre-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x20c7da4",
+   "va": "0x20c7da4",
+   "len": 16,
+   "expected": "a0cf40b9e00000341f04007120010054",
+   "note": "rep_boot_controller::init NTSC/PAL site 2 post-guard"
+  }
+ ]
+}

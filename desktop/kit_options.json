@@ -216,6 +216,55 @@
     "ibis-roll-lock-putback"
    ],
    "text": "Put the 4-Axis IBIS Roll Lock words back to stock 5-axis IBIS (r17)."
+  },
+  {
+   "name": "Suppress popups check",
+   "args": [
+    "--suppress-popups-check"
+   ],
+   "text": "Read-only (HS36 + NP36): check hs10bit_a7siii_v1 and ntscpal_a7siii_v1 guards/sites in appFw.so. Nothing is written. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Suppress popups only (both)",
+   "args": [
+    "--suppress-popups-only"
+   ],
+   "text": "Standalone RAM-only HS37 + NP37 (Erlla Method 13): hs10bit (0x45c -> 0x4cf) takes effect immediately in RAM; ntsc-pal (0x379/0x381) applies to warm standby/resume cycles only (not cold boot). OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Put back popups (both)",
+   "args": [
+    "--suppress-popups-putback"
+   ],
+   "text": "Put back NP38 + HS38 in appFw.so RAM. Cold boot also restores stock."
+  },
+  {
+   "name": "Suppress HS 10-bit popup only",
+   "args": [
+    "--suppress-hs10bit-only"
+   ],
+   "text": "Standalone RAM-only HS37 (hs10bit_a7siii_v1, 31 sites: 2 callers + 11 getters + 18 .rodata rows, 0x45c -> 0x4cf): takes effect immediately in RAM. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Put back HS 10-bit popup",
+   "args": [
+    "--suppress-hs10bit-putback"
+   ],
+   "text": "Put back HS38 (hs10bit_a7siii_v1) in appFw.so RAM."
+  },
+  {
+   "name": "Suppress NTSC/PAL popup only",
+   "args": [
+    "--suppress-ntsc-pal-only"
+   ],
+   "text": "Standalone RAM-only NP37 (ntscpal_a7siii_v1, 2 sites, 0x379/0x381): applies to warm standby/resume cycles only (not cold boot). OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Put back NTSC/PAL popup",
+   "args": [
+    "--suppress-ntsc-pal-putback"
+   ],
+   "text": "Put back NP38 (ntscpal_a7siii_v1) in appFw.so RAM."
   }
  ],
  "boxes": [
@@ -293,6 +342,22 @@
    ],
    "default": false,
    "text": "With an open-gate or screen apply/putback: also lock IBIS Roll axis (r16/r17, 4-axis Pitch/Yaw/X/Y only). OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE."
+  },
+  {
+   "name": "Suppress XAVC HS 10-bit popup",
+   "args": [
+    "--suppress-hs10bit"
+   ],
+   "default": false,
+   "text": "Append Erlla Method 13 hs10bit_a7siii_v1 (HS37, 31 sites: 2 callers + 11 getters + 18 .rodata rows, caution 0x45c -> 0x4cf): takes effect immediately in RAM. On putback, restores first (HS38). OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Suppress NTSC/PAL popup",
+   "args": [
+    "--suppress-ntsc-pal"
+   ],
+   "default": false,
+   "text": "Append Erlla Method 13 ntscpal_a7siii_v1 (NP37, 2 sites in rep_boot_controller::init, cautions 0x379/0x381): applies to warm standby/resume cycles only (not cold boot). On putback, restores first (NP38). OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
   }
  ],
  "extra": [
@@ -305,7 +370,10 @@
   "--animal-eye-af",
   "--ddxbase",
   "--big6",
-  "--ibis-roll-lock"
+  "--ibis-roll-lock",
+  "--suppress-hs10bit",
+  "--suppress-ntsc-pal",
+  "--suppress-popups"
  ],
  "modes": [
   {
