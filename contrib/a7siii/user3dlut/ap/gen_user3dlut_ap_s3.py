@@ -84,14 +84,29 @@ HAITA_PRMID_LIMITS = (
     (8079, "setting_pplut4_link",     19),
 )
 
+# S3 stock Custom Key/Dial Set table (col 13) already has Display LUT Switch (0x59C) Movie+PB
+# and Select LUT (0x1F5) Movie with Still=0; kept as 14-byte stock guards.
+CUSTOM_KEY_MOVIE_FLAGS = bytes((0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0))
+CUSTOM_KEY_MOVIE_PB_FLAGS = bytes((0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1))
+CUSTOM_KEY_COL13_GUARDS = (
+    ("DisplayLUTSwitch_0x59c", 0x3F1A584, 0x3F1A63E, 0x59C, CUSTOM_KEY_MOVIE_PB_FLAGS),
+    ("SelectLUT_0x1f5",        0x3EC0E58, 0x3EC0F12, 0x1F5, CUSTOM_KEY_MOVIE_FLAGS),
+)
+
 PP_TABLE_VA = 0x04A2EC78
 STR_LUT_AAA_VA = 0x04B0F429
+UX_LAYER_AAA_VA = 0x04B0F437  # appFw 0x182898C reads "AAA" from the end of STR_LUT_AAA_VA
 STR_LUT_DIR_VA = 0x04B0F43B
+RAM_LUT_AAA_STR_VA = STR_LUT_AAA_VA + 1  # 0x04B0F42A: right-aligned "/tmp_wbshd/l/AAA\0" preserves "AAA\0"
 MOUNT_LUT_VA = 0x0309B728
 UMOUNT_LUT_VA = 0x0309B778
 PLT_MKDIR_VA = 0x016DA650
+STR_LUT_AAA_ADD_SITES = (
+    ("snprintf_aaa_0x309b568", 0x309B568, 0x9110A463, 0x9110A863),
+    ("snprintf_aaa_0x309b5d8", 0x309B5D8, 0x9110A463, 0x9110A863),
+)
 
-RAM_AAA_BYTES = b"/tmp_wbshd/l/AAA\x00\x00"  # 18 B matching "/usr/data/lut/AAA\0"
+RAM_AAA_PREFIX = b"\x00/tmp_wbshd/l/"    # 14 B right-aligned prefix before untouched "AAA\0" at UX_LAYER_AAA_VA
 RAM_DIR_BYTES = b"/tmp_wbshd/l\x00\x00"      # 14 B matching "/usr/data/lut\0"
 
 
@@ -145,8 +160,8 @@ def encode_mount_lut() -> bytes:
     emit(encode_add_imm(0, 0, STR_LUT_DIR_VA & 0xFFF))
     emit(0x52803DA1)                                  # mov w1, #0x1ed
     emit(encode_bl(pc, PLT_MKDIR_VA))
-    emit(encode_adrp(pc, STR_LUT_AAA_VA, 0))
-    emit(encode_add_imm(0, 0, STR_LUT_AAA_VA & 0xFFF))
+    emit(encode_adrp(pc, RAM_LUT_AAA_STR_VA, 0))
+    emit(encode_add_imm(0, 0, RAM_LUT_AAA_STR_VA & 0xFFF))
     emit(0x52803DA1)
     emit(encode_bl(pc, PLT_MKDIR_VA))
     emit(0x52800000)                                  # mov w0, #0
@@ -267,9 +282,15 @@ def build_sites(raw: bytes) -> tuple[list[dict], dict]:
     # 3. a7siii_ap_lut_uipc blob at UIPC_CAVE
     add_chunks(UIPC_CAVE, uipc_blob, "a7siii_ap_lut_uipc")
 
-    # 4. Storage redirect to RAM disk tmpfs (/tmp_wbshd/l and /tmp_wbshd/l/AAA)
-    add_chunks(STR_LUT_AAA_VA, RAM_AAA_BYTES, "STR_LUT_AAA -> /tmp_wbshd/l/AAA", b"/usr/data/lut/AAA\x00")
+    # 4. Storage redirect to RAM disk tmpfs (/tmp_wbshd/l and /tmp_wbshd/l/AAA),
+    # preserving UX_LAYER_AAA_VA ("AAA\0" for 0x182898C ux::core::ID::genID) and updating AAA snprintf callers.
+    assert len(RAM_AAA_PREFIX) == UX_LAYER_AAA_VA - STR_LUT_AAA_VA == 14
+    assert RAM_LUT_AAA_STR_VA + 17 == STR_LUT_DIR_VA
+    add_chunks(STR_LUT_AAA_VA, RAM_AAA_PREFIX, "STR_LUT_AAA -> right-aligned /tmp_wbshd/l/ (preserve AAA)", b"/usr/data/lut/")
+    add_guard(UX_LAYER_AAA_VA, 4, "UX_LAYER_AAA_VA ('AAA\\0' untouched for 0x182898C)", b"AAA\x00")
     add_chunks(STR_LUT_DIR_VA, RAM_DIR_BYTES, "STR_LUT_DIR -> /tmp_wbshd/l", b"/usr/data/lut\x00")
+    for sname, sva, old_w, new_w in STR_LUT_AAA_ADD_SITES:
+        add_chunks(sva, struct.pack("<I", new_w), sname, struct.pack("<I", old_w))
     add_chunks(MOUNT_LUT_VA, encode_mount_lut(), "mount_lut -> mkdir tmpfs /tmp_wbshd/l")
     add_chunks(UMOUNT_LUT_VA, struct.pack("<2I", 0x52800000, 0xD65F03C0), "umount_lut -> return 0")
 
@@ -277,13 +298,17 @@ def build_sites(raw: bytes) -> tuple[list[dict], dict]:
     add_chunks(PP_TABLE_VA + 12, b"\x01\x01\x01\x01", "PP_TABLE[12..15] enable", b"\x00\x00\x00\x00")
     add_chunks(SET_DISPLAY_LUT_VA, bytes.fromhex("1f3c0071"), "SetDisplayLut cmp w0, #0xf", bytes.fromhex("1f2c0071"))
 
-    # 6. Stock menu & menu option col-13 guards (already 0x0001 on S3 5.01)
+    # 6. Stock menu, menu option, and Custom Key col-13 guards (already unlocked on S3 5.01; Still=0)
     for name, va in MENU_COL13_GUARDS:
         add_guard(va, 2, f"menu col13 guard {name}", b"\x01\x00")
     for gname, base_va, indices in MENU_OPT_COL13_GUARDS:
         for idx in indices:
             va = base_va + idx * 0x80 + 0x5E
             add_guard(va, 2, f"opt col13 guard {gname}[{idx}]", b"\x01\x00")
+    for name, item_va, col13_va, exp_mid, flags in CUSTOM_KEY_COL13_GUARDS:
+        assert col13_va == item_va + 4 + 13 * 14 and len(flags) == 14 and flags[:6] == b"\x00" * 6
+        assert struct.unpack_from("<I", raw, va2off(item_va))[0] == exp_mid
+        add_guard(col13_va, 14, f"custom key col13 guard {name}", flags)
 
     # 7. HAITA relocs (seg1 RW, 8B pointer relocated by pb_lo)
     target_by_va = {HAITA_TBL_VA + pid * 24: (pid, name, lim) for pid, name, lim in HAITA_PRMID_LIMITS}

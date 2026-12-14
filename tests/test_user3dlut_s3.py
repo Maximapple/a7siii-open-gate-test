@@ -201,8 +201,19 @@ class TestUser3DLutS3(unittest.TestCase):
                 self.assertTrue(a1 <= b0 or b1 <= a0, f"overlap {a0:#x}..{a1:#x} vs {b0:#x}..{b1:#x}")
 
         aaa = next(s for s in ap["sites"] if int(s["off"], 16) == 0x04B0F429)
-        aaa_tail = next(s for s in ap["sites"] if int(s["off"], 16) == 0x04B0F439)
-        self.assertEqual(bytes.fromhex(aaa["changed"]) + bytes.fromhex(aaa_tail["changed"]), b"/tmp_wbshd/l/AAA\x00\x00")
+        self.assertEqual(bytes.fromhex(aaa["changed"]), b"\x00/tmp_wbshd/l/")
+        ux_aaa = next(s for s in ap["sites"] if int(s["off"], 16) == 0x04B0F437)
+        self.assertEqual(ux_aaa["kind"], "guard")
+        self.assertEqual(bytes.fromhex(ux_aaa["stock"]), b"AAA\x00")
+        for add_va in (0x309B568, 0x309B5D8):
+            site = next(s for s in ap["sites"] if int(s["off"], 16) == add_va)
+            self.assertEqual(struct.unpack("<I", bytes.fromhex(site["changed"]))[0], 0x9110A863)
+        ck_59c = next(s for s in ap["sites"] if int(s["off"], 16) == 0x3F1A63E)
+        ck_1f5 = next(s for s in ap["sites"] if int(s["off"], 16) == 0x3EC0F12)
+        self.assertEqual(ck_59c["kind"], "guard")
+        self.assertEqual(bytes.fromhex(ck_59c["stock"]), bytes((0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1)))
+        self.assertEqual(ck_1f5["kind"], "guard")
+        self.assertEqual(bytes.fromhex(ck_1f5["stock"]), bytes((0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0)))
         ldir = next(s for s in ap["sites"] if int(s["off"], 16) == 0x04B0F43B)
         self.assertEqual(bytes.fromhex(ldir["changed"]), b"/tmp_wbshd/l\x00\x00")
 

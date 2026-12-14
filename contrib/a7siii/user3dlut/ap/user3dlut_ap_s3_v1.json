@@ -1003,21 +1003,21 @@
   },
   {
    "off": "0x4b0f429",
-   "len": 16,
+   "len": 14,
    "kind": "site",
    "reloc": 0,
-   "stock": "2f7573722f646174612f6c75742f4141",
-   "changed": "2f746d705f77627368642f6c2f414141",
-   "note": "STR_LUT_AAA -> /tmp_wbshd/l/AAA +0x0"
+   "stock": "2f7573722f646174612f6c75742f",
+   "changed": "002f746d705f77627368642f6c2f",
+   "note": "STR_LUT_AAA -> right-aligned /tmp_wbshd/l/ (preserve AAA)"
   },
   {
-   "off": "0x4b0f439",
-   "len": 2,
-   "kind": "site",
+   "off": "0x4b0f437",
+   "len": 4,
+   "kind": "guard",
    "reloc": 0,
-   "stock": "4100",
-   "changed": "0000",
-   "note": "STR_LUT_AAA -> /tmp_wbshd/l/AAA +0x10"
+   "stock": "41414100",
+   "changed": "41414100",
+   "note": "UX_LAYER_AAA_VA ('AAA\\0' untouched for 0x182898C)"
   },
   {
    "off": "0x4b0f43b",
@@ -1027,6 +1027,24 @@
    "stock": "2f7573722f646174612f6c757400",
    "changed": "2f746d705f77627368642f6c0000",
    "note": "STR_LUT_DIR -> /tmp_wbshd/l"
+  },
+  {
+   "off": "0x309b568",
+   "len": 4,
+   "kind": "site",
+   "reloc": 0,
+   "stock": "63a41091",
+   "changed": "63a81091",
+   "note": "snprintf_aaa_0x309b568"
+  },
+  {
+   "off": "0x309b5d8",
+   "len": 4,
+   "kind": "site",
+   "reloc": 0,
+   "stock": "63a41091",
+   "changed": "63a81091",
+   "note": "snprintf_aaa_0x309b5d8"
   },
   {
    "off": "0x309b728",
@@ -1043,7 +1061,7 @@
    "kind": "site",
    "reloc": 0,
    "stock": "fd03009100340d91f30b00f927cc1794",
-   "changed": "a13d8052c5fb9897a0d3009000a41091",
+   "changed": "a13d8052c5fb9897a0d3009000a81091",
    "note": "mount_lut -> mkdir tmpfs /tmp_wbshd/l +0x10"
   },
   {
@@ -1459,6 +1477,24 @@
    "stock": "0100",
    "changed": "0100",
    "note": "opt col13 guard DisplayLUT_opt[1]"
+  },
+  {
+   "off": "0x3f1a63e",
+   "len": 14,
+   "kind": "guard",
+   "reloc": 0,
+   "stock": "0000000000000101000000010101",
+   "changed": "0000000000000101000000010101",
+   "note": "custom key col13 guard DisplayLUTSwitch_0x59c"
+  },
+  {
+   "off": "0x3ec0f12",
+   "len": 14,
+   "kind": "guard",
+   "reloc": 0,
+   "stock": "0000000000000101000000010000",
+   "changed": "0000000000000101000000010000",
+   "note": "custom key col13 guard SelectLUT_0x1f5"
   },
   {
    "off": "0x5577708",

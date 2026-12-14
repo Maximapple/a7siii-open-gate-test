@@ -119,9 +119,9 @@ WRITE_STEPS = {
     "LC36": ("libJit_s3_LC36.so", "d76edac34aa94a6ba24454c7eb40e88a6d55cf19f1f7e2d2e8bad3c045985aa9", "check (read-only) lutclamp_s3_v1 (appFw.so Backup_write@PLT+8 LUT/Log/PPLUT clamp); no write"),
     "LC37": ("libJit_s3_LC37.so", "2cb57bb0b6fa8c1165e7344f09d8735e32ee9a28afdb1e0f4ba956a8f9366441", "apply lutclamp_s3_v1 (Backup_write@PLT+8 clamp for PPLUT1-4 & 23 LUT/Log BKIDs; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
     "LC38": ("libJit_s3_LC38.so", "ff85fb370e10f83626860b2b295679bbd4822270da2e6a30e0300de5db37ca1d", "put back lutclamp_s3_v1 (restore Backup_write@PLT+8 and clear cave)"),
-    "UA36": ("libJit_s3_UA36.so", "d0841a2d2ca834e096db1f3d1ef97bbefaddcae486789a5d7b8dda91d4cbe2d0", "check (read-only) user3dlut_ap_s3_v1 (PPLUT1-4, tmpfs /tmp_wbshd/l redirect, 10 HAITA stubs, 7 UIPC/ISP hooks); no write"),
-    "UA37": ("libJit_s3_UA37.so", "18cd3d5a3b2d6fd84047fac3bdcc27b933356e214ce259904f17f00ae71a99e3", "apply user3dlut_ap_s3_v1 (Native 17^3 User 3D-LUT AP unlock + S-Log3 ISP + tmpfs redirect; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
-    "UA38": ("libJit_s3_UA38.so", "0f857eebb0d5da7bba74ac456eae32e8e450263547b261d7e0dfd7612f9a38f6", "put back user3dlut_ap_s3_v1 (restore UIPC hooks, HAITA relocs, PP_TABLE, SetDisplayLut, mount_lut, /usr/data/lut)"),
+    "UA36": ("libJit_s3_UA36.so", "993eeb8b5c2e4130e950831011460cf28aaa11ed7aa1833b01147033afd4d0ea", "check (read-only) user3dlut_ap_s3_v1 (PPLUT1-4, tmpfs /tmp_wbshd/l redirect, 10 HAITA stubs, 7 UIPC/ISP hooks); no write"),
+    "UA37": ("libJit_s3_UA37.so", "a40d710c5d132682e539fac255acf7d65c3c2883dd7dec8d33399168790b369f", "apply user3dlut_ap_s3_v1 (Native 17^3 User 3D-LUT AP unlock + S-Log3 ISP + tmpfs redirect; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
+    "UA38": ("libJit_s3_UA38.so", "780b544266dc53c56e6f37cbabba550a254308e768fda187924220664a2408c4", "put back user3dlut_ap_s3_v1 (restore UIPC hooks, HAITA relocs, PP_TABLE, SetDisplayLut, mount_lut, /usr/data/lut)"),
 }
 # The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
 STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}

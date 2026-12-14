@@ -66,9 +66,12 @@ def run_functional_suite(raw: bytes, applied_proc: E.SparseAppFw) -> None:
     STOP = 0x1003F000
     uc.mem_write(STOP, b"\xc0\x03\x5f\xd6")  # ret
 
-    # 1. Verify RAM-only LUT strings & PP_TABLE[12..15]
-    assert bytes(uc.mem_read(0x04B0F429, 18)) == b"/tmp_wbshd/l/AAA\x00\x00"
+    # 1. Verify RAM-only LUT strings, preserved UX_LAYER_AAA_VA ("AAA\0" for 0x182898C), AAA ADD updates & PP_TABLE[12..15]
+    assert bytes(uc.mem_read(0x04B0F429, 18)) == b"\x00/tmp_wbshd/l/AAA\x00"
+    assert bytes(uc.mem_read(0x04B0F437, 4)) == b"AAA\x00"
     assert bytes(uc.mem_read(0x04B0F43B, 14)) == b"/tmp_wbshd/l\x00\x00"
+    for add_va in (0x309B568, 0x309B5D8):
+        assert struct.unpack("<I", uc.mem_read(add_va, 4))[0] == 0x9110A863
     assert list(uc.mem_read(0x04A2EC78 + 12, 4)) == [1, 1, 1, 1]
 
     mkdir_calls: list[tuple[str, int]] = []
@@ -212,10 +215,43 @@ def run_functional_suite(raw: bytes, applied_proc: E.SparseAppFw) -> None:
         call_uipc_hook(0x0355A750, 0x4056, b"\x00" * 48)
         rst_cmds = [struct.unpack("<H", m[2:4])[0] for _, _, m in infra_msgs]
         assert rst_cmds == [0x4029, 0x4153, 0x4151], rst_cmds
+        # 6. Custom Key/Dial Set col13 stock check via native sub_1BD6958 (0x59C Movie+PB, 0x1F5 Movie; Still=0)
+        CK_OBJ, CK_VT, CK_STUBS = 0x10029000, 0x10029100, 0x10029400
+        uc.mem_write(CK_OBJ, struct.pack("<Q", CK_VT))
+        uc.mem_write(CK_STUBS, struct.pack("<4I", 0x528001A0, 0xD65F03C0, 0x52800020, 0xD65F03C0))  # w0=13, w0=1
+        uc.mem_write(CK_VT + 1248, struct.pack("<Q", CK_STUBS))
+        uc.mem_write(CK_VT + 2808, struct.pack("<Q", CK_STUBS + 8))
+        ck_mid_to_lid = {0x59C: 0x586, 0x1F5: 0x1E9}
+
+        def hook_ck_map(u, addr, _sz, _):
+            if addr == 0x1BD6604:
+                mid = u.reg_read(UC_ARM64_REG_W0)
+                u.reg_write(UC_ARM64_REG_X0, ck_mid_to_lid[mid])
+                u.reg_write(UC_ARM64_REG_PC, u.reg_read(UC_ARM64_REG_X30))
+
+        h_ck = uc.hook_add(UC_HOOK_CODE, hook_ck_map, begin=0x1BD6604, end=0x1BD6608)
+        try:
+            for item_va, col13_va, exp_mid, exp_flags, exp_mtypes in (
+                (0x3F1A584, 0x3F1A63E, 0x59C, bytes((0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1)), {14, 15, 19, 20, 21}),
+                (0x3EC0E58, 0x3EC0F12, 0x1F5, bytes((0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0)), {14, 15, 19}),
+            ):
+                assert struct.unpack("<I", uc.mem_read(item_va, 4))[0] == exp_mid
+                assert bytes(uc.mem_read(col13_va, 14)) == exp_flags
+                for mtype in range(8, 22):
+                    uc.reg_write(UC_ARM64_REG_SP, STACK)
+                    uc.reg_write(UC_ARM64_REG_X0, CK_OBJ)
+                    uc.reg_write(UC_ARM64_REG_X1, mtype)
+                    uc.reg_write(UC_ARM64_REG_X2, item_va)
+                    uc.reg_write(UC_ARM64_REG_X30, STOP)
+                    uc.emu_start(0x1BD6958, STOP, count=2000)
+                    got = uc.reg_read(UC_ARM64_REG_X0) & 0xFFFFFFFF
+                    assert got == (1 if mtype in exp_mtypes else 0), (hex(exp_mid), mtype, got)
+        finally:
+            uc.hook_del(h_ck)
     finally:
         uc.hook_del(h)
 
-    print(f"user3dlut_ap_s3 functional Unicorn suite PASS (RAM mkdir={len(mkdir_calls)}, UIPC={len(traced_uipc)})")
+    print(f"user3dlut_ap_s3 functional Unicorn suite PASS (RAM mkdir={len(mkdir_calls)}, UIPC={len(traced_uipc)}, AAA+CustomKeys OK)")
 
 
 def run_cp_rom_suite(cp_raw: bytes) -> None:
