@@ -216,6 +216,27 @@
     "ibis-roll-lock-putback"
    ],
    "text": "Put the 4-Axis IBIS Roll Lock words back to stock 5-axis IBIS (r17)."
+  },
+  {
+   "name": "Check Aspect Markers (read-only)",
+   "args": [
+    "--aspect-markers-check"
+   ],
+   "text": "Read-only check of Backup_write clamp (AB36) and Full 16-Ratio Aspect Markers (AS36) in appFw.so RAM. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Apply Aspect Markers (16 ratios)",
+   "args": [
+    "--aspect-markers-only"
+   ],
+   "text": "Unlock all 8 stock-gated Aspect Marker options (val=1,2,3,8,9,12,13,15 -> 16/16 total; Variable Shutter already stock on A7S III 5.01). AB37 clamp + AS37 in appFw.so RAM. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Put back Aspect Markers",
+   "args": [
+    "--aspect-markers-putback"
+   ],
+   "text": "Put Aspect Markers and Backup_write clamp back to stock (AS38 + AB38) in appFw.so RAM."
   }
  ],
  "boxes": [
@@ -293,6 +314,14 @@
    ],
    "default": false,
    "text": "With an open-gate or screen apply/putback: also lock IBIS Roll axis (r16/r17, 4-axis Pitch/Yaw/X/Y only). OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE."
+  },
+  {
+   "name": "Unlock 16-ratio Aspect Markers",
+   "args": [
+    "--aspect-markers"
+   ],
+   "default": false,
+   "text": "Append Backup_write clamp (AB37) + 8-ratio Aspect Marker unlock (AS37) for all 16 ratios (val=0..15) in appFw.so RAM (Variable Shutter already stock on A7S III 5.01). OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
   }
  ],
  "extra": [
@@ -305,7 +334,8 @@
   "--animal-eye-af",
   "--ddxbase",
   "--big6",
-  "--ibis-roll-lock"
+  "--ibis-roll-lock",
+  "--aspect-markers"
  ],
  "modes": [
   {

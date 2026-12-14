@@ -1,0 +1,516 @@
+{
+ "schema_version": 1,
+ "design": "aspect16_a7siii_v1",
+ "build": "a7siii_501",
+ "camera": "ILCE-7SM3 (A7S III), firmware 5.01",
+ "title": "Unlock all 8 gated Aspect Marker ratios (1,2,3,8,9,12,13,15; 16/16 total options) in appFw.so RAM; Variable Shutter already stock",
+ "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+ "persistent_writes": false,
+ "stock_parity_note": "A7S III 5.01 defines all 16 Aspect Marker options (val=0..15) and enables 8/16 stock; this module unlocks the remaining 8 options. Variable Shutter (HIGH_RES_SS) is already 100% enabled in stock 5.01 firmware.",
+ "target_library": "appFw.so",
+ "patches": [
+  {
+   "id": "ASP-row1-col6",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "opt_row[1].col6",
+   "file_off": "0x3f8d108",
+   "va": "0x3f8d108",
+   "len": 2,
+   "old": "0000",
+   "new": "0100",
+   "code": true,
+   "note": "Aspect Marker row[1] col6 (+0x50): 0 -> 1"
+  },
+  {
+   "id": "ASP-row2-col6",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "opt_row[2].col6",
+   "file_off": "0x3f8d188",
+   "va": "0x3f8d188",
+   "len": 2,
+   "old": "0000",
+   "new": "0100",
+   "code": true,
+   "note": "Aspect Marker row[2] col6 (+0x50): 0 -> 1"
+  },
+  {
+   "id": "ASP-row3-col6",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "opt_row[3].col6",
+   "file_off": "0x3f8d208",
+   "va": "0x3f8d208",
+   "len": 2,
+   "old": "0000",
+   "new": "0100",
+   "code": true,
+   "note": "Aspect Marker row[3] col6 (+0x50): 0 -> 1"
+  },
+  {
+   "id": "ASP-row9-col6",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "opt_row[9].col6",
+   "file_off": "0x3f8d508",
+   "va": "0x3f8d508",
+   "len": 2,
+   "old": "0000",
+   "new": "0100",
+   "code": true,
+   "note": "Aspect Marker row[9] col6 (+0x50): 0 -> 1"
+  },
+  {
+   "id": "ASP-row12-col6",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "opt_row[12].col6",
+   "file_off": "0x3f8d688",
+   "va": "0x3f8d688",
+   "len": 2,
+   "old": "0000",
+   "new": "0100",
+   "code": true,
+   "note": "Aspect Marker row[12] col6 (+0x50): 0 -> 1"
+  },
+  {
+   "id": "ASP-row13-col6",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "opt_row[13].col6",
+   "file_off": "0x3f8d708",
+   "va": "0x3f8d708",
+   "len": 2,
+   "old": "0000",
+   "new": "0100",
+   "code": true,
+   "note": "Aspect Marker row[13] col6 (+0x50): 0 -> 1"
+  },
+  {
+   "id": "ASP-row15-col6",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "opt_row[15].col6",
+   "file_off": "0x3f8d808",
+   "va": "0x3f8d808",
+   "len": 2,
+   "old": "0000",
+   "new": "0100",
+   "code": true,
+   "note": "Aspect Marker row[15] col6 (+0x50): 0 -> 1"
+  },
+  {
+   "id": "ASP-row1-inh",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "inh_0x1c2c3e0",
+   "file_off": "0x1c2c3fc",
+   "va": "0x1c2c3fc",
+   "len": 4,
+   "old": "14584039",
+   "new": "14644039",
+   "code": true,
+   "note": "row[1] inh: read [ASP_obj + #22] -> [ASP_obj + #0x19] (4:3 avail)"
+  },
+  {
+   "id": "ASP-row2-inh",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "inh_0x1c2c3a8",
+   "file_off": "0x1c2c3c4",
+   "va": "0x1c2c3c4",
+   "len": 4,
+   "old": "145c4039",
+   "new": "14644039",
+   "code": true,
+   "note": "row[2] inh: read [ASP_obj + #23] -> [ASP_obj + #0x19] (4:3 avail)"
+  },
+  {
+   "id": "ASP-row3-inh",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "inh_0x1c2c370",
+   "file_off": "0x1c2c38c",
+   "va": "0x1c2c38c",
+   "len": 4,
+   "old": "14604039",
+   "new": "14644039",
+   "code": true,
+   "note": "row[3] inh: read [ASP_obj + #24] -> [ASP_obj + #0x19] (4:3 avail)"
+  },
+  {
+   "id": "ASP-row8-inh",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "inh_0x1c2c258",
+   "file_off": "0x1c2c274",
+   "va": "0x1c2c274",
+   "len": 4,
+   "old": "14744039",
+   "new": "14644039",
+   "code": true,
+   "note": "row[8] inh: read [ASP_obj + #29] -> [ASP_obj + #0x19] (4:3 avail)"
+  },
+  {
+   "id": "ASP-row9-inh",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "inh_0x1c2c220",
+   "file_off": "0x1c2c23c",
+   "va": "0x1c2c23c",
+   "len": 4,
+   "old": "14784039",
+   "new": "14644039",
+   "code": true,
+   "note": "row[9] inh: read [ASP_obj + #30] -> [ASP_obj + #0x19] (4:3 avail)"
+  },
+  {
+   "id": "ASP-row12-inh",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "inh_0x1c2c178",
+   "file_off": "0x1c2c194",
+   "va": "0x1c2c194",
+   "len": 4,
+   "old": "14844039",
+   "new": "14644039",
+   "code": true,
+   "note": "row[12] inh: read [ASP_obj + #33] -> [ASP_obj + #0x19] (4:3 avail)"
+  },
+  {
+   "id": "ASP-row13-inh",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "inh_0x1c2c140",
+   "file_off": "0x1c2c15c",
+   "va": "0x1c2c15c",
+   "len": 4,
+   "old": "14884039",
+   "new": "14644039",
+   "code": true,
+   "note": "row[13] inh: read [ASP_obj + #34] -> [ASP_obj + #0x19] (4:3 avail)"
+  },
+  {
+   "id": "ASP-row15-inh",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "inh_0x1c2c0d0",
+   "file_off": "0x1c2c0ec",
+   "va": "0x1c2c0ec",
+   "len": 4,
+   "old": "14904039",
+   "new": "14644039",
+   "code": true,
+   "note": "row[15] inh: read [ASP_obj + #36] -> [ASP_obj + #0x19] (4:3 avail)"
+  },
+  {
+   "id": "ASP-row8-cond",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "opt_row[8].cond",
+   "file_off": "0x3f8d468",
+   "va": "0x3f8d468",
+   "len": 4,
+   "old": "62010000",
+   "new": "00000000",
+   "code": true,
+   "note": "Aspect Marker row[8] (val=8, 16:9) cond_idx 0x162 -> 0 (cond[0] -> ret 1)"
+  },
+  {
+   "id": "ASP-branch-16x9",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "asp_guard_0x26d3a90",
+   "file_off": "0x26d3a90",
+   "va": "0x26d3a90",
+   "len": 4,
+   "old": "81030054",
+   "new": "1c000014",
+   "code": true,
+   "note": "cmp w21, #8; b.ne #0x26d3b00 -> b #0x26d3b00 (unconditionally permit 16:9 val=8)"
+  }
+ ],
+ "guards": [
+  {
+   "binary": "appFw.so",
+   "file_off": "0x0",
+   "va": "0x0",
+   "len": 16,
+   "expected": "7f454c46020101030000000000000000",
+   "note": "ELF64 header magic"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x3f8d0f8",
+   "va": "0x3f8d0f8",
+   "len": 16,
+   "expected": "694c0000010001000100010001000100",
+   "note": "row[1] col6 pre-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x3f8d10a",
+   "va": "0x3f8d10a",
+   "len": 16,
+   "expected": "00000000010001000100010001000100",
+   "note": "row[1] col6 post-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x3f8d178",
+   "va": "0x3f8d178",
+   "len": 16,
+   "expected": "694c0000010001000100010001000100",
+   "note": "row[2] col6 pre-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x3f8d18a",
+   "va": "0x3f8d18a",
+   "len": 16,
+   "expected": "00000000010001000100010001000100",
+   "note": "row[2] col6 post-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x3f8d1f8",
+   "va": "0x3f8d1f8",
+   "len": 16,
+   "expected": "694c0000010001000100010001000100",
+   "note": "row[3] col6 pre-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x3f8d20a",
+   "va": "0x3f8d20a",
+   "len": 16,
+   "expected": "00000000010001000100010001000100",
+   "note": "row[3] col6 post-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x3f8d4f8",
+   "va": "0x3f8d4f8",
+   "len": 16,
+   "expected": "694c0000010001000100010001000100",
+   "note": "row[9] col6 pre-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x3f8d50a",
+   "va": "0x3f8d50a",
+   "len": 16,
+   "expected": "00000000010001000100010001000100",
+   "note": "row[9] col6 post-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x3f8d678",
+   "va": "0x3f8d678",
+   "len": 16,
+   "expected": "694c0000010001000100010001000100",
+   "note": "row[12] col6 pre-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x3f8d68a",
+   "va": "0x3f8d68a",
+   "len": 16,
+   "expected": "00000000010001000100010001000100",
+   "note": "row[12] col6 post-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x3f8d6f8",
+   "va": "0x3f8d6f8",
+   "len": 16,
+   "expected": "694c0000010001000100010001000100",
+   "note": "row[13] col6 pre-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x3f8d70a",
+   "va": "0x3f8d70a",
+   "len": 16,
+   "expected": "00000000010001000100010001000100",
+   "note": "row[13] col6 post-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x3f8d7f8",
+   "va": "0x3f8d7f8",
+   "len": 16,
+   "expected": "694c0000010001000100010001000100",
+   "note": "row[15] col6 pre-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x3f8d80a",
+   "va": "0x3f8d80a",
+   "len": 16,
+   "expected": "00000000010001000100010001000100",
+   "note": "row[15] col6 post-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1c2c3ec",
+   "va": "0x1c2c3ec",
+   "len": 16,
+   "expected": "b3a30091e00313aa2a3049946ffb3194",
+   "note": "row[1] inh pre-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1c2c400",
+   "va": "0x1c2c400",
+   "len": 16,
+   "expected": "e00313aa5d2f4994e003142af35341a9",
+   "note": "row[1] inh post-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1c2c3b4",
+   "va": "0x1c2c3b4",
+   "len": 16,
+   "expected": "b3a30091e00313aa383049947dfb3194",
+   "note": "row[2] inh pre-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1c2c3c8",
+   "va": "0x1c2c3c8",
+   "len": 16,
+   "expected": "e00313aa6b2f4994e003142af35341a9",
+   "note": "row[2] inh post-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1c2c37c",
+   "va": "0x1c2c37c",
+   "len": 16,
+   "expected": "b3a30091e00313aa463049948bfb3194",
+   "note": "row[3] inh pre-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1c2c390",
+   "va": "0x1c2c390",
+   "len": 16,
+   "expected": "e00313aa792f4994e003142af35341a9",
+   "note": "row[3] inh post-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1c2c264",
+   "va": "0x1c2c264",
+   "len": 16,
+   "expected": "b3a30091e00313aa8c304994d1fb3194",
+   "note": "row[8] inh pre-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1c2c278",
+   "va": "0x1c2c278",
+   "len": 16,
+   "expected": "e00313aabf2f4994e003142af35341a9",
+   "note": "row[8] inh post-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1c2c22c",
+   "va": "0x1c2c22c",
+   "len": 16,
+   "expected": "b3a30091e00313aa9a304994dffb3194",
+   "note": "row[9] inh pre-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1c2c240",
+   "va": "0x1c2c240",
+   "len": 16,
+   "expected": "e00313aacd2f4994e003142af35341a9",
+   "note": "row[9] inh post-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1c2c184",
+   "va": "0x1c2c184",
+   "len": 16,
+   "expected": "b3a30091e00313aac430499409fc3194",
+   "note": "row[12] inh pre-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1c2c198",
+   "va": "0x1c2c198",
+   "len": 16,
+   "expected": "e00313aaf72f4994e003142af35341a9",
+   "note": "row[12] inh post-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1c2c14c",
+   "va": "0x1c2c14c",
+   "len": 16,
+   "expected": "b3a30091e00313aad230499417fc3194",
+   "note": "row[13] inh pre-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1c2c160",
+   "va": "0x1c2c160",
+   "len": 16,
+   "expected": "e00313aa05304994e003142af35341a9",
+   "note": "row[13] inh post-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1c2c0dc",
+   "va": "0x1c2c0dc",
+   "len": 16,
+   "expected": "b3a30091e00313aaee30499433fc3194",
+   "note": "row[15] inh pre-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1c2c0f0",
+   "va": "0x1c2c0f0",
+   "len": 16,
+   "expected": "e00313aa21304994e003142af35341a9",
+   "note": "row[15] inh post-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x3f8d458",
+   "va": "0x3f8d458",
+   "len": 16,
+   "expected": "ffffffffffffffffffffffffffffffff",
+   "note": "row[8] cond pre-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x3f8d46c",
+   "va": "0x3f8d46c",
+   "len": 16,
+   "expected": "080000004a060000694c0000694c0000",
+   "note": "row[8] cond post-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x26d3a80",
+   "va": "0x26d3a80",
+   "len": 16,
+   "expected": "150040b9e00313aabc911e94bf220071",
+   "note": "guard_0x26d3a90 pre-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x26d3a94",
+   "va": "0x26d3a94",
+   "len": 16,
+   "expected": "e00314aa3be0c497b62f40f9c05d0794",
+   "note": "guard_0x26d3a90 post-guard"
+  }
+ ]
+}

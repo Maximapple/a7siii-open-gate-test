@@ -114,11 +114,38 @@ WRITE_STEPS = {
     # r16 / r17: 4-Axis Anamorphic IBIS Roll Lock ibisroll_s3_v1 (5 words in cpapp-b.bin; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
     "r16": ("libJit_s3_r16.so", "080be0ecc99da8983cc3efce106012cff4fd68f4afb1132ab4904b6edc81b08e", "apply ibisroll_s3_v1 (4-Axis Anamorphic IBIS Roll Lock: disable Roll axis compensation, preserve Pitch/Yaw/X/Y; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
     "r17": ("libJit_s3_r17.so", "2f5d008a24316fb0210c9cbad6f9a07cc1dd643003a11e4ee072554653d0c1e5", "put back ibisroll_s3_v1 (restore stock 5-axis IBIS)"),
+    # AB36..AB38 / AS36..AS38: Full 16-Ratio Aspect Markers + Backup_write clamp (appFw.so; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
+    "AB36": ("libJit_s3_AB36.so", "1289b03e5d0692cf664de570fbdccbf1dc80a6a8da99dd1b994559a4bf626edb", "check (read-only) aspect_bkclamp_a7siii_v1 (Backup_write clamp for Aspect Marker BKIDs 0x02CF0326/0x02CF0327); OFFLINE-EMULATED ONLY"),
+    "AB37": ("libJit_s3_AB37.so", "b5c118432e6a99b1a4ae27e83602b6cb159a4296fa0bd711ad498350fe778a2e", "apply aspect_bkclamp_a7siii_v1 (Backup_write clamp at THREAD_PRE/WRAPPER_HEAD into dead .rela.dyn cave); OFFLINE-EMULATED ONLY — not yet tested on physical hardware"),
+    "AB38": ("libJit_s3_AB38.so", "efaa0e334c8dd34be15214719b62ff92144c6f5210d5837905b92e63c4b2e9dd", "put back aspect_bkclamp_a7siii_v1 (restore stock Backup_write hook sites and zero cave)"),
+    "AS36": ("libJit_s3_AS36.so", "5ab0ad7bb31cbcf638c7b760c96cde89f90718bf037f85c0b3aec5ed63fbc537", "check (read-only) aspect16_a7siii_v1 (Full 16-Ratio Aspect Markers); OFFLINE-EMULATED ONLY"),
+    "AS37": ("libJit_s3_AS37.so", "57e29ad4ef58a1b112943e515e8469f8ebe7127c6d36123dfe8896791b0132d7", "apply aspect16_a7siii_v1 (unlock all 8 stock-gated Aspect Marker ratios -> 16/16); OFFLINE-EMULATED ONLY — not yet tested on physical hardware"),
+    "AS38": ("libJit_s3_AS38.so", "0a7cbe892afb8bc513796d86e3cf02c257a7740e54318986878161e145da68e6", "put back aspect16_a7siii_v1 (restore stock 8/16 Aspect Marker gating)"),
 }
-# The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
-STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}
+# The design each step's library reports (levels 36 to 38); its build id is in DESIGN_BUILD.
+STEP_DESIGN = {
+    "G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1",
+    "AB36": "aspect_bkclamp_a7siii_v1", "AB37": "aspect_bkclamp_a7siii_v1", "AB38": "aspect_bkclamp_a7siii_v1",
+    "AS36": "aspect16_a7siii_v1", "AS37": "aspect16_a7siii_v1", "AS38": "aspect16_a7siii_v1",
+}
+DESIGN_BUILD = {
+    **R.DESIGN_BUILD,
+    "aspect_bkclamp_a7siii_v1": "0386cb1199d749b5d83c719cbbeb1920",
+    "aspect16_a7siii_v1": "6b2b2b0c9be7327edc0f1949d3735a13",
+}
+
+
+def _step_prefix_num(k):
+    return (k[:2], int(k[2:])) if len(k) >= 3 and k[:2].isalpha() else (k[0], int(k[1:]))
+
+
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "M": 1900, "r": 3100}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({
+    k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000,
+        "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800,
+        "M": 1900, "r": 3100, "AB": 3200, "AS": 3300}[_step_prefix_num(k)[0]] + _step_prefix_num(k)[1]
+    for k in WRITE_STEPS
+})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_s3_native.py, the firmware's own fit)
 
@@ -134,16 +161,18 @@ def write_result(data):
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     design = STEP_DESIGN.get(WHICH)
-    want = R.DESIGN_BUILD.get(design) if design else None
+    want = DESIGN_BUILD.get(design) if design else None
     if want:                                         # a level 36/37/38 library prints its design's build id after its first line
         got = next((ln[6:] for ln in lines if ln.startswith("build ") and len(ln) == 38), None)
         if got != want:
             problems.append("!! the library reports build %s, not %s: it is not the library this kit pins" % (got or "(none)", want))
             outcome = "NOT THE PINNED BUILD (" + outcome + ")"
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
+    lvl = str(_step_prefix_num(WHICH)[1])
+    ok_outcomes = ("DONE", "NOTHING TO DO", "CHECK READY", "CHECK APPLIED") + (("CHECK PARTLY APPLIED",) if WHICH in ("AB36", "AS36") else ())
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % lvl),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
-            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO", "CHECK READY", "CHECK APPLIED"),
+            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ok_outcomes,
                    "outcome_line": verdict or pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE"), "problem_lines": problems}}
 
 
@@ -425,9 +454,11 @@ def known_answer(session, camera):
 def run_helper(data):
     """What loading the uploaded bytes gives on a model A7S III: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_s3/emu_s3_write.py; here only the session flow is simulated
-        build = R.DESIGN_BUILD.get(STEP_DESIGN.get(WHICH, ""))
-        text = "readcheck 1 level %s\n%seuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (
-            WHICH[1:], "build %s\n" % build if build else "", WHICH[1:])
+        build = DESIGN_BUILD.get(STEP_DESIGN.get(WHICH, ""))
+        lvl = str(_step_prefix_num(WHICH)[1])
+        body = "== level 36 verdict: READY: simulated\n" if WHICH in ("AB36", "AS36") else "DONE: every site holds the target bytes (canned)\n"
+        text = "readcheck 1 level %s\n%seuid 0\n== level %s\n%s== done, bytes written before this line: 0\n" % (
+            lvl, "build %s\n" % build if build else "", lvl, body)
         return text.encode(), "canned"
     try:
         import emu_s3

@@ -65,6 +65,9 @@ How it got here:
 | `big6_putback.cmd` | Puts the Big 6 key back (`G38`): HOME leaves the movie custom-key lists | Yes: memory only |
 | `ibis_roll_lock_apply.cmd` | **Optional (`ibisroll_s3_v1`, OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE).** 4-Axis Anamorphic IBIS Roll Lock (`r16`: disables Roll axis, preserves Pitch/Yaw/X/Y). Can also be combined via `--ibis-roll-lock` | **Yes: memory only** |
 | `ibis_roll_lock_putback.cmd` | Puts `ibisroll_s3_v1` back to stock 5-axis IBIS (`r17`) | Yes: memory only |
+| `aspect_markers_check.cmd` | **Optional (`OFFLINE-EMULATED ONLY — not yet tested on physical hardware`).** Read-only check for Full 16-Ratio Aspect Markers + `Backup_write` clamp (`AB36`, `AS36`) | No |
+| `aspect_markers_apply.cmd` | **Optional (`OFFLINE-EMULATED ONLY — not yet tested on physical hardware`).** Installs `Backup_write` clamp (`AB37`) and unlocks all 8 stock-gated Aspect Marker options (`AS37`, 16/16 total; Variable Shutter is already 100% stock). Combine via `--aspect-markers` | **Yes: memory only** |
+| `aspect_markers_putback.cmd` | Puts back Aspect Markers (`AS38`) and the `Backup_write` clamp (`AB38`) | Yes: memory only |
 
 Nothing in this kit writes to the camera's firmware or to its settings.
 
