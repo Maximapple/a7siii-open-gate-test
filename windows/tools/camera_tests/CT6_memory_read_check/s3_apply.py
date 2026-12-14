@@ -11,7 +11,7 @@
   python s3_apply.py animal-eye-af | animal-eye-af-putback [--dry-run]                  Animal Eye AF in video (emulated, not run on a camera yet)
   python s3_apply.py big6 | big6-putback [--dry-run]      (or --big6-only / --big6-putback)  the Big 6 Home Screen key alone (below)
   python s3_apply.py braw | braw-putback [--dry-run]      Blackmagic RAW metadata to a Video Assist (EXPERIMENTAL, NOT RUN ON A CAMERA; below)
-  every form also takes --selftest, --replug, --movie-check / --no-movie-check, --animal-eye-af, --big6 (below)
+  every form also takes --firmware VERSION, -y / --yes, --selftest, --replug, --movie-check / --no-movie-check, --animal-eye-af, --big6 (below)
 
 ONE USB CONNECTION (since 2026-11-29). Every step of a form goes to the camera in ONE service session (one_session.py, the engine the A7 IV
 kit uses; it generalises a contributor's fx2_batch.py, which ran on an FX2): one wait for the camera as a USB drive, then each pinned
@@ -457,6 +457,9 @@ def main():
                                                                "(the default on the A7S III: it corrected the glitchy live view in every test)")
     ap.add_argument("--no-movie-check", "--no-movie-session", dest="no_movie_check", action="store_true",
                     help="leave out the closing read-only session (the put back forms have none)")
+    ap.add_argument("-y", "--yes", action="store_true", help="confirmed already: do not ask to type YES before sending (every other check still runs)")
+    ap.add_argument("--firmware", metavar="VERSION", help="the firmware version the camera shows (Menu > Setup > Version), "
+                                                         "so the script does not ask; it must be %s or nothing is sent" % FIRMWARE)
     ap.add_argument("--nr-off", action="store_true", help="disable temporal 3DNR (V16/V17) and spatial NR (Y16/Y17) in video")
     ap.add_argument("--nrv-off", action="store_true", help="disable temporal 3DNR (V16/V17) in video")
     ap.add_argument("--nrs-off", action="store_true", help="disable spatial NR CamNrs (Y16/Y17, or Z16/Z17 with --lim28-off) in video")
@@ -605,9 +608,14 @@ def main():
         say("Before you go on: a charged battery.")
     else:
         say("Before you go on: a charged battery." + (" Keep the dial on stills." if a.animal_eye_af else "") + (" Press C3 until the rear screen is back at 3:2." if a.what != "screen" and with_screen else ""))
-    if input("Firmware version in the camera's menu: ").strip() != FIRMWARE:
+    shown = a.firmware if a.firmware is not None else input("Firmware version in the camera's menu: ")
+    if a.firmware is not None:
+        say("Firmware version the camera shows (--firmware): %s" % shown.strip())
+    if shown.strip() != FIRMWARE:
         raise SystemExit("Not %s. Nothing was sent." % FIRMWARE)
-    if input("Type YES to write to the camera's memory: ").strip() != "YES":
+    if a.yes:
+        say("Confirmed on the command line (-y): writing to the camera's memory.")
+    elif input("Type YES to write to the camera's memory: ").strip() != "YES":
         raise SystemExit("Not confirmed. Nothing was sent.")
     if not a.replug:
         one_session_apply(a.what, plan, applying, new_state)
