@@ -216,6 +216,34 @@
     "ibis-roll-lock-putback"
    ],
    "text": "Put the 4-Axis IBIS Roll Lock words back to stock 5-axis IBIS (r17)."
+  },
+  {
+   "name": "Apply ARRI LogC4 + AWG4 (not run on hardware)",
+   "args": [
+    "arri-look"
+   ],
+   "text": "OFFLINE-EMULATED ONLY (ported from FX2 #34): replace S-Log3 with ARRI LogC4 (LC16, line-batched) and S-Gamut3.Cine with ARRI Wide Gamut 4 (AW16, Table A in 0x02a4000d). Set Picture Profile Gamma=S-Log3, Color Mode=S-Gamut3.Cine. Run putback before power-off if Table A is flushed."
+  },
+  {
+   "name": "Put back ARRI LogC4 + AWG4",
+   "args": [
+    "arri-look-putback"
+   ],
+   "text": "Put ARRI LogC4 (LC17) and ARRI Wide Gamut 4 (AW17) back to stock S-Log3 + S-Gamut3.Cine."
+  },
+  {
+   "name": "Apply RED Log3G10 + RWG (not run on hardware)",
+   "args": [
+    "red-look"
+   ],
+   "text": "OFFLINE-EMULATED ONLY (ported from FX2 #34): replace S-Log3 with RED Log3G10 (LG16, line-batched) and S-Gamut3.Cine with REDWideGamutRGB (RW16, Table A in 0x02a4000d). Mutually exclusive with ARRI LogC4/AWG4."
+  },
+  {
+   "name": "Put back RED Log3G10 + RWG",
+   "args": [
+    "red-look-putback"
+   ],
+   "text": "Put RED Log3G10 (LG17) and REDWideGamutRGB (RW17) back to stock S-Log3 + S-Gamut3.Cine."
   }
  ],
  "boxes": [

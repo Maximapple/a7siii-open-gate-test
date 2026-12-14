@@ -126,12 +126,22 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          # Blackmagic RAW metadata to a Video Assist (brawmeta_s3_v1; EXPERIMENTAL, NOT RUN on a camera or with a Video Assist)
          "braw": ("M16",), "braw-putback": ("M17",),
          # 4-Axis Anamorphic IBIS Roll Lock (ibisroll_s3_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
-         "ibis-roll-lock": ("r16",), "ibis-roll-lock-putback": ("r17",)}
+         "ibis-roll-lock": ("r16",), "ibis-roll-lock-putback": ("r17",),
+         # ARRI LogC4 + AWG4 and RED Log3G10 + RWG curves (contrib/a7siii/arri_red_curves, ported from fx2#34; OFFLINE-EMULATED ONLY)
+         "logc4": ("LC16",), "logc4-putback": ("LC17",),
+         "awg4": ("AW16",), "awg4-putback": ("AW17",),
+         "arri-look": ("LC16", "AW16"), "arri-look-putback": ("AW17", "LC17"),
+         "log3g10": ("LG16",), "log3g10-putback": ("LG17",),
+         "rwg": ("RW16",), "rwg-putback": ("RW17",),
+         "red-look": ("LG16", "RW16"), "red-look-putback": ("RW17", "LG17")}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 ANIMAL_EYE_STATES = ("animal-eye-af", "animal-eye-af-putback")
 DDX_STATES = ("ddxbase-check", "ddxbase", "ddxbase-putback")
 BIG6_STATES = ("big6", "big6-putback")
+CURVE_APPLY_STATES = ("logc4", "awg4", "arri-look", "log3g10", "rwg", "red-look")
+CURVE_PUTBACK_STATES = ("logc4-putback", "awg4-putback", "arri-look-putback", "log3g10-putback", "rwg-putback", "red-look-putback")
+CURVE_STATES = CURVE_APPLY_STATES + CURVE_PUTBACK_STATES
 BRAW_STATES = ("braw", "braw-putback")                       # standalone: no read-only check (its sites are not the open-gate ones)
 BIG6_STATUS = ["Ran on an A7S III: works (as on an A7 IV).",
                "A key set to HOME keeps that setting after a cold boot and still opens the Big 6 screen; set it to another function to stop it."]
@@ -500,7 +510,7 @@ def main():
         steps = tuple({"L19": "N19", "K19": "J19"}.get(k, k) for k in steps)
     if a.rate300:
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6", "ibis-roll-lock")
+    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6", "ibis-roll-lock") or a.what in CURVE_APPLY_STATES
     if a.ddxbase:
         steps = steps + STEPS["ddxbase"] if a.what in APPLIES else STEPS["ddxbase-putback"] + steps
     if a.what in NR_STATES:
@@ -528,6 +538,10 @@ def main():
         say("  %d. %s  %s  (library %s...)" % (n, k, s3_run.WRITE_STEPS[k][2] if k in s3_run.WRITE_STEPS else CHECK_WHAT, s3_run.PINS[k][1][:16]))
     if closing and movie:
         say("  then one read-only session (dump) with the dial on movie: it corrects the glitchy live view after the apply. Nothing is written in it.")
+    if a.what in CURVE_STATES:
+        say("ARRI / RED Picture Profile curves (OFFLINE-EMULATED ONLY — not yet tested on physical hardware; ported from FX2 #34):")
+        say("  Set Picture Profile to Gamma S-Log3 and Color Mode S-Gamut3.Cine to use them. ARRI LogC4/AWG4 and RED Log3G10/RWG are mutually exclusive;")
+        say("  put back one look before applying the other. Table A (AW16/RW16) sits in backup block 0x02a4000d (0x1208bc0) in coprocessor RAM; run putback before power-off if flushed.")
     if a.dry_run or a.selftest:
         return offline("--dry-run" if a.dry_run else "--selftest", plan, one=not a.replug)
     chk = last_check()
@@ -574,6 +588,8 @@ def main():
             say("  This takes the three hooks out again (the recorder then gets the A7S III's usual metadata). Power-off does the same.")
     elif a.what in IBISROLL_STATES:
         say("4-Axis Anamorphic IBIS Roll Lock (ibisroll_s3_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.")
+    elif a.what in CURVE_STATES:
+        pass
     elif applying:
         if not new_state:
             say("The open-gate steps and the screen steps have worked on one A7S III (2026-11-22)." if a.what == "apply" else "This adds the two screen steps to an applied open-gate state.")
@@ -594,7 +610,7 @@ def main():
         say("Before you go on: dial on stills, a charged battery, and a camera that was cold booted and has not been in movie mode since.")
         say("(If this state is already applied in this power-on, its steps will say NOTHING TO DO: that is fine. If ANOTHER open-gate state is")
         say(" applied, the first step that meets it stops and writes nothing: put that state back, or pull the battery for 10 seconds, first.)")
-    elif a.what in NR_STATES or a.what in ANIMAL_EYE_STATES or a.what in IBISROLL_STATES:
+    elif a.what in NR_STATES or a.what in ANIMAL_EYE_STATES or a.what in IBISROLL_STATES or a.what in CURVE_STATES:
         say("Before you go on: dial on stills and a charged battery.")
     elif a.what in BIG6_STATES:
         say("Before you go on: a charged battery. It works on a stock camera or on top of an open-gate state of this kit.")

@@ -114,11 +114,25 @@ WRITE_STEPS = {
     # r16 / r17: 4-Axis Anamorphic IBIS Roll Lock ibisroll_s3_v1 (5 words in cpapp-b.bin; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
     "r16": ("libJit_s3_r16.so", "080be0ecc99da8983cc3efce106012cff4fd68f4afb1132ab4904b6edc81b08e", "apply ibisroll_s3_v1 (4-Axis Anamorphic IBIS Roll Lock: disable Roll axis compensation, preserve Pitch/Yaw/X/Y; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
     "r17": ("libJit_s3_r17.so", "2f5d008a24316fb0210c9cbad6f9a07cc1dd643003a11e4ee072554653d0c1e5", "put back ibisroll_s3_v1 (restore stock 5-axis IBIS)"),
+    # ARRI LogC4 + AWG4 and RED Log3G10 + RWG curves (contrib/a7siii/arri_red_curves, ported from fx2-open-gate-test#34; OFFLINE-EMULATED ONLY — not yet tested on physical hardware).
+    "LC16": ("libJit_s3_LC16.so", "b0c183c947c55d2046c67613aab0e62a554be9818898ae19e93dc336d898ad8d", "apply logc4_s3_v1 (ARRI LogC4 in place of S-Log3: 7 gamma records, 903 words in coprocessor RAM, line-batched; LG16 must not be on; OFFLINE-EMULATED ONLY)"),
+    "LC17": ("libJit_s3_LC17.so", "2968d0608aefd2f6a0ce6f1ceb7ca63ef2106ac417d27f23764eb692f125ed73", "put back logc4_s3_v1 (restore S-Log3 gamma records)"),
+    "AW16": ("libJit_s3_AW16.so", "5c0d0cc132bc44458b6df222102b726f21aa0134d47faff9ca726dd292d5f789", "apply awg4_s3_v1 (ARRI Wide Gamut 4 in place of S-Gamut3.Cine: Table A in backup block 0x02a4000d, 39 words at 0x1208bc0; RW16 must not be on; run AW17 before power-off if flushed; OFFLINE-EMULATED ONLY)"),
+    "AW17": ("libJit_s3_AW17.so", "07c7e375d36a92f304d55ae65b8d8c51879116abe49ab96a32335669bbb25df8", "put back awg4_s3_v1 (restore S-Gamut3.Cine matrices)"),
+    "LG16": ("libJit_s3_LG16.so", "dc2c2c121b01a46dc616c56a502b924edbf43a91ec01f40744491b222fc738a5", "apply log3g10_s3_v1 (RED Log3G10 in place of S-Log3: 7 gamma records, 903 words in coprocessor RAM, line-batched; LC16 must not be on; OFFLINE-EMULATED ONLY)"),
+    "LG17": ("libJit_s3_LG17.so", "faa2de410fcbc7f2f8764c75cb86e249a99121418c78ac3ae6533af42fccbd58", "put back log3g10_s3_v1 (restore S-Log3 gamma records)"),
+    "RW16": ("libJit_s3_RW16.so", "78172e0dd35eee6c618776c7cb24032f42694d8d850f75a37211b0a6a0e1f500", "apply rwg_s3_v1 (REDWideGamutRGB in place of S-Gamut3.Cine: Table A in backup block 0x02a4000d, 39 words at 0x1208bc0; AW16 must not be on; run RW17 before power-off if flushed; OFFLINE-EMULATED ONLY)"),
+    "RW17": ("libJit_s3_RW17.so", "69d772a249637e67a88a58fd82a01949389702f0815bdf2936940610f270e805", "put back rwg_s3_v1 (restore S-Gamut3.Cine matrices)"),
 }
+def _step_parts(step):
+    i = 0
+    while i < len(step) and step[i].isalpha():
+        i += 1
+    return step[:i], step[i:]
 # The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
 STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "M": 1900, "r": 3100}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "M": 1900, "r": 3100, "LC": 3200, "AW": 3300, "LG": 3400, "RW": 3500}[_step_parts(k)[0]] + int(_step_parts(k)[1]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_s3_native.py, the firmware's own fit)
 
@@ -140,7 +154,7 @@ def write_result(data):
         if got != want:
             problems.append("!! the library reports build %s, not %s: it is not the library this kit pins" % (got or "(none)", want))
             outcome = "NOT THE PINNED BUILD (" + outcome + ")"
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % _step_parts(WHICH)[1]),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
             "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO", "CHECK READY", "CHECK APPLIED"),
@@ -426,8 +440,9 @@ def run_helper(data):
     """What loading the uploaded bytes gives on a model A7S III: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_s3/emu_s3_write.py; here only the session flow is simulated
         build = R.DESIGN_BUILD.get(STEP_DESIGN.get(WHICH, ""))
+        lvl = _step_parts(WHICH)[1]
         text = "readcheck 1 level %s\n%seuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (
-            WHICH[1:], "build %s\n" % build if build else "", WHICH[1:])
+            lvl, "build %s\n" % build if build else "", lvl)
         return text.encode(), "canned"
     try:
         import emu_s3

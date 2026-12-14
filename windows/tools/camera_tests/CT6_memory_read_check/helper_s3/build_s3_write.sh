@@ -102,6 +102,19 @@ fi
 for L in 16 17; do
   "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_ibisroll_s3_v1.h"' readcheck.c "$SEN" -o "$H/libJit_s3_r$L.so"
 done
+# ARRI LogC4 + AWG4 and RED Log3G10 + RWG curves (contrib/a7siii/arri_red_curves, ported from fx2-open-gate-test#34; OFFLINE-EMULATED ONLY).
+for P in "LC logc4" "LG log3g10"; do
+  set -- $P
+  for L in 16 17; do
+    "${CC[@]}" -DLEVEL=$L -DLINE_BATCH "-DWORDS_H=\"expected_words_$2_s3_v1.h\"" readcheck.c "$SEN" -o "$H/libJit_s3_$1$L.so"
+  done
+done
+for P in "AW awg4" "RW rwg"; do
+  set -- $P
+  for L in 16 17; do
+    "${CC[@]}" -DLEVEL=$L "-DWORDS_H=\"expected_words_$2_s3_v1.h\"" readcheck.c "$SEN" -o "$H/libJit_s3_$1$L.so"
+  done
+done
 cd "$H"
 hash_file() {
   if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi
@@ -110,5 +123,5 @@ if [ "${1:-}" = "--only-ddxbase" ]; then
   for N in B15 E16 E17 B16 B17; do echo "$(hash_file libJit_s3_$N.so) $(wc -c < libJit_s3_$N.so | tr -d ' ') step $N"; done
 else
   for L in 5 6 16 17 19 20; do echo "$(hash_file libJit_s3_L$L.so) $(wc -c < libJit_s3_L$L.so | tr -d ' ') level $L"; done
-  for N in S16 S17 C19 C20 N19 H5 H6 D16 D17 K16 K17 K19 K20 J19 R19 R20 N16 N17 V16 V17 Y16 Y17 U16 U17 Z16 Z17 A16 A17 A19 A20 B15 E16 E17 B16 B17 G36 G37 G38 M16 M17 r16 r17; do echo "$(hash_file libJit_s3_$N.so) $(wc -c < libJit_s3_$N.so | tr -d ' ') step $N"; done
+  for N in S16 S17 C19 C20 N19 H5 H6 D16 D17 K16 K17 K19 K20 J19 R19 R20 N16 N17 V16 V17 Y16 Y17 U16 U17 Z16 Z17 A16 A17 A19 A20 B15 E16 E17 B16 B17 G36 G37 G38 M16 M17 r16 r17 LC16 LC17 AW16 AW17 LG16 LG17 RW16 RW17; do echo "$(hash_file libJit_s3_$N.so) $(wc -c < libJit_s3_$N.so | tr -d ' ') step $N"; done
 fi
