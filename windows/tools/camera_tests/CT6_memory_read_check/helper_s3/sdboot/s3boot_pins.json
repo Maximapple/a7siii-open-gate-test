@@ -1,0 +1,522 @@
+{
+ "build": "s3boot_v1",
+ "readcheck_c_sha256_of_generated_source": "9effe435ec6c9a10af457e99ae74e355793e713155327de5eff9b3ec85443814",
+ "stage_order": [
+  "SD1",
+  "SD2",
+  "SD3",
+  "SD4",
+  "SD5",
+  "SD6",
+  "SD7",
+  "SD8",
+  "SD9",
+  "SD10",
+  "SD11",
+  "SD12",
+  "SD13",
+  "SD14",
+  "SD15",
+  "SD16",
+  "SD17",
+  "SD18",
+  "SD19",
+  "SD20",
+  "SD21"
+ ],
+ "plans": {
+  "check": {
+   "steps": [
+    "X61"
+   ],
+   "backs": [],
+   "is_read": true
+  },
+  "og2560": {
+   "steps": [
+    "L5",
+    "L16",
+    "X62",
+    "S16",
+    "X65"
+   ],
+   "backs": [
+    "X66",
+    "X63"
+   ],
+   "is_read": false
+  },
+  "og2560nometa": {
+   "steps": [
+    "L5",
+    "L16",
+    "X64",
+    "S16",
+    "X65"
+   ],
+   "backs": [
+    "X66",
+    "X63"
+   ],
+   "is_read": false
+  },
+  "og2560noscreen": {
+   "steps": [
+    "L5",
+    "L16",
+    "X62"
+   ],
+   "backs": [
+    "X63"
+   ],
+   "is_read": false
+  },
+  "og4224": {
+   "steps": [
+    "N16",
+    "H5",
+    "K16",
+    "X67",
+    "S16",
+    "X65"
+   ],
+   "backs": [
+    "X66",
+    "X68"
+   ],
+   "is_read": false
+  },
+  "og4224nometa": {
+   "steps": [
+    "N16",
+    "H5",
+    "K16",
+    "X69",
+    "S16",
+    "X65"
+   ],
+   "backs": [
+    "X66",
+    "X68"
+   ],
+   "is_read": false
+  },
+  "og4224noscreen": {
+   "steps": [
+    "N16",
+    "H5",
+    "K16",
+    "X67"
+   ],
+   "backs": [
+    "X68"
+   ],
+   "is_read": false
+  },
+  "og4224r300": {
+   "steps": [
+    "N16",
+    "H5",
+    "K16",
+    "X70",
+    "S16",
+    "X65"
+   ],
+   "backs": [
+    "X66",
+    "X71"
+   ],
+   "is_read": false
+  },
+  "realrows": {
+   "steps": [
+    "H5",
+    "L16",
+    "X62",
+    "S16",
+    "X65"
+   ],
+   "backs": [
+    "X66",
+    "X63"
+   ],
+   "is_read": false
+  }
+ },
+ "files": {
+  "s3boot_helper": {
+   "sha256": "6586961b401ebfb19b79215a4ba8739728f43b7515490c1232ee864d09b8a000",
+   "size": 31760
+  },
+  "s3boot_cp.so": {
+   "sha256": "76bed7d9a36ad192125644a3dcf28a1cd7ef2a5179ae01a3266f579d3173487e",
+   "size": 6048
+  },
+  "s3boot_hook.so": {
+   "sha256": "c508b049603575c63ca9f6e17776eee03dfc48db63ff7a427d59f9fb1ccabb4d",
+   "size": 7872
+  },
+  "libJit_s3_X61.so": {
+   "sha256": "d90dd03ec48ae64e83116084961d25685c654acb1e93a5312d4be442478ef513",
+   "size": 54000
+  },
+  "libJit_s3_X60.so": {
+   "sha256": "8515602837b3962c6d2eca0fc2f61190be40909455c6befe41b4ccef27886ecf",
+   "size": 26848
+  },
+  "libJit_s3_X62.so": {
+   "sha256": "19178f52b6be4bb7b4aa8f095a0c4cb563ff4cb0a3fbd59b7784d32288652b34",
+   "size": 27656
+  },
+  "libJit_s3_X63.so": {
+   "sha256": "bd63eeaa6f7f1bceebd272cc14748654a85da7e7ed12a9db8f439acd12804601",
+   "size": 27664
+  },
+  "libJit_s3_X64.so": {
+   "sha256": "26da9f6c83336b3c1a091007e2ca447cc9a133877916c375856adb5311474d64",
+   "size": 27240
+  },
+  "libJit_s3_X65.so": {
+   "sha256": "a5d4aff55568effa878c150356929ed2c86c2c0d6b990a6138b92974da3a7fbc",
+   "size": 26624
+  },
+  "libJit_s3_X66.so": {
+   "sha256": "db922318de9a24bed199446ae932cbd67ed14f4bd4edbe96ff2012df3cb9b609",
+   "size": 26624
+  },
+  "libJit_s3_X67.so": {
+   "sha256": "9f2b226e35820669a709647f15e210e7823d57094cbf3f9cd635e304fe6f33aa",
+   "size": 32888
+  },
+  "libJit_s3_X68.so": {
+   "sha256": "f790be2a6fcde1c10dda8cc1e50c83165d2911cd0216805631284bec50ba8447",
+   "size": 32896
+  },
+  "libJit_s3_X69.so": {
+   "sha256": "c71bf8a39e3cf336c5de0225652256b2ce219b6013db41efef7c2d627a8cc4b9",
+   "size": 31392
+  },
+  "libJit_s3_X70.so": {
+   "sha256": "f599807f2423d3b1fdf562263840c2e40f931461aa7133583e9e25052e4dbeec",
+   "size": 34216
+  },
+  "libJit_s3_X71.so": {
+   "sha256": "59daffd3c57129c10cfe12ce14f1a24e05106b019f13eb7135be7d25d1599d61",
+   "size": 34224
+  },
+  "libJit_s3_L5.so": {
+   "sha256": "5bc1bdcee924e1bd30e405fc29c269440b2c36548ede357d8e34c5d21cc4efa3",
+   "size": 32704
+  },
+  "libJit_s3_H5.so": {
+   "sha256": "5653609729346837c9bcd16254775f7f779ee282ad27e71ff794143fd624d039",
+   "size": 32720
+  },
+  "libJit_s3_N16.so": {
+   "sha256": "2790476107455cea6e5ef6007400cf710a7cc6bde8585d36eb24cff3278dec85",
+   "size": 17096
+  },
+  "libJit_s3_L16.so": {
+   "sha256": "ff206663b7df61ef6e20d182bbefba3e5341f2ddf1df588ffb38123f70eadc67",
+   "size": 16232
+  },
+  "libJit_s3_K16.so": {
+   "sha256": "097534011011c2e5ac5c9d5298280d0ffa3bb063da0beada7d56d248951e8752",
+   "size": 16232
+  },
+  "libJit_s3_S16.so": {
+   "sha256": "ffd20cf41d5bf2bc2376ef97f1d78dd1c9e4e307c4f1f4949d8af60e2de46333",
+   "size": 16936
+  }
+ },
+ "steps": {
+  "X60": {
+   "file": "libJit_s3_X60.so",
+   "sha256": "8515602837b3962c6d2eca0fc2f61190be40909455c6befe41b4ccef27886ecf",
+   "size": 26848,
+   "what": "outside im.elf: read-only check of ogfile2560_hs_s_s3_v2"
+  },
+  "X62": {
+   "file": "libJit_s3_X62.so",
+   "sha256": "19178f52b6be4bb7b4aa8f095a0c4cb563ff4cb0a3fbd59b7784d32288652b34",
+   "size": 27656,
+   "what": "outside im.elf: apply ogfile2560_hs_s_s3_v2 (3840x2560 encoder + MP4 header height)"
+  },
+  "X63": {
+   "file": "libJit_s3_X63.so",
+   "sha256": "bd63eeaa6f7f1bceebd272cc14748654a85da7e7ed12a9db8f439acd12804601",
+   "size": 27664,
+   "what": "outside im.elf: put back ogfile2560_hs_s_s3_v2 (covers v1/v2)"
+  },
+  "X64": {
+   "file": "libJit_s3_X64.so",
+   "sha256": "26da9f6c83336b3c1a091007e2ca447cc9a133877916c375856adb5311474d64",
+   "size": 27240,
+   "what": "outside im.elf: apply ogfile2560_hs_s_s3_v1 (3840x2560 encoder without MP4 header height)"
+  },
+  "X65": {
+   "file": "libJit_s3_X65.so",
+   "sha256": "a5d4aff55568effa878c150356929ed2c86c2c0d6b990a6138b92974da3a7fbc",
+   "size": 26624,
+   "what": "outside im.elf: apply lcdcycle_s3_v3 (C3 preview cycle in appFw.so)"
+  },
+  "X66": {
+   "file": "libJit_s3_X66.so",
+   "sha256": "db922318de9a24bed199446ae932cbd67ed14f4bd4edbe96ff2012df3cb9b609",
+   "size": 26624,
+   "what": "outside im.elf: put back lcdcycle_s3_v3"
+  },
+  "X67": {
+   "file": "libJit_s3_X67.so",
+   "sha256": "9f2b226e35820669a709647f15e210e7823d57094cbf3f9cd635e304fe6f33aa",
+   "size": 32888,
+   "what": "outside im.elf: apply ogfile4224_s3_v1 (4224x2816 encoder + MP4 header size)"
+  },
+  "X68": {
+   "file": "libJit_s3_X68.so",
+   "sha256": "f790be2a6fcde1c10dda8cc1e50c83165d2911cd0216805631284bec50ba8447",
+   "size": 32896,
+   "what": "outside im.elf: put back ogfile4224_s3_v1 (covers nometa too)"
+  },
+  "X69": {
+   "file": "libJit_s3_X69.so",
+   "sha256": "c71bf8a39e3cf336c5de0225652256b2ce219b6013db41efef7c2d627a8cc4b9",
+   "size": 31392,
+   "what": "outside im.elf: apply ogfile4224nm_s3_v1 (4224x2816 encoder without MP4 header size)"
+  },
+  "X70": {
+   "file": "libJit_s3_X70.so",
+   "sha256": "f599807f2423d3b1fdf562263840c2e40f931461aa7133583e9e25052e4dbeec",
+   "size": 34216,
+   "what": "outside im.elf: apply ogfile4224r300_s3_v1 (4224x2816 encoder at 300 Mbps)"
+  },
+  "X71": {
+   "file": "libJit_s3_X71.so",
+   "sha256": "59daffd3c57129c10cfe12ce14f1a24e05106b019f13eb7135be7d25d1599d61",
+   "size": 34224,
+   "what": "outside im.elf: put back ogfile4224r300_s3_v1"
+  },
+  "X61": {
+   "file": "libJit_s3_X61.so",
+   "sha256": "d90dd03ec48ae64e83116084961d25685c654acb1e93a5312d4be442478ef513",
+   "size": 54000,
+   "what": "outside im.elf: read-only check s3read_v9 reading im.elf maps and memory"
+  },
+  "SD1": {
+   "file": "libJit_s3_SD1.so",
+   "sha256": "bf9ee7099918a90fe60667a539f3a1824dfb059865d03b073a8a78ddf2c7add4",
+   "size": 38584,
+   "what": "RAM only: bring s3boot_helper (31760 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD2": {
+   "file": "libJit_s3_SD2.so",
+   "sha256": "eb63ef2161af8a1cd655a62481718d316f50fe5e5a6525316efd94b17d598398",
+   "size": 12864,
+   "what": "RAM only: bring s3boot_cp.so (6048 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD3": {
+   "file": "libJit_s3_SD3.so",
+   "sha256": "4810ff73852c1f45722e03d376986f4763d0e60b32c96fa433008ed05d9a50e6",
+   "size": 14696,
+   "what": "RAM only: bring s3boot_hook.so (7872 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD4": {
+   "file": "libJit_s3_SD4.so",
+   "sha256": "c0f5726ded77651df87f193b8196661e8a716cbc4de06b7c67bef758fbb69659",
+   "size": 60840,
+   "what": "RAM only: bring libJit_s3_X61.so (54000 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD5": {
+   "file": "libJit_s3_SD5.so",
+   "sha256": "61c3d87fae28063d471d3fdfb93169f15f254a74664e62d37c8de40af831e69d",
+   "size": 33688,
+   "what": "RAM only: bring libJit_s3_X60.so (26848 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD6": {
+   "file": "libJit_s3_SD6.so",
+   "sha256": "4c1bb9474b67b36b4425500efdb175de712d5170f353c237c0a5b76319708176",
+   "size": 34568,
+   "what": "RAM only: bring libJit_s3_X62.so (27656 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD7": {
+   "file": "libJit_s3_SD7.so",
+   "sha256": "ac1774ae9bd1a0b4b090ee8f350644f9c02bfb0d85ec0a72df32baa90994ca88",
+   "size": 34504,
+   "what": "RAM only: bring libJit_s3_X63.so (27664 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD8": {
+   "file": "libJit_s3_SD8.so",
+   "sha256": "3faddd1ce62e5966a8aadf86ec155816e7adad649d2c0844b04871c6e0f04789",
+   "size": 34152,
+   "what": "RAM only: bring libJit_s3_X64.so (27240 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD9": {
+   "file": "libJit_s3_SD9.so",
+   "sha256": "d2a2d3ec4b62d08296322417a422c6705dc22523cd7b000745af0883ffb5df93",
+   "size": 33464,
+   "what": "RAM only: bring libJit_s3_X65.so (26624 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD10": {
+   "file": "libJit_s3_SD10.so",
+   "sha256": "243fdc1affc3a9602fe82055833928c56542d3dac2996004e631d91b58b34085",
+   "size": 33464,
+   "what": "RAM only: bring libJit_s3_X66.so (26624 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD11": {
+   "file": "libJit_s3_SD11.so",
+   "sha256": "dd9bab26fb17278305bf696bd88bc9612a7ce48d3641062f125499bd417a107f",
+   "size": 39800,
+   "what": "RAM only: bring libJit_s3_X67.so (32888 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD12": {
+   "file": "libJit_s3_SD12.so",
+   "sha256": "35437a33bc1c3b61586e8e9018de4cd387698cc7ac9248373d7317eefb5a806d",
+   "size": 39736,
+   "what": "RAM only: bring libJit_s3_X68.so (32896 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD13": {
+   "file": "libJit_s3_SD13.so",
+   "sha256": "5242912a9dfd042348d134683dc9cdb6dd3d4e2ee59957029424087aba37e21d",
+   "size": 38232,
+   "what": "RAM only: bring libJit_s3_X69.so (31392 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD14": {
+   "file": "libJit_s3_SD14.so",
+   "sha256": "bfecca84903385c201f6ab3d4f5ef30674a1df3fff78a70e301477257d5dd719",
+   "size": 41128,
+   "what": "RAM only: bring libJit_s3_X70.so (34216 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD15": {
+   "file": "libJit_s3_SD15.so",
+   "sha256": "a95e10ced2e0c3a160d6fb6b784b69affde51771213a0dd2d579e89c7c3336ae",
+   "size": 41064,
+   "what": "RAM only: bring libJit_s3_X71.so (34224 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD16": {
+   "file": "libJit_s3_SD16.so",
+   "sha256": "fecff594d2196c6d01c5805020dbbfbd064447b82d139abf0d1398c860cb9dd1",
+   "size": 39544,
+   "what": "RAM only: bring libJit_s3_L5.so (32704 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD17": {
+   "file": "libJit_s3_SD17.so",
+   "sha256": "62666b1060ea0008ffa562b879a016d9f9222e40ad47fa4634689a3b165c814b",
+   "size": 39560,
+   "what": "RAM only: bring libJit_s3_H5.so (32720 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD18": {
+   "file": "libJit_s3_SD18.so",
+   "sha256": "3b5d4a02fa95e3d789d50bf91af7c1db1316615634e21bdbc1f65b1141a4cd4b",
+   "size": 24008,
+   "what": "RAM only: bring libJit_s3_N16.so (17096 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD19": {
+   "file": "libJit_s3_SD19.so",
+   "sha256": "12e120cbf724788e5040fb3a1caa416f587a7ffb853b8e6f544882cde2fa9181",
+   "size": 23144,
+   "what": "RAM only: bring libJit_s3_L16.so (16232 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD20": {
+   "file": "libJit_s3_SD20.so",
+   "sha256": "6b09d39bd7497a4951c05012b0d3d74542ea9c5b7e6b038cf33198fa388e7cf1",
+   "size": 23144,
+   "what": "RAM only: bring libJit_s3_K16.so (16232 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD21": {
+   "file": "libJit_s3_SD21.so",
+   "sha256": "1281bff3fa2c7ed42eea5470ab9c807ebf97be212d86fca028a6df6dac7f4571",
+   "size": 23848,
+   "what": "RAM only: bring libJit_s3_S16.so (16936 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD30": {
+   "file": "libJit_s3_SD30.so",
+   "sha256": "7be96974a335dfbc37b9989ec16dfcd31217cfd3172135cb09c8d0a966724bfc",
+   "size": 11648,
+   "what": "RAM only: start the start-up loader's helper once, now, from the RAM copy (the chosen plan); no flash is written"
+  },
+  "SD40": {
+   "file": "libJit_s3_SD40.so",
+   "sha256": "c0fd316583fd2e95b4019f75f456f01501febf9fdcc396beba79e790b9bad7ec",
+   "size": 15016,
+   "what": "FLASH: install the start-up loader (copies its checked files to /etc/s3boot and writes /etc/ld.so.preload)"
+  },
+  "SD41": {
+   "file": "libJit_s3_SD41.so",
+   "sha256": "f78b8d2be7c46691e3d770eb075ea19ffe57a83624568c38e12354b6a41621be",
+   "size": 7248,
+   "what": "FLASH: uninstall the start-up loader (removes /etc/ld.so.preload first, then /etc/s3boot and RAM marks)"
+  },
+  "SD42": {
+   "file": "libJit_s3_SD42.so",
+   "sha256": "a99085fece7a09d86c1f6ba6b5326c5c926d3079cd7146a592fdd1c2d96f27bc",
+   "size": 20928,
+   "what": "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"
+  },
+  "SD50": {
+   "file": "libJit_s3_SD50.so",
+   "sha256": "9df86b3e4e0a40b8cc34e9f9884914256c7654dda18f88bb830284e398223c52",
+   "size": 4200,
+   "what": "RAM only: choose the helper's plan for SD30: check (read-only X61 from outside im.elf)"
+  },
+  "SD51": {
+   "file": "libJit_s3_SD51.so",
+   "sha256": "f97632787fd49e4408cf7a9ab6e5304ddd6a6dfe9c93850b380f82936c0b558a",
+   "size": 4216,
+   "what": "RAM only: choose the helper's plan for SD30: og2560 (3840x2560 open gate, screen 3:2, C3 preview cycle)"
+  },
+  "SD52": {
+   "file": "libJit_s3_SD52.so",
+   "sha256": "92e1f37dae0769518f0babd3625657395f1672a9a999e0fa12a51c920e749f06",
+   "size": 4304,
+   "what": "RAM only: choose the helper's plan for SD30: og2560nometa (3840x2560 without MP4 header height)"
+  },
+  "SD53": {
+   "file": "libJit_s3_SD53.so",
+   "sha256": "8ecfe41b12f67d680d144d52eede772a7786140702fec3eb93fd94cf6b69633a",
+   "size": 4888,
+   "what": "RAM only: choose the helper's plan for SD30: og2560noscreen (3840x2560 without screen steps)"
+  },
+  "SD54": {
+   "file": "libJit_s3_SD54.so",
+   "sha256": "e777c43cb752881d27c77c26dc0c8a2a3049ed9367451b885b537ff44ae1c870",
+   "size": 4216,
+   "what": "RAM only: choose the helper's plan for SD30: og4224 (4224x2816 open gate, N16+H5+K16+X67, screen 3:2, C3 cycle)"
+  },
+  "SD55": {
+   "file": "libJit_s3_SD55.so",
+   "sha256": "d242b72d9d4cde5589a1aad4a847d13bc6731cfa50307ad96d6e11bf9c0b7397",
+   "size": 4304,
+   "what": "RAM only: choose the helper's plan for SD30: og4224nometa (4224x2816 without MP4 header size)"
+  },
+  "SD56": {
+   "file": "libJit_s3_SD56.so",
+   "sha256": "cb22404aee77d7f38bfd94fd0211047e4d5f785611aa504b028bd608a821a9bc",
+   "size": 4888,
+   "what": "RAM only: choose the helper's plan for SD30: og4224noscreen (4224x2816 without screen steps)"
+  },
+  "SD57": {
+   "file": "libJit_s3_SD57.so",
+   "sha256": "65486e8c9b72195ff891463a3b9ebce3672171a5eb94cb7717405a3f02fe0f8d",
+   "size": 4240,
+   "what": "RAM only: choose the helper's plan for SD30: og4224r300 (4224x2816 with 100M settings at 300 Mbps)"
+  },
+  "SD58": {
+   "file": "libJit_s3_SD58.so",
+   "sha256": "5bffaf6cd06c1b9fc4c01832bb30cda23ad8b7ba17b5cbd6fa843130d9658bdf",
+   "size": 4296,
+   "what": "FLASH (one empty file): switch the start-up hook off (/etc/s3boot/off)"
+  },
+  "SD59": {
+   "file": "libJit_s3_SD59.so",
+   "sha256": "35566a80190a8e97ddb56bfc988e54bbcf6bf97f2d770e15f97c0e8f5017534d",
+   "size": 3768,
+   "what": "FLASH: switch the start-up hook on again (removes /etc/s3boot/off)"
+  },
+  "SD60": {
+   "file": "libJit_s3_SD60.so",
+   "sha256": "f0889c47b36bb2f06d7c218ba17595f2381cb95f838370658ab5ffc7ad54f8c2",
+   "size": 4208,
+   "what": "RAM only: choose the helper's plan for SD30: realrows (H5 first-stage 1:1 sensor into 3840x2560 file)"
+  }
+ }
+}

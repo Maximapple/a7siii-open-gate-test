@@ -117,8 +117,71 @@ WRITE_STEPS = {
 }
 # The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
 STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}
+PREFIX_BASES = {
+    "L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000,
+    "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800,
+    "M": 1900, "r": 3100, "SD": 7100,
+}
+
+
+def _step_split(k):
+    i = 0
+    while i < len(k) and not k[i].isdigit():
+        i += 1
+    return k[:i], int(k[i:])
+
+
+# --- loader steps: begin (helper_s3/sdboot/update_runner.py writes this block)
+# The start-up loader, build s3boot_v1 ("sdboot": helper_s3/sdboot/, OFFLINE-EMULATED ONLY — NEVER installed on physical hardware).
+# SD1..SD21 stage its files to RAM (/tmp_wbshd/s3boot), SD50..SD57/SD60 choose a RAM-run plan, SD30 runs from RAM, SD42 reads status;
+# SD40 installs on flash (/etc/s3boot and /etc/ld.so.preload), SD41 uninstalls, SD58/SD59 toggle /etc/s3boot/off.
+# Any step in LOADER_FLASH can write flash and requires --writes-flash besides --writes-memory.
+LOADER_STEPS = {
+    "SD1": ("sdboot/libJit_s3_SD1.so", "bf9ee7099918a90fe60667a539f3a1824dfb059865d03b073a8a78ddf2c7add4", "RAM only: bring s3boot_helper (31760 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD2": ("sdboot/libJit_s3_SD2.so", "eb63ef2161af8a1cd655a62481718d316f50fe5e5a6525316efd94b17d598398", "RAM only: bring s3boot_cp.so (6048 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD3": ("sdboot/libJit_s3_SD3.so", "4810ff73852c1f45722e03d376986f4763d0e60b32c96fa433008ed05d9a50e6", "RAM only: bring s3boot_hook.so (7872 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD4": ("sdboot/libJit_s3_SD4.so", "c0f5726ded77651df87f193b8196661e8a716cbc4de06b7c67bef758fbb69659", "RAM only: bring libJit_s3_X61.so (54000 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD5": ("sdboot/libJit_s3_SD5.so", "61c3d87fae28063d471d3fdfb93169f15f254a74664e62d37c8de40af831e69d", "RAM only: bring libJit_s3_X60.so (26848 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD6": ("sdboot/libJit_s3_SD6.so", "4c1bb9474b67b36b4425500efdb175de712d5170f353c237c0a5b76319708176", "RAM only: bring libJit_s3_X62.so (27656 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD7": ("sdboot/libJit_s3_SD7.so", "ac1774ae9bd1a0b4b090ee8f350644f9c02bfb0d85ec0a72df32baa90994ca88", "RAM only: bring libJit_s3_X63.so (27664 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD8": ("sdboot/libJit_s3_SD8.so", "3faddd1ce62e5966a8aadf86ec155816e7adad649d2c0844b04871c6e0f04789", "RAM only: bring libJit_s3_X64.so (27240 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD9": ("sdboot/libJit_s3_SD9.so", "d2a2d3ec4b62d08296322417a422c6705dc22523cd7b000745af0883ffb5df93", "RAM only: bring libJit_s3_X65.so (26624 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD10": ("sdboot/libJit_s3_SD10.so", "243fdc1affc3a9602fe82055833928c56542d3dac2996004e631d91b58b34085", "RAM only: bring libJit_s3_X66.so (26624 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD11": ("sdboot/libJit_s3_SD11.so", "dd9bab26fb17278305bf696bd88bc9612a7ce48d3641062f125499bd417a107f", "RAM only: bring libJit_s3_X67.so (32888 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD12": ("sdboot/libJit_s3_SD12.so", "35437a33bc1c3b61586e8e9018de4cd387698cc7ac9248373d7317eefb5a806d", "RAM only: bring libJit_s3_X68.so (32896 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD13": ("sdboot/libJit_s3_SD13.so", "5242912a9dfd042348d134683dc9cdb6dd3d4e2ee59957029424087aba37e21d", "RAM only: bring libJit_s3_X69.so (31392 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD14": ("sdboot/libJit_s3_SD14.so", "bfecca84903385c201f6ab3d4f5ef30674a1df3fff78a70e301477257d5dd719", "RAM only: bring libJit_s3_X70.so (34216 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD15": ("sdboot/libJit_s3_SD15.so", "a95e10ced2e0c3a160d6fb6b784b69affde51771213a0dd2d579e89c7c3336ae", "RAM only: bring libJit_s3_X71.so (34224 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD16": ("sdboot/libJit_s3_SD16.so", "fecff594d2196c6d01c5805020dbbfbd064447b82d139abf0d1398c860cb9dd1", "RAM only: bring libJit_s3_L5.so (32704 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD17": ("sdboot/libJit_s3_SD17.so", "62666b1060ea0008ffa562b879a016d9f9222e40ad47fa4634689a3b165c814b", "RAM only: bring libJit_s3_H5.so (32720 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD18": ("sdboot/libJit_s3_SD18.so", "3b5d4a02fa95e3d789d50bf91af7c1db1316615634e21bdbc1f65b1141a4cd4b", "RAM only: bring libJit_s3_N16.so (17096 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD19": ("sdboot/libJit_s3_SD19.so", "12e120cbf724788e5040fb3a1caa416f587a7ffb853b8e6f544882cde2fa9181", "RAM only: bring libJit_s3_L16.so (16232 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD20": ("sdboot/libJit_s3_SD20.so", "6b09d39bd7497a4951c05012b0d3d74542ea9c5b7e6b038cf33198fa388e7cf1", "RAM only: bring libJit_s3_K16.so (16232 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD21": ("sdboot/libJit_s3_SD21.so", "1281bff3fa2c7ed42eea5470ab9c807ebf97be212d86fca028a6df6dac7f4571", "RAM only: bring libJit_s3_S16.so (16936 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD30": ("sdboot/libJit_s3_SD30.so", "7be96974a335dfbc37b9989ec16dfcd31217cfd3172135cb09c8d0a966724bfc", "RAM only: start the start-up loader's helper once, now, from the RAM copy (the chosen plan); no flash is written"),
+    "SD40": ("sdboot/libJit_s3_SD40.so", "c0fd316583fd2e95b4019f75f456f01501febf9fdcc396beba79e790b9bad7ec", "FLASH: install the start-up loader (copies its checked files to /etc/s3boot and writes /etc/ld.so.preload)"),
+    "SD41": ("sdboot/libJit_s3_SD41.so", "f78b8d2be7c46691e3d770eb075ea19ffe57a83624568c38e12354b6a41621be", "FLASH: uninstall the start-up loader (removes /etc/ld.so.preload first, then /etc/s3boot and RAM marks)"),
+    "SD42": ("sdboot/libJit_s3_SD42.so", "a99085fece7a09d86c1f6ba6b5326c5c926d3079cd7146a592fdd1c2d96f27bc", "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"),
+    "SD50": ("sdboot/libJit_s3_SD50.so", "9df86b3e4e0a40b8cc34e9f9884914256c7654dda18f88bb830284e398223c52", "RAM only: choose the helper's plan for SD30: check (read-only X61 from outside im.elf)"),
+    "SD51": ("sdboot/libJit_s3_SD51.so", "f97632787fd49e4408cf7a9ab6e5304ddd6a6dfe9c93850b380f82936c0b558a", "RAM only: choose the helper's plan for SD30: og2560 (3840x2560 open gate, screen 3:2, C3 preview cycle)"),
+    "SD52": ("sdboot/libJit_s3_SD52.so", "92e1f37dae0769518f0babd3625657395f1672a9a999e0fa12a51c920e749f06", "RAM only: choose the helper's plan for SD30: og2560nometa (3840x2560 without MP4 header height)"),
+    "SD53": ("sdboot/libJit_s3_SD53.so", "8ecfe41b12f67d680d144d52eede772a7786140702fec3eb93fd94cf6b69633a", "RAM only: choose the helper's plan for SD30: og2560noscreen (3840x2560 without screen steps)"),
+    "SD54": ("sdboot/libJit_s3_SD54.so", "e777c43cb752881d27c77c26dc0c8a2a3049ed9367451b885b537ff44ae1c870", "RAM only: choose the helper's plan for SD30: og4224 (4224x2816 open gate, N16+H5+K16+X67, screen 3:2, C3 cycle)"),
+    "SD55": ("sdboot/libJit_s3_SD55.so", "d242b72d9d4cde5589a1aad4a847d13bc6731cfa50307ad96d6e11bf9c0b7397", "RAM only: choose the helper's plan for SD30: og4224nometa (4224x2816 without MP4 header size)"),
+    "SD56": ("sdboot/libJit_s3_SD56.so", "cb22404aee77d7f38bfd94fd0211047e4d5f785611aa504b028bd608a821a9bc", "RAM only: choose the helper's plan for SD30: og4224noscreen (4224x2816 without screen steps)"),
+    "SD57": ("sdboot/libJit_s3_SD57.so", "65486e8c9b72195ff891463a3b9ebce3672171a5eb94cb7717405a3f02fe0f8d", "RAM only: choose the helper's plan for SD30: og4224r300 (4224x2816 with 100M settings at 300 Mbps)"),
+    "SD58": ("sdboot/libJit_s3_SD58.so", "5bffaf6cd06c1b9fc4c01832bb30cda23ad8b7ba17b5cbd6fa843130d9658bdf", "FLASH (one empty file): switch the start-up hook off (/etc/s3boot/off)"),
+    "SD59": ("sdboot/libJit_s3_SD59.so", "35566a80190a8e97ddb56bfc988e54bbcf6bf97f2d770e15f97c0e8f5017534d", "FLASH: switch the start-up hook on again (removes /etc/s3boot/off)"),
+    "SD60": ("sdboot/libJit_s3_SD60.so", "f0889c47b36bb2f06d7c218ba17595f2381cb95f838370658ab5ffc7ad54f8c2", "RAM only: choose the helper's plan for SD30: realrows (H5 first-stage 1:1 sensor into 3840x2560 file)"),
+}
+LOADER_STAGE = ("SD1", "SD2", "SD3", "SD4", "SD5", "SD6", "SD7", "SD8", "SD9", "SD10", "SD11", "SD12", "SD13", "SD14", "SD15", "SD16", "SD17", "SD18", "SD19", "SD20", "SD21")
+LOADER_PLANS = {"check": "SD50", "og2560": "SD51", "og2560nometa": "SD52", "og2560noscreen": "SD53", "og4224": "SD54", "og4224nometa": "SD55", "og4224noscreen": "SD56", "og4224r300": "SD57", "realrows": "SD60"}
+LOADER_FLASH = ("SD40", "SD41", "SD58", "SD59")
+LOADER_BUILD = "s3boot_v1"
+# --- loader steps: end
+WRITE_STEPS.update(LOADER_STEPS)
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "M": 1900, "r": 3100}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: PREFIX_BASES[p] + n for k in WRITE_STEPS for p, n in [_step_split(k)]})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_s3_native.py, the firmware's own fit)
 
@@ -140,7 +203,7 @@ def write_result(data):
         if got != want:
             problems.append("!! the library reports build %s, not %s: it is not the library this kit pins" % (got or "(none)", want))
             outcome = "NOT THE PINNED BUILD (" + outcome + ")"
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % _step_split(WHICH)[1]),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
             "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO", "CHECK READY", "CHECK APPLIED"),
@@ -426,8 +489,9 @@ def run_helper(data):
     """What loading the uploaded bytes gives on a model A7S III: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_s3/emu_s3_write.py; here only the session flow is simulated
         build = R.DESIGN_BUILD.get(STEP_DESIGN.get(WHICH, ""))
+        lvl = _step_split(WHICH)[1]
         text = "readcheck 1 level %s\n%seuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (
-            WHICH[1:], "build %s\n" % build if build else "", WHICH[1:])
+            lvl, "build %s\n" % build if build else "", lvl)
         return text.encode(), "canned"
     try:
         import emu_s3
@@ -653,9 +717,12 @@ def main():
     ap.add_argument("--clear-result", metavar="SHA256", help="first delete the result file of an earlier run from the RAM disk, only if its SHA-256 is this")
     ap.add_argument("--firmware-shown")
     ap.add_argument("--writes-memory", action="store_true", help="needed for a write step (L5, L6, L16, L17, L19, L20, N19, S16, S17, C19, C20, the 4224x2816 state's H, D, K, J, R steps, G37 / G38, and M16 / M17): it changes the running camera's memory")
+    ap.add_argument("--writes-flash", action="store_true", help="needed besides --writes-memory for a start-up loader step that can write the camera's flash (%s)" % ", ".join(LOADER_FLASH))
     a = ap.parse_args()
     if a.which in WRITE_STEPS and a.go and not (a.dry_run or a.selftest) and not a.writes_memory:
         raise SystemExit("%s is a write step: %s. It needs --writes-memory as well. Use s3_apply.py. Nothing was sent." % (a.which, WRITE_STEPS[a.which][2]))
+    if a.which in LOADER_FLASH and a.go and not (a.dry_run or a.selftest) and not a.writes_flash:
+        raise SystemExit("%s can write the camera's FLASH: %s. It needs --writes-flash as well. Nothing was sent." % (a.which, WRITE_STEPS[a.which][2]))
     lib = use(a.which)
     if a.dry_run or a.selftest:
         if a.selftest:                              # --dry-run and --selftest win over --go (the launchers always pass --go): nothing is sent
