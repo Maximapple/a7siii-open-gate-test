@@ -1,0 +1,13 @@
+/* Generated from modding/designs/mlut_s3_s709_v1.json (A7S III 5.01). OFFLINE-EMULATED ONLY. */
+/* RAM-only GetVfxMlutLookname override (cpapp-b.bin 5.01): 1 site(s), 2 guard(s). */
+#define WORDS_DESIGN "mlut_s3_s709_v1"
+struct ram_word { u32 address; u8 stock[4]; u8 changed[4]; };
+static const struct ram_word ram_words[] = {
+    { 0x145f3bc, { 0x00, 0x00, 0x00, 0x00 }, { 0x00, 0x19, 0x00, 0x00 } },
+};
+/* GetVfxMlutLookname code bytes that must match before anything is written */
+struct ram_guard { u32 address; u32 len; u8 bytes[16]; };
+static const struct ram_guard ram_guards[] = {
+    { 0x438c6c, 16, { 0x80, 0xb5, 0x6f, 0x46, 0x84, 0x46, 0x4f, 0xf2, 0x70, 0x30, 0xc0, 0xf2, 0x45, 0x10, 0x90, 0xf8 } },
+    { 0x438c7c, 16, { 0x4d, 0x00, 0x18, 0xb1, 0xff, 0x28, 0x08, 0xbf, 0x00, 0x20, 0x80, 0xbd, 0x0b, 0x29, 0x09, 0xd8 } },
+};
