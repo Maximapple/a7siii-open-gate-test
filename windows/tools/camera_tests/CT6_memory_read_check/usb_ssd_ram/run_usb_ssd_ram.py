@@ -28,7 +28,7 @@ import s3_run as S3  # noqa: E402
 FIRMWARE = "5.01"
 MODEL = "ILCE-7SM3"
 LIB_PATH = HERE / "libJit_s3_usb_ssd_ram.so"
-LIB_SHA256 = "eb7aee1e692871f48ecd2a41f8fedac457f231c22f9ac793e7bc714eca4510c6"
+LIB_SHA256 = "216abc5e0e57e656ce9ddad0b135aed613b2fd712fc575db3ae52e6bdb5a6ae3"
 DEVINFO = CT6 / "helper_s3" / "DeviceInfo.xml"
 OUT_ROOT = HERE / "out"
 
