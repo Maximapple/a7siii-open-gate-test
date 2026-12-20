@@ -1,0 +1,54 @@
+{
+  "design": "awbprio97_s3_v1",
+  "build": "a7s3_501",
+  "camera": "ILCE-7SM3, firmware 5.01",
+  "preset": "erlla-97",
+  "ambience": -1,
+  "standard": 0,
+  "white": 97,
+  "title": "FX2-style AWB priority (erlla-97: -1/0/97, volatile CP RX override, zero backup writes)",
+  "artifact_sha256": {
+    "cpapp-b.bin": "63122fceaeed8934258dba414bb215e4fc48631860eb6537e1b0c84cbe5d6843"
+  },
+  "volatile_ram_only": true,
+  "in_backup_block": false,
+  "guards": [
+    {
+      "addr": "0x23f3d0",
+      "bytes": "bbf1020f"
+    },
+    {
+      "addr": "0x23f3dc",
+      "bytes": "323906e0"
+    },
+    {
+      "addr": "0x23f3e4",
+      "bytes": "96f8"
+    },
+    {
+      "addr": "0x23f3ea",
+      "bytes": "00210023"
+    }
+  ],
+  "sites": [
+    {
+      "ram_address": "0x23f3d4",
+      "len": 4,
+      "old": "09d196f8",
+      "new": "09d14ff0"
+    },
+    {
+      "ram_address": "0x23f3d8",
+      "len": 4,
+      "old": "301996f8",
+      "new": "610196f8"
+    },
+    {
+      "ram_address": "0x23f3e0",
+      "len": 4,
+      "old": "96f83119",
+      "new": "4ff0ff01"
+    }
+  ],
+  "status": "OFFLINE-EMULATED ONLY -- not yet tested on physical hardware"
+}

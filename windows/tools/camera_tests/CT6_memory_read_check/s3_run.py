@@ -136,11 +136,17 @@ WRITE_STEPS = {
     # W19 / W20: 4K 100p/120p Gyroflow metadata gyro120_s3_v1 (1 instruction in libmpr.so mpr::GetLmbMlogRecStatus; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
     "W19": ("libJit_s3_W19.so", "f08329ff85a41b15bb543c30a6f4e4f3d81959d282cecd882c2e73cbffd05070", "apply gyro120_s3_v1 (4K 100p/120p Gyroflow metadata: relax SD card fps<=60 cap in libmpr.so mpr::GetLmbMlogRecStatus; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
     "W20": ("libJit_s3_W20.so", "4d7c24b06cff1504bc5660ad1deec23473e8f43df5f40afdd2162f99c458e82e", "put back gyro120_s3_v1 (restore stock SD card fps<=60 cap in mpr::GetLmbMlogRecStatus)"),
+    # w16/w17: FX2-style AWB priority erlla-97 (-1/0/97; default) in cpapp-b.bin RX RAM only (zero backup writes; OFFLINE-EMULATED ONLY).
+    "w16": ("libJit_s3_awb97a.so", "c9cde6c46b4c7d6bea7b9253694a60d7bdc0bdded71b766a243b8192098e55d1", "apply awbprio97_s3_v1 (FX2-style AWB priority erlla-97: -1/0/97, volatile CP RX only, zero backup writes; OFFLINE-EMULATED ONLY)"),
+    "w17": ("libJit_s3_awb97p.so", "ba122916c2f739071dcb3133e86eefd192fa6d4a9696390ac9b2f97bcbeeed07", "put back awbprio97_s3_v1 (restore stock AWB priority LDRB.W sites; OFFLINE-EMULATED ONLY)"),
+    # x16/x17: FX2-style AWB priority fx2-stock-88 (-1/0/88; exact ILME-FX2 1.01 BK4 factory) in cpapp-b.bin RX RAM only (OFFLINE-EMULATED ONLY).
+    "x16": ("libJit_s3_awb88a.so", "148c67225523e24448585b4c55a3151311cda65dcdaac465075e8976b70f308c", "apply awbprio88_s3_v1 (FX2-style AWB priority fx2-stock-88: -1/0/88, exact FX2 1.01 BK4 factory, volatile CP RX only; OFFLINE-EMULATED ONLY)"),
+    "x17": ("libJit_s3_awb88p.so", "5d199897d7d8d5958d21d4274b066858df4d6d2040fcc043b4d0acc03df1ab6b", "put back awbprio88_s3_v1 (restore stock AWB priority LDRB.W sites; OFFLINE-EMULATED ONLY)"),
 }
 # The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
 STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "M": 1900, "r": 3100, "o": 5100, "t": 5200, "i": 5300, "W": 3200}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "M": 1900, "r": 3100, "o": 5100, "t": 5200, "i": 5300, "W": 3200, "w": 7100, "x": 7200}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_s3_native.py, the firmware's own fit)
 

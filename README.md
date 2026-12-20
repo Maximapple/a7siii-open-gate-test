@@ -311,6 +311,7 @@ All features below are strictly RAM-only (zero flash/NVRAM writes; a 10-second c
 - **Built-in 3D-LUT Override (`ddl_VfxSetMlut*`):** See [`windows/tools/modding/lut3d_a7siii/README.md`](windows/tools/modding/lut3d_a7siii/README.md).
 - **USB-C 3.0 SSD Slot-2 Redirection:** See [`windows/tools/camera_tests/CT6_memory_read_check/usb_ssd_ram/README.md`](windows/tools/camera_tests/CT6_memory_read_check/usb_ssd_ram/README.md).
 - **Worldwide 5 GHz Wi-Fi Unlock (`QCA6174A`):** standalone `libJit_a7siii_wifi5ghz_{apply,putback}.so`. See [`contrib/a7siii-5.01-wifi-5ghz/README.md`](contrib/a7siii-5.01-wifi-5ghz/README.md).
+- **FX2-Style AWB Priority (`awbprio97_s3_v1` / `awbprio88_s3_v1`, `w16`/`w17` and `x16`/`x17`, `OFFLINE-EMULATED ONLY`):** volatile `cpapp-b.bin` RX `LDRB.W` overrides (`0x23f3d6` White / `0x23f3e0` Ambience, 3 aligned 4-byte words; zero BK4/backup writes). `s3_apply.py awbprio` (`erlla-97` `-1/0/97`, default, Erlla M10 custom tuning) or `awbprio-88` (`fx2-stock-88` `-1/0/88`, exact official `ILME-FX2 1.01` BK4 factory values), with `-putback`. No guarantee of improved white balance in every scene. *(Note: `lens-compat-bypass` is absent on `ILCE-7SM3 5.01`, which has no `cp_Mount_IsModelIdFiltered` gate.)*
 
 If you use this work, or anything taken from it (code, designs, patch sites and values, helper libraries, findings), including a port to another camera:
 
