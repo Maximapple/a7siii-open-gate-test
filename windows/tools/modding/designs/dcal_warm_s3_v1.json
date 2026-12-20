@@ -1,0 +1,75 @@
+{
+  "design": "dcal_warm_s3_v1",
+  "feature": "dcal",
+  "module": "lcd_dcal_warm_d65",
+  "model": "ILCE-7SM3",
+  "firmware": "5.01",
+  "artifact": "cpapp-b.bin",
+  "artifact_sha256": "63122fceaeed8934258dba414bb215e4fc48631860eb6537e1b0c84cbe5d6843",
+  "space": "cp",
+  "ram_only": true,
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "note": "dcal (lcd_dcal_warm_d65) OFFLINE-EMULATED ONLY",
+  "guards": [
+    {
+      "addr": "0xae3b40",
+      "bytes": "00000000000000000000000000000000"
+    },
+    {
+      "addr": "0xae3bbc",
+      "bytes": "0000000000000000"
+    },
+    {
+      "addr": "0xa9467a",
+      "bytes": "05f0c4fa"
+    },
+    {
+      "addr": "0x4a0938",
+      "bytes": "f9f18ef1"
+    },
+    {
+      "addr": "0x4a0948",
+      "bytes": "f9f106f2"
+    }
+  ],
+  "writes": [
+    {
+      "addr": "0xae3b40",
+      "old": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "new": "0cb1b6f760b87fb518a46b460326186814f8015b68434030a0f3c81001c3013ef5d10fbcb6f74ff870bd04b910a0b6f773b80cb1b6f7f0b870b5cab00ba4e58a6a46932340f2005630f8024b6c4304f50074a40ab44288bf344622f8024b013bf2d16846b6f7d8f84ab070bd858078000002000000000000000200000000000000020004"
+    },
+    {
+      "addr": "0xa9467a",
+      "old": "05f0c4fa",
+      "new": "4ff061fa"
+    },
+    {
+      "addr": "0x4a0938",
+      "old": "f9f18ef1",
+      "new": "43f217f1"
+    },
+    {
+      "addr": "0x4a0948",
+      "old": "f9f106f2",
+      "new": "43f213f1"
+    }
+  ],
+  "libs": {
+    "apply": {
+      "step": "DC16",
+      "level": 8216,
+      "file": "libJit_s3_dcal_apply.so",
+      "bytes": 9904,
+      "sha256": "7c8f89e9e749b78161e283312e35ca28ab32e4911fe355d021e75e8d815b727a"
+    },
+    "putback": {
+      "step": "DC17",
+      "level": 8217,
+      "file": "libJit_s3_dcal_putback.so",
+      "bytes": 10264,
+      "sha256": "1b6f22ff81a5a36573d0d8dd44a8d2aa5b8a5721a812e5839d7a3159c4bcc903"
+    }
+  },
+  "header": "expected_patchset_dcal_warm_s3_v1.h",
+  "func_check": "EVF=(100, 100, 100) LCD=(104, 100, 94) vph_gain=0xa99c06"
+}

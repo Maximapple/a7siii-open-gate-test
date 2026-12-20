@@ -1,0 +1,57 @@
+{
+  "design": "histlvl_s3_v1",
+  "feature": "hist",
+  "module": "histogram_level",
+  "model": "ILCE-7SM3",
+  "firmware": "5.01",
+  "artifact": "appFw.so",
+  "artifact_sha256": "eba89299273542e9de89d64f3bd380114b2b9df67a246a6927cd7a83f2043781",
+  "space": "app",
+  "ram_only": true,
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "note": "hist (histogram_level) OFFLINE-EMULATED ONLY",
+  "guards": [
+    {
+      "addr": "0x0",
+      "bytes": "7f454c46020101030000000000000000"
+    },
+    {
+      "addr": "0x4267ad6",
+      "bytes": "0000010001"
+    },
+    {
+      "addr": "0x426eb90",
+      "bytes": "0000010001010101"
+    }
+  ],
+  "writes": [
+    {
+      "addr": "0x4267ad9",
+      "old": "00",
+      "new": "01"
+    },
+    {
+      "addr": "0x426eb93",
+      "old": "00",
+      "new": "01"
+    }
+  ],
+  "libs": {
+    "apply": {
+      "step": "HL16",
+      "level": 8116,
+      "file": "libJit_s3_histlvl_apply.so",
+      "bytes": 6416,
+      "sha256": "12162922dca7eeabf95972dce05506cd9051a2d0a3b9900dfa5c1aa4f740fb94"
+    },
+    "putback": {
+      "step": "HL17",
+      "level": 8117,
+      "file": "libJit_s3_histlvl_putback.so",
+      "bytes": 6392,
+      "sha256": "283211a5bed0d5b381baddf62798f20916284db057ab8d9cacf1c6cbf5343ebf"
+    }
+  },
+  "header": "expected_app_histlvl_s3_v1.h",
+  "func_check": "2 raw PT_LOAD[0] bytes flipped 0x00->0x01 (0x4267ad9, 0x426eb93)"
+}

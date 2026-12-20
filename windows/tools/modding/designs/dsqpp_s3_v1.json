@@ -1,0 +1,62 @@
+{
+  "design": "dsqpp_s3_v1",
+  "feature": "dsqpp",
+  "module": "desqueeze_photo_protect",
+  "model": "ILCE-7SM3",
+  "firmware": "5.01",
+  "artifact": "cpapp-b.bin",
+  "artifact_sha256": "63122fceaeed8934258dba414bb215e4fc48631860eb6537e1b0c84cbe5d6843",
+  "space": "cp",
+  "ram_only": true,
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "note": "dsqpp (desqueeze_photo_protect) OFFLINE-EMULATED ONLY",
+  "guards": [
+    {
+      "addr": "0x1e4e82",
+      "bytes": "020b1332"
+    },
+    {
+      "addr": "0x1e4e86",
+      "bytes": "022e22d0052e15d140f2a32a4ff4d06526e0022e1dd0052e0cd14ff02d0a80251ee0022e19d0052e04d14ff04b0a4ff4807515e0"
+    },
+    {
+      "addr": "0x1e4eba",
+      "bytes": "0020a8f80000a8f80200200ca8f80440a8f80600"
+    }
+  ],
+  "writes": [
+    {
+      "addr": "0x1e4e82",
+      "old": "020b1332",
+      "new": "02020202"
+    },
+    {
+      "addr": "0x1e4e86",
+      "old": "022e22d0052e15d140f2a32a4ff4d06526e0022e1dd0052e0cd14ff02d0a80251ee0022e19d0052e04d14ff04b0a4ff4807515e0",
+      "new": "022e13d0052e15d1022829d804d040b14ff02d0a802523e04ff04b0a4ff480751ee040f2a32a4ff4d06519e0022817d813d007e0"
+    },
+    {
+      "addr": "0x1e4eba",
+      "old": "0020a8f80000a8f80200200ca8f80440a8f80600",
+      "new": "21463346bde80007bde8f04000f04db808b104e0"
+    }
+  ],
+  "libs": {
+    "apply": {
+      "step": "DP16",
+      "level": 8316,
+      "file": "libJit_s3_dsqpp_apply.so",
+      "bytes": 9408,
+      "sha256": "bab1bb4c8e02d810a691420bbfcf544d986769829ee35b0e79af238c3d0d51e5"
+    },
+    "putback": {
+      "step": "DP17",
+      "level": 8317,
+      "file": "libJit_s3_dsqpp_putback.so",
+      "bytes": 9008,
+      "sha256": "ac459144c1f21c5c10c0a783feb2c1474f0a6f95ba68cf8d05a38df34c804fb0"
+    }
+  },
+  "header": "expected_patchset_dsqpp_s3_v1.h",
+  "func_check": "76 B decoded cleanly into 30 Thumb-2 insns"
+}

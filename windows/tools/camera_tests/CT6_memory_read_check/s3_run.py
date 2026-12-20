@@ -151,11 +151,25 @@ WRITE_STEPS = {
     "m46": ("libJit_s3_m46.so", "ea261ddcf23c09a694dbf1698966be362f8a17fa33745f7d89fc63d3def85bd3", "check hdmi32_pro_s3_v1 (60 sites, 7 guards, read-only; offline-emulated only)"),
     "m47": ("libJit_s3_m47.so", "ffffdc19ec4968e03bd323d71f4059840464e89fad3540fbb5281cd5fdc905e3", "apply hdmi32_pro_s3_v1 (60 sites: HDMI 3:2 Cinema OSD full-height active/letterbox)"),
     "m48": ("libJit_s3_m48.so", "8f3fca179cffc240ad08e271f1a7984a8ac95dff3b1b804b83aaf029c1e64a77", "put back hdmi32_pro_s3_v1 (60 sites back to stock)"),
+    # HL16/HL17: Electronic level on Histogram DISP screen histlvl_s3_v1 (2 raw appFw.so PT_LOAD[0] bytes; 0 caves; OFFLINE-EMULATED ONLY).
+    "HL16": ("libJit_s3_histlvl_apply.so", "12162922dca7eeabf95972dce05506cd9051a2d0a3b9900dfa5c1aa4f740fb94", "apply histlvl_s3_v1 (EVF/LCD Histogram DISP electronic level, 2B appFw.so; OFFLINE-EMULATED ONLY)"),
+    "HL17": ("libJit_s3_histlvl_putback.so", "283211a5bed0d5b381baddf62798f20916284db057ab8d9cacf1c6cbf5343ebf", "put back histlvl_s3_v1 (restore stock Histogram DISP bytes; OFFLINE-EMULATED ONLY)"),
+    # DC16/DC17: LCD display color calibration dcal_warm_s3_v1 (132B Thumb-2 stub, warm-d65, LCD r4==0 / EVF stock, 0 flash writes; OFFLINE-EMULATED ONLY).
+    "DC16": ("libJit_s3_dcal_apply.so", "7c8f89e9e749b78161e283312e35ca28ab32e4911fe355d021e75e8d815b727a", "apply dcal_warm_s3_v1 (LCD warm-d65 132B stub, EVF stock, volatile CP RAM; OFFLINE-EMULATED ONLY)"),
+    "DC17": ("libJit_s3_dcal_putback.so", "1b6f22ff81a5a36573d0d8dd44a8d2aa5b8a5721a812e5839d7a3159c4bcc903", "put back dcal_warm_s3_v1 (restore stock VPH hooks & cave; OFFLINE-EMULATED ONLY)"),
+    # DP16/DP17: De-squeeze photo-mode aspect protection dsqpp_s3_v1 (76B in-place cpapp-b.bin, 0 caves; OFFLINE-EMULATED ONLY).
+    "DP16": ("libJit_s3_dsqpp_apply.so", "bab1bb4c8e02d810a691420bbfcf544d986769829ee35b0e79af238c3d0d51e5", "apply dsqpp_s3_v1 (de-squeeze photo-mode aspect protection, 76B in-place; OFFLINE-EMULATED ONLY)"),
+    "DP17": ("libJit_s3_dsqpp_putback.so", "ac459144c1f21c5c10c0a783feb2c1474f0a6f95ba68cf8d05a38df34c804fb0", "put back dsqpp_s3_v1 (restore stock DSQ_CALC; OFFLINE-EMULATED ONLY)"),
+    # VN16/VN17: Video NR Off (Temporal+Spatial) vnroff_s3_v1 (3B in-place cpapp-b.bin, 0 caves, 0 overlap vs nrsoff/nrvoff; OFFLINE-EMULATED ONLY).
+    "VN16": ("libJit_s3_vnroff_apply.so", "7f68b8f32ce3c65affac478bb6d2f7c4f3e20a2d98c63d800d9b6dd464e4e88a", "apply vnroff_s3_v1 (Video NR Off Temporal+Spatial, 3B in-place; OFFLINE-EMULATED ONLY)"),
+    "VN17": ("libJit_s3_vnroff_putback.so", "d879f6ed87c1e3e35c531b0c47b2b7a30a8810007e89f5c61c6ba0ccf1a66388", "put back vnroff_s3_v1 (restore stock CamNrv & IsCamNrsDisabled; OFFLINE-EMULATED ONLY)"),
 }
 # The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
 STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "M": 1900, "r": 3100, "o": 5100, "t": 5200, "i": 5300, "W": 3200, "m": 3200, "w": 7100, "x": 7200, "q": 7400}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "M": 1900, "r": 3100, "o": 5100, "t": 5200, "i": 5300, "W": 3200, "m": 3200, "w": 7100, "x": 7200, "q": 7400}[k[0]] + int(k[1:]) for k in WRITE_STEPS if k[1:].isdigit()})
+LEVELS.update({"HL16": 8116, "HL17": 8117, "DC16": 8216, "DC17": 8217, "DP16": 8316, "DP17": 8317, "VN16": 8416, "VN17": 8417})
+STEP_LEVEL_NUM = {"HL16": "8116", "HL17": "8117", "DC16": "8216", "DC17": "8217", "DP16": "8316", "DP17": "8317", "VN16": "8416", "VN17": "8417"}
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_s3_native.py, the firmware's own fit)
 
@@ -177,7 +191,7 @@ def write_result(data):
         if got != want:
             problems.append("!! the library reports build %s, not %s: it is not the library this kit pins" % (got or "(none)", want))
             outcome = "NOT THE PINNED BUILD (" + outcome + ")"
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % STEP_LEVEL_NUM.get(WHICH, WHICH[1:])),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
             "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO", "CHECK READY", "CHECK APPLIED"),
@@ -464,7 +478,7 @@ def run_helper(data):
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_s3/emu_s3_write.py; here only the session flow is simulated
         build = R.DESIGN_BUILD.get(STEP_DESIGN.get(WHICH, ""))
         text = "readcheck 1 level %s\n%seuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (
-            WHICH[1:], "build %s\n" % build if build else "", WHICH[1:])
+            STEP_LEVEL_NUM.get(WHICH, WHICH[1:]), "build %s\n" % build if build else "", STEP_LEVEL_NUM.get(WHICH, WHICH[1:]))
         return text.encode(), "canned"
     try:
         import emu_s3

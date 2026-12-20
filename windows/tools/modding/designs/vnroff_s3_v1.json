@@ -1,0 +1,53 @@
+{
+  "design": "vnroff_s3_v1",
+  "feature": "vnroff",
+  "module": "video_nr_off",
+  "model": "ILCE-7SM3",
+  "firmware": "5.01",
+  "artifact": "cpapp-b.bin",
+  "artifact_sha256": "63122fceaeed8934258dba414bb215e4fc48631860eb6537e1b0c84cbe5d6843",
+  "space": "cp",
+  "ram_only": true,
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "note": "vnroff (video_nr_off) OFFLINE-EMULATED ONLY",
+  "guards": [
+    {
+      "addr": "0x6be6ca",
+      "bytes": "06e0002313604df6400290f8240088500120c1f810097047"
+    },
+    {
+      "addr": "0x328824",
+      "bytes": "1bf80010032980f00781c80700f0088100205421"
+    }
+  ],
+  "writes": [
+    {
+      "addr": "0x6be6d8",
+      "old": "88",
+      "new": "8b"
+    },
+    {
+      "addr": "0x32882e",
+      "old": "c807",
+      "new": "0120"
+    }
+  ],
+  "libs": {
+    "apply": {
+      "step": "VN16",
+      "level": 8416,
+      "file": "libJit_s3_vnroff_apply.so",
+      "bytes": 8672,
+      "sha256": "7f68b8f32ce3c65affac478bb6d2f7c4f3e20a2d98c63d800d9b6dd464e4e88a"
+    },
+    "putback": {
+      "step": "VN17",
+      "level": 8417,
+      "file": "libJit_s3_vnroff_putback.so",
+      "bytes": 8352,
+      "sha256": "d879f6ed87c1e3e35c531b0c47b2b7a30a8810007e89f5c61c6ba0ccf1a66388"
+    }
+  },
+  "header": "expected_patchset_vnroff_s3_v1.h",
+  "func_check": "0x6be6d8: 'str r0, [r1, r2]' -> 'str r3, [r1, r2]'; 0x32882e: 'lsls r0, r1, #0x1f' -> 'movs r0, #1'"
+}
