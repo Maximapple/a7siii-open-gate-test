@@ -1,0 +1,41 @@
+{
+ "design": "mlut_s3_tando_v1",
+ "build": "a7s3_501",
+ "camera": "ILCE-7SM3 (A7S III), firmware 5.01",
+ "kind": "ram_words",
+ "title": "Built-in VFX MLUT override (RAM-only): S-Log3/S-Gamut3 -> Teal & Orange (enum 0x1a)",
+ "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+ "ram_only": true,
+ "flash_writes": false,
+ "cert_lut_required": false,
+ "look_id": "0x1a",
+ "look_enum": "MLUT_LOOKNAME_SL3SG3_TO_TANDO",
+ "cpapp_b_sha256": "63122fceaeed8934258dba414bb215e4fc48631860eb6537e1b0c84cbe5d6843",
+ "sites": [
+  {
+   "ram_address": "0x145f3bc",
+   "old": "00000000",
+   "new": "001a0000",
+   "what": "GetVfxMlutLookname override byte at 0x145f3bd (+1 in 4-byte word 0x145f3bc): 0x00 (stock) -> 0x1a (MLUT_LOOKNAME_SL3SG3_TO_TANDO); strict 4-byte old-value guard refuses write if sibling bytes +0x4c/+0x4e/+0x4f are non-zero"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0x438c6c",
+   "bytes": "80b56f4684464ff27030c0f2451090f8",
+   "what": "GetVfxMlutLookname prologue + base address 0x0145f370"
+  },
+  {
+   "ram_address": "0x438c7c",
+   "bytes": "4d0018b1ff2808bf002080bd0b2909d8",
+   "what": "GetVfxMlutLookname +0x4d override load & 0x00/0xFF branches"
+  }
+ ],
+ "neighbor_bytes_note": "0x145f3be (+0x4e) and 0x145f3bf (+0x4f) are read by unrelated CP code (0x3f98fc/0x3f9a0e/0x9d8874 and 0x9f329e/0x9f38ac). Full 4-byte stock guard 00000000 prevents collateral mutation.",
+ "restore": "libJit_s3_mlut_tando_17.so (level 17), or a cold boot (battery out)",
+ "not_shown": [
+  "whether 0x9e8a50 -> 0x9e8b6e -> 0x43897c fires automatically in stock A7S III movie mode (S-Log3 / Gamma Display Assist) without an AP-side trigger",
+  "live runtime values of sibling bytes 0x145f3bc/0x145f3be/0x145f3bf on a camera",
+  "anything on physical hardware"
+ ]
+}
