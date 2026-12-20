@@ -130,7 +130,10 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          # Cine EI suite (cineei2 + ceiiso + bkclamp3; offline-emulated only, NOT yet run on physical hardware)
          "cineei-check": ("o40", "t40", "i36"),
          "cineei": ("o40", "t40", "i36", "o41", "t41", "i37"),
-         "cineei-putback": ("i38", "t42", "o42")}
+         "cineei-putback": ("i38", "t42", "o42"),
+         # 12MP 3840x2560 59.94p / 50p open gate (OFFLINE-EMULATED ONLY - not yet tested on physical hardware; layered on L5 + L19)
+         "og60": ("V5", "Y19", "Z19"), "og60-putback": ("Z20", "Y20", "V6"),
+         "hs422": ("Z19",), "hs422-putback": ("Z20",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 ANIMAL_EYE_STATES = ("animal-eye-af", "animal-eye-af-putback")
@@ -452,6 +455,8 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="show the steps and what each would send; nothing is sent")
     ap.add_argument("--no-screen", action="store_true", help="with the apply or the put back of a state: only the open-gate steps, without the two screen steps")
     ap.add_argument("--no-meta", action="store_true", help="with apply or realrows: the encoder step without the MP4 header height (N19); with apply4224: without the MP4 header size (J19). The headers say 3840x2160 as before")
+    ap.add_argument("--og60", action="store_true", help="with apply or putback: add 3840x2560 59.94p/50p sensor + descriptors (V5/V6, Y19/Y20; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--hs422", action="store_true", help="with apply/putback --og60: add encoder LD memory bump 0x474 -> 0x486 (Z19/Z20; OFFLINE-EMULATED ONLY)")
     ap.add_argument("--rate300", action="store_true", help="with apply4224 or putback4224: the encoder step R19 / R20, whose 100M record settings record at 300 Mbps")
     ap.add_argument("--screen", action="store_true", help="accepted and ignored: the screen steps are part of apply and putback now")
     ap.add_argument("--selftest", action="store_true", help="each step's self-test on the simulated camera, then the whole plan as one simulated session; nothing is sent")
@@ -501,6 +506,10 @@ def main():
         raise SystemExit("braw and braw-putback go alone (apply the other steps in their own run). Nothing was sent.")
     if (any_nr or a.animal_eye_af or a.ddxbase or a.cineei or a.ibis_roll_lock) and a.what in ("ddxbase-check", "cineei-check"):
         raise SystemExit("%s is read-only; write flags apply to write forms only. Nothing was sent." % a.what)
+    if a.og60 and a.what not in ("apply", "putback"):
+        raise SystemExit("--og60 goes with apply or putback (or run og60 / og60-putback standalone). Nothing was sent.")
+    if a.hs422 and not (a.og60 and a.what in ("apply", "putback")):
+        raise SystemExit("--hs422 goes with apply/putback --og60 (or run hs422 / hs422-putback standalone). Nothing was sent.")
     with_screen = state and not a.no_screen
     if state and with_screen:
         steps = steps + STEPS["screen"] if a.what in APPLIES else STEPS["screen-putback"] + steps
@@ -525,6 +534,16 @@ def main():
         steps = steps + ("r16",) if applying else ("r17",) + steps
     if a.big6 and a.what not in BIG6_STATES:         # last of an apply: nothing depends on it; first of a put back
         steps = steps + STEPS["big6"] if applying else STEPS["big6-putback"] + steps
+    if a.og60:
+        extra = ("V5", "Y19", "Z19") if (a.hs422 and a.what == "apply") else ("V5", "Y19") if a.what == "apply" else ("Z20", "Y20", "V6") if a.hs422 else ("Y20", "V6")
+        out_steps = []
+        for k in steps:
+            if a.what == "putback" and k == "L20":
+                out_steps.extend(extra)
+            out_steps.append(k)
+            if a.what == "apply" and k in ("L19", "N19"):
+                out_steps.extend(extra)
+        steps = tuple(out_steps)
     new_state = a.what in ("apply4224", "realrows")
     for k in steps:                                  # every library must be the pinned one before anything starts
         name, sha, _ = s3_run.WRITE_STEPS[k]

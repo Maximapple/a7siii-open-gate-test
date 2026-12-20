@@ -124,6 +124,15 @@ WRITE_STEPS = {
     "i36": ("libJit_s3_i36.so", "a9462fc063458c82445a7431e69feed6db6ad012e4beedd3534660d23278dd28", "check (read-only) bkclamp3_s3_v1: Backup_write stub, funnel guards and clamp cave; no write"),
     "i37": ("libJit_s3_i37.so", "57fbe42f1f3b0f75604269be639d66fa415b316c0ad5d99c6f2b7b6320ce22b9", "apply bkclamp3_s3_v1 (clamp Backup writes 0x02cf1020/1 low byte 2/3 -> 1 in private .bss)"),
     "i38": ("libJit_s3_i38.so", "0f6e0282036cc1610f737eb92dc41af2843025fd755fe955ce4c7cccbe0af644", "put back bkclamp3_s3_v1 back to stock"),
+    # 12MP 3840x2560 59.94p / 50p open gate (OFFLINE-EMULATED ONLY - not yet tested on physical hardware; layered on L5 + L19).
+    # V5 / V6 = 0x820 sensor side (ogsq60_s3_v1, NTSC + PAL MULTI_REC); Y19 / Y20 = 26 descriptors + 64 profile heights (ogfile2560_60p_s3_v1);
+    # Z19 / Z20 = encoder LD block 0x474 -> 0x486 (encmem_s3_v1).
+    "V5": ("libJit_s3_V5.so", "3deda8d9af1a6352bbdc5d5b18b199814da52a3f8c2bcb789b3704a3b82e42a5", "apply the 59.94p/50p sensor-side design ogsq60_s3_v1 (drive mode 0x820, NTSC + PAL; needs L5 first) - OFFLINE-EMULATED ONLY"),
+    "V6": ("libJit_s3_V6.so", "cd3a1c365b9e0e3769410ca4a4573770d7bc68b4ec35501fdbc5afbbdeb8e624", "put back the 59.94p/50p sensor-side design ogsq60_s3_v1 (before L6) - OFFLINE-EMULATED ONLY"),
+    "Y19": ("libJit_s3_Y19.so", "4bae4ae735b490b55549cc8ff4c3a89201b2a29740998fcf7142d6bd5c61ed71", "apply the 59.94p/50p encoder-side design ogfile2560_60p_s3_v1 (26 descriptors + 64 profile heights = 90 sites; needs L19 first) - OFFLINE-EMULATED ONLY"),
+    "Y20": ("libJit_s3_Y20.so", "ca97de8fe003e66151e49ce4d8d5884177004c4fde7fad8c1f4fc1ab28907393", "put back the 59.94p/50p encoder-side design ogfile2560_60p_s3_v1 (after Z20, before L20) - OFFLINE-EMULATED ONLY"),
+    "Z19": ("libJit_s3_Z19.so", "bf206abf9ee938826b2c35732d1fefcb925da85f0d3b322b5919be5ddb0cbcc4", "apply the encoder LD memory bump encmem_s3_v1 (row 3 LD 0x474 -> 0x486, for HS 4K 4:2:2 10-bit 59.94p/50p; needs Y19 first) - OFFLINE-EMULATED ONLY"),
+    "Z20": ("libJit_s3_Z20.so", "d814e8c55ca2e762abea7f409245600c40821bdbf63fec8022129f2c6e7e71ab", "put back the encoder LD memory bump encmem_s3_v1 (before Y20) - OFFLINE-EMULATED ONLY"),
 }
 # The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
 STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}
