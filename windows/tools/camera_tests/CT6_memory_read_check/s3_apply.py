@@ -126,7 +126,9 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          # Blackmagic RAW metadata to a Video Assist (brawmeta_s3_v1; EXPERIMENTAL, NOT RUN on a camera or with a Video Assist)
          "braw": ("M16",), "braw-putback": ("M17",),
          # 4-Axis Anamorphic IBIS Roll Lock (ibisroll_s3_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
-         "ibis-roll-lock": ("r16",), "ibis-roll-lock-putback": ("r17",)}
+         "ibis-roll-lock": ("r16",), "ibis-roll-lock-putback": ("r17",),
+         # 4K 100p/120p Gyroflow metadata (gyro120_s3_v1; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
+         "gyro-120p": ("W19",), "gyro-120p-putback": ("W20",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 ANIMAL_EYE_STATES = ("animal-eye-af", "animal-eye-af-putback")
@@ -156,6 +158,7 @@ def big6_argv(argv):
 
 
 IBISROLL_STATES = ("ibis-roll-lock", "ibis-roll-lock-putback")
+GYRO120_STATES = ("gyro-120p", "gyro-120p-putback")
 FIT_4224 = s3_run.FIT_4224
 
 
@@ -361,7 +364,7 @@ def plan_for(steps, applying):
     """The steps of one session: an apply (or screen) starts with the read-only check, the READY gate in the same connection.
     Steps that start with their own read-only check (B15) skip the generic check so they can run on top of an applied open-gate state; so
     does the Big 6 step alone (G37 checks its own three bytes and refuses any other value)."""
-    return (("check",) if applying and steps[0] not in ("B15", "G37") else ()) + tuple(steps)
+    return (("check",) if applying and steps[0] not in ("B15", "G37", "W19") else ()) + tuple(steps)
 
 
 def offline(mode, plan, one):
@@ -469,6 +472,7 @@ def main():
     ap.add_argument("--big6-only", action="store_true", help="the Big 6 step alone (the form big6)")
     ap.add_argument("--big6-putback", action="store_true", help="the Big 6 step's put back alone (the form big6-putback)")
     ap.add_argument("--ibis-roll-lock", action="store_true", help="lock IBIS roll axis (4-axis stabilization: Pitch/Yaw/X/Y only, r16/r17) for anamorphic shooting; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE")
+    ap.add_argument("--gyro-120p", action="store_true", help="relax SD card speed/exFAT fps<=60 cap in libmpr.so mpr::GetLmbMlogRecStatus for 4K 100p/120p Gyroflow metadata (W19/W20); OFFLINE-EMULATED ONLY — not yet tested on physical hardware")
     a = ap.parse_args(big6_argv(sys.argv[1:]))
     if a.movie_check and a.no_movie_check:
         raise SystemExit("--movie-check and --no-movie-check do not go together. Nothing was sent.")
@@ -489,9 +493,9 @@ def main():
     any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
     if a.big6 and a.what == "ddxbase-check":
         raise SystemExit("ddxbase-check is read-only; --big6 goes with a write form. Nothing was sent.")
-    if a.what in BRAW_STATES and (any_nr or a.animal_eye_af or a.big6 or a.ddxbase or a.ibis_roll_lock):
+    if a.what in BRAW_STATES and (any_nr or a.animal_eye_af or a.big6 or a.ddxbase or a.ibis_roll_lock or a.gyro_120p):
         raise SystemExit("braw and braw-putback go alone (apply the other steps in their own run). Nothing was sent.")
-    if (any_nr or a.animal_eye_af or a.ibis_roll_lock) and a.what == "ddxbase-check":
+    if (any_nr or a.animal_eye_af or a.ibis_roll_lock or a.gyro_120p) and a.what == "ddxbase-check":
         raise SystemExit("ddxbase-check is read-only; write flags apply to write forms only. Nothing was sent.")
     with_screen = state and not a.no_screen
     if state and with_screen:
@@ -500,7 +504,7 @@ def main():
         steps = tuple({"L19": "N19", "K19": "J19"}.get(k, k) for k in steps)
     if a.rate300:
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6", "ibis-roll-lock")
+    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6", "ibis-roll-lock", "gyro-120p")
     if a.ddxbase:
         steps = steps + STEPS["ddxbase"] if a.what in APPLIES else STEPS["ddxbase-putback"] + steps
     if a.what in NR_STATES:
@@ -513,6 +517,8 @@ def main():
         steps = steps + extra_ae if applying else extra_ae + steps
     if a.ibis_roll_lock and a.what not in IBISROLL_STATES:
         steps = steps + ("r16",) if applying else ("r17",) + steps
+    if a.gyro_120p and a.what not in GYRO120_STATES:
+        steps = steps + ("W19",) if applying else ("W20",) + steps
     if a.big6 and a.what not in BIG6_STATES:         # last of an apply: nothing depends on it; first of a put back
         steps = steps + STEPS["big6"] if applying else STEPS["big6-putback"] + steps
     new_state = a.what in ("apply4224", "realrows")
@@ -531,7 +537,7 @@ def main():
     if a.dry_run or a.selftest:
         return offline("--dry-run" if a.dry_run else "--selftest", plan, one=not a.replug)
     chk = last_check()
-    if applying and a.replug and a.what != "big6" and (chk is None or not chk[1]):
+    if applying and a.replug and a.what not in ("big6", "gyro-120p") and (chk is None or not chk[1]):
         raise SystemExit("The newest saved read-only check %s. Run the check first and get VERDICT READY (or leave out --replug: the check then "
                          "runs in the same session). Nothing was sent." % ("does not exist" if chk is None else "(%s) does not say READY" % chk[0]))
     say()
@@ -574,6 +580,9 @@ def main():
             say("  This takes the three hooks out again (the recorder then gets the A7S III's usual metadata). Power-off does the same.")
     elif a.what in IBISROLL_STATES:
         say("4-Axis Anamorphic IBIS Roll Lock (ibisroll_s3_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.")
+    elif a.what in GYRO120_STATES:
+        say("4K 100p/120p Gyroflow metadata (gyro120_s3_v1): OFFLINE-EMULATED ONLY — not yet tested on physical hardware.")
+        say("  Relaxes only the SD card fps<=60 cap in libmpr.so mpr::GetLmbMlogRecStatus (per-frame rtmd grows 0xc00 -> 0x2c00; slow SD cards may hit write stalls).")
     elif applying:
         if not new_state:
             say("The open-gate steps and the screen steps have worked on one A7S III (2026-11-22)." if a.what == "apply" else "This adds the two screen steps to an applied open-gate state.")

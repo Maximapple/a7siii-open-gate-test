@@ -216,6 +216,20 @@
     "ibis-roll-lock-putback"
    ],
    "text": "Put the 4-Axis IBIS Roll Lock words back to stock 5-axis IBIS (r17)."
+  },
+  {
+   "name": "4K 100p/120p Gyroflow metadata (SD card cap)",
+   "args": [
+    "gyro-120p"
+   ],
+   "text": "Relax the SD card speed/exFAT fps<=60 cap in libmpr.so mpr::GetLmbMlogRecStatus (W19: 1 instruction) so 4K 100p/120p records LmbMlog gyro metadata on SD cards. OFFLINE-EMULATED ONLY — not yet tested on physical hardware. Per-frame rtmd grows from 3 KB to 11 KB (~983 KB/s at 120p); slow SD cards (V30/V60) may hit write stalls."
+  },
+  {
+   "name": "Put back 4K 100p/120p Gyroflow metadata",
+   "args": [
+    "gyro-120p-putback"
+   ],
+   "text": "Put the mpr::GetLmbMlogRecStatus SD card fps<=60 cap back to stock (W20)."
   }
  ],
  "boxes": [
@@ -293,6 +307,14 @@
    ],
    "default": false,
    "text": "With an open-gate or screen apply/putback: also lock IBIS Roll axis (r16/r17, 4-axis Pitch/Yaw/X/Y only). OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE."
+  },
+  {
+   "name": "4K 100p/120p Gyroflow metadata (SD card)",
+   "args": [
+    "--gyro-120p"
+   ],
+   "default": false,
+   "text": "With an apply/putback: also relax the SD card fps<=60 cap in libmpr.so mpr::GetLmbMlogRecStatus (W19/W20). OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
   }
  ],
  "extra": [
@@ -305,7 +327,8 @@
   "--animal-eye-af",
   "--ddxbase",
   "--big6",
-  "--ibis-roll-lock"
+  "--ibis-roll-lock",
+  "--gyro-120p"
  ],
  "modes": [
   {
