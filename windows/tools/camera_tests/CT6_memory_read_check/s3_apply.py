@@ -138,7 +138,9 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          "gyro-120p": ("W19",), "gyro-120p-putback": ("W20",),
          # FX2-style AWB priority (volatile CP RX LDRB.W overrides, zero backup writes; OFFLINE-EMULATED ONLY; lens-compat-bypass absent on ILCE-7SM3 5.01)
          "awbprio": ("w16",), "awbprio-putback": ("w17",),
-         "awbprio-88": ("x16",), "awbprio-88-putback": ("x17",)}
+         "awbprio-88": ("x16",), "awbprio-88-putback": ("x17",),
+         # LUT Custom Keys unlock (lutck_s3_v1, 8 flag bytes in appFw.so, Still=0; OFFLINE-EMULATED ONLY)
+         "lut-custom-keys": ("q16",), "lut-custom-keys-putback": ("q17",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 ANIMAL_EYE_STATES = ("animal-eye-af", "animal-eye-af-putback")
@@ -171,6 +173,7 @@ IBISROLL_STATES = ("ibis-roll-lock", "ibis-roll-lock-putback")
 CINEEI_STATES = ("cineei-check", "cineei", "cineei-putback")
 GYRO120_STATES = ("gyro-120p", "gyro-120p-putback")
 AWBPRIO_STATES = ("awbprio", "awbprio-putback", "awbprio-88", "awbprio-88-putback")
+LUTCK_STATES = ("lut-custom-keys", "lut-custom-keys-putback")
 FIT_4224 = s3_run.FIT_4224
 
 
@@ -525,7 +528,7 @@ def main():
         steps = tuple({"L19": "N19", "K19": "J19"}.get(k, k) for k in steps)
     if a.rate300:
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6", "ibis-roll-lock", "cineei", "gyro-120p", "awbprio", "awbprio-88")
+    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6", "ibis-roll-lock", "cineei", "gyro-120p", "awbprio", "awbprio-88", "lut-custom-keys")
     if a.ddxbase:
         steps = steps + STEPS["ddxbase"] if a.what in APPLIES else STEPS["ddxbase-putback"] + steps
     if a.cineei:
@@ -570,7 +573,7 @@ def main():
     if a.dry_run or a.selftest:
         return offline("--dry-run" if a.dry_run else "--selftest", plan, one=not a.replug)
     chk = last_check()
-    if applying and a.replug and a.what not in ("big6", "gyro-120p", "awbprio", "awbprio-88") and (chk is None or not chk[1]):
+    if applying and a.replug and a.what not in ("big6", "gyro-120p", "awbprio", "awbprio-88", "lut-custom-keys") and (chk is None or not chk[1]):
         raise SystemExit("The newest saved read-only check %s. Run the check first and get VERDICT READY (or leave out --replug: the check then "
                          "runs in the same session). Nothing was sent." % ("does not exist" if chk is None else "(%s) does not say READY" % chk[0]))
     say()
@@ -623,6 +626,9 @@ def main():
             say("  This takes the three hooks out again (the recorder then gets the A7S III's usual metadata). Power-off does the same.")
     elif a.what in IBISROLL_STATES:
         say("4-Axis Anamorphic IBIS Roll Lock (ibisroll_s3_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.")
+    elif a.what in LUTCK_STATES:
+        say("LUT CUSTOM KEYS UNLOCK (lutck_s3_v1, 0x59c/0x1f5): OFFLINE-EMULATED ONLY — not yet tested on physical hardware.")
+        say("  8 flag bytes in appFw.so PT_LOAD[0] RX (zero code slots, Still=0; non-LUT body — pairs with native LUT unlock).")
     elif a.what in AWBPRIO_STATES:
         say("FX2-STYLE AWB PRIORITY (awbprio97_s3_v1 / awbprio88_s3_v1): OFFLINE-EMULATED ONLY — not yet tested on physical hardware.")
         say("  Volatile CP RX LDRB.W overrides (zero BK4/backup writes). FX2 1.01 stock is -1/0/88; -1/0/97 (default) is Erlla M10 custom tuning.")

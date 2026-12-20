@@ -142,11 +142,14 @@ WRITE_STEPS = {
     # x16/x17: FX2-style AWB priority fx2-stock-88 (-1/0/88; exact ILME-FX2 1.01 BK4 factory) in cpapp-b.bin RX RAM only (OFFLINE-EMULATED ONLY).
     "x16": ("libJit_s3_awb88a.so", "148c67225523e24448585b4c55a3151311cda65dcdaac465075e8976b70f308c", "apply awbprio88_s3_v1 (FX2-style AWB priority fx2-stock-88: -1/0/88, exact FX2 1.01 BK4 factory, volatile CP RX only; OFFLINE-EMULATED ONLY)"),
     "x17": ("libJit_s3_awb88p.so", "5d199897d7d8d5958d21d4274b066858df4d6d2040fcc043b4d0acc03df1ab6b", "put back awbprio88_s3_v1 (restore stock AWB priority LDRB.W sites; OFFLINE-EMULATED ONLY)"),
+    # q16/q17: LUT Custom Keys unlock lutck_s3_v1 (8 flag bytes in appFw.so PT_LOAD[0] RX; Still=0; zero code slots; OFFLINE-EMULATED ONLY).
+    "q16": ("libJit_s3_lutck_apply.so", "6e65b3fd7e06a35a5609c0d334e2e79ea6eb266d1fe68450360097794f2a591a", "apply lutck_s3_v1 (Display LUT Switch 0x59c + Select LUT 0x1f5 Custom Key unlock; Still=0; OFFLINE-EMULATED ONLY)"),
+    "q17": ("libJit_s3_lutck_putback.so", "f5e190729c71fb006c35366a6be41a75a32a0df1a05b3b30fe53c14421f13ef3", "put back lutck_s3_v1 (restore stock Custom Key LUT flags; OFFLINE-EMULATED ONLY)"),
 }
 # The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
 STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "M": 1900, "r": 3100, "o": 5100, "t": 5200, "i": 5300, "W": 3200, "w": 7100, "x": 7200}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "M": 1900, "r": 3100, "o": 5100, "t": 5200, "i": 5300, "W": 3200, "w": 7100, "x": 7200, "q": 7400}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_s3_native.py, the firmware's own fit)
 
@@ -370,7 +373,7 @@ def decode_pages(pages):
     # v3: the second scaler's state. The A7 IV's layouts at the addresses matched for this build; the three "predicted" addresses are the
     # A7 IV's distance from the division block and are NOT confirmed, so every place where a picture size of interest occurs is listed too.
     st = {}
-    blk = mem(0x140043C, 0x20)                    # A7 IV 0x145091c: in w, in h, start x, y, w-1, h-1, start fractions, size fractions (u16)
+    blk = mem(0x140043C, 0x20)                    # A7 IV 0x145091c: in w, in h, start x, y, w-1, h-1, start fractions, size fractions (q16)
     if blk is not None:
         w = struct.unpack_from("<10H", blk)
         st["second_scaler_block_0x140043c"] = {"words": list(w), "start": [round(w[2] + w[6] / 4096, 3), round(w[3] + w[7] / 4096, 3)],
