@@ -161,7 +161,7 @@ LOADER_STEPS = {
     "SD30": ("sdboot/libJit_s3_SD30.so", "7ad119971f5ded78452e33dc9790c907b198087e925f4c5237ed7c14d0d1731c", "RAM only: start the start-up loader's helper once, now, from the RAM copy (the chosen plan); no flash is written"),
     "SD40": ("sdboot/libJit_s3_SD40.so", "7f36d1729e57df84324e684ff1a37acf332ba2ea53fd7a74f970036de94b170b", "FLASH: install the start-up loader (copies its checked files to /etc/s3boot and writes /etc/ld.so.preload)"),
     "SD41": ("sdboot/libJit_s3_SD41.so", "f78b8d2be7c46691e3d770eb075ea19ffe57a83624568c38e12354b6a41621be", "FLASH: uninstall the start-up loader (removes /etc/ld.so.preload first, then /etc/s3boot and RAM marks)"),
-    "SD42": ("sdboot/libJit_s3_SD42.so", "0931fd3c3307366ecfc33f8e5b07c0ebc91e8ae3591d706104a5ed5454407b33", "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"),
+    "SD42": ("sdboot/libJit_s3_SD42.so", "5d0ce30a6cdc5f53210414ab95358d55cad75607ff8394122f43be35fe0bf111", "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"),
     "SD50": ("sdboot/libJit_s3_SD50.so", "9df86b3e4e0a40b8cc34e9f9884914256c7654dda18f88bb830284e398223c52", "RAM only: choose the helper's plan for SD30: check (read-only X61 from outside im.elf)"),
     "SD51": ("sdboot/libJit_s3_SD51.so", "f97632787fd49e4408cf7a9ab6e5304ddd6a6dfe9c93850b380f82936c0b558a", "RAM only: choose the helper's plan for SD30: og2560 (3840x2560 open gate, screen 3:2, C3 preview cycle)"),
     "SD52": ("sdboot/libJit_s3_SD52.so", "92e1f37dae0769518f0babd3625657395f1672a9a999e0fa12a51c920e749f06", "RAM only: choose the helper's plan for SD30: og2560nometa (3840x2560 without MP4 header height)"),

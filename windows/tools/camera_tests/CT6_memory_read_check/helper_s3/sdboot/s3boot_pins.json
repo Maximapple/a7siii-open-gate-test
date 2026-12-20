@@ -448,8 +448,8 @@
   },
   "SD42": {
    "file": "libJit_s3_SD42.so",
-   "sha256": "0931fd3c3307366ecfc33f8e5b07c0ebc91e8ae3591d706104a5ed5454407b33",
-   "size": 20928,
+   "sha256": "5d0ce30a6cdc5f53210414ab95358d55cad75607ff8394122f43be35fe0bf111",
+   "size": 22376,
    "what": "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"
   },
   "SD50": {
