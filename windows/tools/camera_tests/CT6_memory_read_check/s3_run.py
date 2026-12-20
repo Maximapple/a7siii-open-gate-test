@@ -72,9 +72,18 @@ WRITE_STEPS = {
     # block and movie mode froze (FX3 and ZV-E1 testers; this camera's dump never reached the 4K mode). apply4224 uses N16; N17 also puts back D16.
     "N16": ("libJit_s3_N16.so", "2790476107455cea6e5ef6007400cf710a7cc6bde8585d36eb24cff3278dec85", "apply the output planes dmm7slot_s3_v2 (twelve words: D16's ten, and the HD layout's last 0x3f6 slot as an 8 KB spacer so that both layouts fit and every plane holds the picture)"),
     "N17": ("libJit_s3_N17.so", "51ca4bc83cefc0c921df3c78fc22b00e60dc91c022825f7e9b40539be9fcab62", "put back the output planes dmm7slot_s3_v2 (also D16's ten words)"),
+    # 12MP 3840x2560 59.94p / 50p open gate (OFFLINE-EMULATED ONLY - not yet tested on physical hardware; layered on L5 + L19).
+    # V5 / V6 = 0x820 sensor side (ogsq60_s3_v1, NTSC + PAL MULTI_REC); Y19 / Y20 = 26 descriptors + 64 profile heights (ogfile2560_60p_s3_v1);
+    # Z19 / Z20 = encoder LD block 0x474 -> 0x486 (encmem_s3_v1).
+    "V5": ("libJit_s3_V5.so", "3deda8d9af1a6352bbdc5d5b18b199814da52a3f8c2bcb789b3704a3b82e42a5", "apply the 59.94p/50p sensor-side design ogsq60_s3_v1 (drive mode 0x820, NTSC + PAL; needs L5 first) - OFFLINE-EMULATED ONLY"),
+    "V6": ("libJit_s3_V6.so", "cd3a1c365b9e0e3769410ca4a4573770d7bc68b4ec35501fdbc5afbbdeb8e624", "put back the 59.94p/50p sensor-side design ogsq60_s3_v1 (before L6) - OFFLINE-EMULATED ONLY"),
+    "Y19": ("libJit_s3_Y19.so", "4bae4ae735b490b55549cc8ff4c3a89201b2a29740998fcf7142d6bd5c61ed71", "apply the 59.94p/50p encoder-side design ogfile2560_60p_s3_v1 (26 descriptors + 64 profile heights = 90 sites; needs L19 first) - OFFLINE-EMULATED ONLY"),
+    "Y20": ("libJit_s3_Y20.so", "ca97de8fe003e66151e49ce4d8d5884177004c4fde7fad8c1f4fc1ab28907393", "put back the 59.94p/50p encoder-side design ogfile2560_60p_s3_v1 (after Z20, before L20) - OFFLINE-EMULATED ONLY"),
+    "Z19": ("libJit_s3_Z19.so", "bf206abf9ee938826b2c35732d1fefcb925da85f0d3b322b5919be5ddb0cbcc4", "apply the encoder LD memory bump encmem_s3_v1 (row 3 LD 0x474 -> 0x486, for HS 4K 4:2:2 10-bit 59.94p/50p; needs Y19 first) - OFFLINE-EMULATED ONLY"),
+    "Z20": ("libJit_s3_Z20.so", "d814e8c55ca2e762abea7f409245600c40821bdbf63fec8022129f2c6e7e71ab", "put back the encoder LD memory bump encmem_s3_v1 (before Y20) - OFFLINE-EMULATED ONLY"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "Z": 1400}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_s3_native.py, the firmware's own fit)
 

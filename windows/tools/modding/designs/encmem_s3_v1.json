@@ -1,0 +1,30 @@
+{
+ "design": "encmem_s3_v1",
+ "title": "Encoder LD memory for 3840x2560 59.94p / 50p long-GOP (A7S III 5.01): unit-type row 3 LD block 0x474 (50,790,400 B) -> 0x486 (100,794,368 B)",
+ "generated_by": "windows/tools/modding/s3/gen_og60p_s3.py",
+ "status": "OFFLINE-EMULATED ONLY - not yet tested on physical hardware. Same 1-word patch as hardware-verified A7R V 4.00 encmem_a7r5_v1 (a7rv#10).",
+ "build": "a7s3_501",
+ "artifact_sha256": {
+  "libmpr.so": "59ea134f5a40166379258126b7ff02c0b36b9846129b22b4cdc7faa52c927459",
+  "av-cam.bin": "27b7ab03f0b7a3ad93329e19a9d6c873cc3b22253edc7b18b2821dca3675666b"
+ },
+ "apply_after": "ogfile2560_60p_s3_v1",
+ "requires": "ogfile2560_hs_s_s3_v2 (L19): 'old' is 0x474 (left by L19), not stock 0x473",
+ "blocks": {
+  "0x474": 50790400,
+  "0x486": 100794368,
+  "parent": "0x668"
+ },
+ "patches": [
+  {
+   "binary": "av-cam.bin",
+   "kind": "A0-unit-ld",
+   "file_off": "0x38d8fc",
+   "va": "0xffffffc00138d8fc",
+   "old": "74040000",
+   "new": "86040000",
+   "note": "unit-type row 3, LD block id 0x474 -> 0x486",
+   "code": false
+  }
+ ]
+}

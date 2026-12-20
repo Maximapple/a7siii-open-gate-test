@@ -85,7 +85,10 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          # the 4224x2816 state (memory first, as the FX6 kit) and its first half alone into the 3840x2560 file
          # N16 / N17 since 2026-11-29 (F1263): D16 put the HD layout over its block and movie mode froze; D16 / D17 stay pinned, unused
          "apply4224": ("N16", "H5", "K16", "K19"), "putback4224": ("K20", "K17", "H6", "N17"),
-         "realrows": ("H5", "L16", "L19"), "realrows-putback": ("L20", "L17", "H6")}
+         "realrows": ("H5", "L16", "L19"), "realrows-putback": ("L20", "L17", "H6"),
+         # 12MP 3840x2560 59.94p / 50p open gate (OFFLINE-EMULATED ONLY - not yet tested on physical hardware; layered on L5 + L19)
+         "og60": ("V5", "Y19", "Z19"), "og60-putback": ("Z20", "Y20", "V6"),
+         "hs422": ("Z19",), "hs422-putback": ("Z20",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback"}     # the open-gate states and their put backs
 FIT_4224 = s3_run.FIT_4224
 RUNNER = HERE / "s3_run.py"
@@ -362,6 +365,8 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="show the steps and what each would send; nothing is sent")
     ap.add_argument("--no-screen", action="store_true", help="with the apply or the put back of a state: only the open-gate steps, without the two screen steps")
     ap.add_argument("--no-meta", action="store_true", help="with apply or realrows: the encoder step without the MP4 header height (N19); with apply4224: without the MP4 header size (J19). The headers say 3840x2160 as before")
+    ap.add_argument("--og60", action="store_true", help="with apply or putback: add 3840x2560 59.94p/50p sensor + descriptors (V5/V6, Y19/Y20; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--hs422", action="store_true", help="with apply/putback --og60: add encoder LD memory bump 0x474 -> 0x486 (Z19/Z20; OFFLINE-EMULATED ONLY)")
     ap.add_argument("--rate300", action="store_true", help="with apply4224 or putback4224: the encoder step R19 / R20, whose 100M record settings record at 300 Mbps")
     ap.add_argument("--screen", action="store_true", help="accepted and ignored: the screen steps are part of apply and putback now")
     ap.add_argument("--selftest", action="store_true", help="each step's self-test on the simulated camera, then the whole plan as one simulated session; nothing is sent")
@@ -386,6 +391,10 @@ def main():
         raise SystemExit("--no-meta goes with apply, apply4224 or realrows (the put back's L20 / K20 puts back either encoder step). Nothing was sent.")
     if a.rate300 and (a.what not in ("apply4224", "putback4224") or a.no_meta):
         raise SystemExit("--rate300 goes with apply4224 or putback4224, and not with --no-meta. Nothing was sent.")
+    if a.og60 and a.what not in ("apply", "putback"):
+        raise SystemExit("--og60 goes with apply or putback (or run og60 / og60-putback standalone). Nothing was sent.")
+    if a.hs422 and not (a.og60 and a.what in ("apply", "putback")):
+        raise SystemExit("--hs422 goes with apply/putback --og60 (or run hs422 / hs422-putback standalone). Nothing was sent.")
     with_screen = not a.no_screen
     if state and with_screen:
         steps = steps + STEPS["screen"] if a.what in APPLIES else STEPS["screen-putback"] + steps
@@ -393,6 +402,16 @@ def main():
         steps = tuple({"L19": "N19", "K19": "J19"}.get(k, k) for k in steps)
     if a.rate300:
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
+    if a.og60:
+        extra = ("V5", "Y19", "Z19") if (a.hs422 and a.what == "apply") else ("V5", "Y19") if a.what == "apply" else ("Z20", "Y20", "V6") if a.hs422 else ("Y20", "V6")
+        out_steps = []
+        for k in steps:
+            if a.what == "putback" and k == "L20":
+                out_steps.extend(extra)
+            out_steps.append(k)
+            if a.what == "apply" and k in ("L19", "N19"):
+                out_steps.extend(extra)
+        steps = tuple(out_steps)
     applying = a.what in APPLIES or a.what == "screen"
     new_state = a.what in ("apply4224", "realrows")
     for k in steps:                                  # every library must be the pinned one before anything starts

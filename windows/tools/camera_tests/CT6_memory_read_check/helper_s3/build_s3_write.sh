@@ -60,9 +60,18 @@ done
 for L in 16 17; do
   "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_dmm7slot_s3_v2.h"' readcheck.c "$SEN" -o "$H/libJit_s3_N$L.so"
 done
+# V5 / V6 (ogsq60_s3_v1), Y19 / Y20 (ogfile2560_60p_s3_v1), Z19 / Z20 (encmem_s3_v1): 3840x2560 59.94p / 50p (OFFLINE-EMULATED ONLY - not yet tested on physical hardware).
+for L in 5 6; do
+  "${CC[@]}" -DLEVEL=$L '-DSITES_H="expected_sites_ogsq60_s3_v1.h"' '-DDESIGN_LABEL="ogsq60_s3_v1"' -DIMAGER=0x12a41f0UL -DCTRL_DRVPARAM=0x698U \
+    readcheck.c "$SEN" -o "$H/libJit_s3_V$L.so"
+done
+for L in 19 20; do
+  "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_ogfile2560_60p_s3_v1.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_s3_Y$L.so"
+  "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_encmem_s3_v1.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_s3_Z$L.so"
+done
 cd "$H"
 hash_file() {
   if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi
 }
 for L in 5 6 16 17 19 20; do echo "$(hash_file libJit_s3_L$L.so) $(wc -c < libJit_s3_L$L.so | tr -d ' ') level $L"; done
-for N in S16 S17 C19 C20 N19 H5 H6 D16 D17 K16 K17 K19 K20 J19 R19 R20 N16 N17; do echo "$(hash_file libJit_s3_$N.so) $(wc -c < libJit_s3_$N.so | tr -d ' ') step $N"; done
+for N in S16 S17 C19 C20 N19 H5 H6 D16 D17 K16 K17 K19 K20 J19 R19 R20 N16 N17 V5 V6 Y19 Y20 Z19 Z20; do echo "$(hash_file libJit_s3_$N.so) $(wc -c < libJit_s3_$N.so | tr -d ' ') step $N"; done
