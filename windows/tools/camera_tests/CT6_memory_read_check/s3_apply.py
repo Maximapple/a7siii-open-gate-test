@@ -146,6 +146,7 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          "lcd-display-cal": ("DC16",), "lcd-display-cal-putback": ("DC17",),
          "desqueeze-photo-protect": ("DP16",), "desqueeze-photo-protect-putback": ("DP17",),
          "video-nr-off": ("VN16",), "video-nr-off-putback": ("VN17",),
+         "og-remaintime-300m": ("RT16",), "og-remaintime-300m-putback": ("RT17",),
          # HDMI 3:2 framing + Cinema OSD (hdmi32_s3_v1 / hdmi32_pro_s3_v1; OFFLINE-EMULATED ONLY - NOT YET RUN ON PHYSICAL HARDWARE)
          "hdmi32-check": ("m43",), "hdmi32": ("m43", "m44"), "hdmi32-putback": ("m45",),
          "hdmi32-pro-check": ("m46",), "hdmi32-pro": ("m46", "m47"), "hdmi32-pro-putback": ("m48",)}
@@ -182,7 +183,7 @@ CINEEI_STATES = ("cineei-check", "cineei", "cineei-putback")
 GYRO120_STATES = ("gyro-120p", "gyro-120p-putback")
 AWBPRIO_STATES = ("awbprio", "awbprio-putback", "awbprio-88", "awbprio-88-putback")
 LUTCK_STATES = ("lut-custom-keys", "lut-custom-keys-putback")
-W24A_STATES = ("histogram-level-overlay", "histogram-level-overlay-putback", "lcd-display-cal", "lcd-display-cal-putback", "desqueeze-photo-protect", "desqueeze-photo-protect-putback", "video-nr-off", "video-nr-off-putback")
+W24A_STATES = ("histogram-level-overlay", "histogram-level-overlay-putback", "lcd-display-cal", "lcd-display-cal-putback", "desqueeze-photo-protect", "desqueeze-photo-protect-putback", "video-nr-off", "video-nr-off-putback", "og-remaintime-300m", "og-remaintime-300m-putback")
 HDMI32_STATES = ("hdmi32-check", "hdmi32", "hdmi32-putback", "hdmi32-pro-check", "hdmi32-pro", "hdmi32-pro-putback")
 FIT_4224 = s3_run.FIT_4224
 
@@ -544,7 +545,7 @@ def main():
         steps = tuple({"L19": "N19", "K19": "J19"}.get(k, k) for k in steps)
     if a.rate300:
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6", "ibis-roll-lock", "cineei", "gyro-120p", "awbprio", "awbprio-88", "lut-custom-keys", "hdmi32", "hdmi32-pro", "histogram-level-overlay", "lcd-display-cal", "desqueeze-photo-protect", "video-nr-off")
+    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6", "ibis-roll-lock", "cineei", "gyro-120p", "awbprio", "awbprio-88", "lut-custom-keys", "hdmi32", "hdmi32-pro", "histogram-level-overlay", "lcd-display-cal", "desqueeze-photo-protect", "video-nr-off", "og-remaintime-300m")
     if a.ddxbase:
         steps = steps + STEPS["ddxbase"] if a.what in APPLIES else STEPS["ddxbase-putback"] + steps
     if a.cineei:
@@ -593,7 +594,7 @@ def main():
     if a.dry_run or a.selftest:
         return offline("--dry-run" if a.dry_run else "--selftest", plan, one=not a.replug)
     chk = last_check()
-    if applying and a.replug and a.what not in ("big6", "gyro-120p", "awbprio", "awbprio-88", "lut-custom-keys", "histogram-level-overlay", "lcd-display-cal", "desqueeze-photo-protect", "video-nr-off") and (chk is None or not chk[1]):
+    if applying and a.replug and a.what not in ("big6", "gyro-120p", "awbprio", "awbprio-88", "lut-custom-keys", "histogram-level-overlay", "lcd-display-cal", "desqueeze-photo-protect", "video-nr-off", "og-remaintime-300m") and (chk is None or not chk[1]):
         raise SystemExit("The newest saved read-only check %s. Run the check first and get VERDICT READY (or leave out --replug: the check then "
                          "runs in the same session). Nothing was sent." % ("does not exist" if chk is None else "(%s) does not say READY" % chk[0]))
     say()

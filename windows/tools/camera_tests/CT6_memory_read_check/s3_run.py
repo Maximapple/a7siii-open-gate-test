@@ -163,13 +163,16 @@ WRITE_STEPS = {
     # VN16/VN17: Video NR Off (Temporal+Spatial) vnroff_s3_v1 (3B in-place cpapp-b.bin, 0 caves, 0 overlap vs nrsoff/nrvoff; OFFLINE-EMULATED ONLY).
     "VN16": ("libJit_s3_vnroff_apply.so", "7f68b8f32ce3c65affac478bb6d2f7c4f3e20a2d98c63d800d9b6dd464e4e88a", "apply vnroff_s3_v1 (Video NR Off Temporal+Spatial, 3B in-place; OFFLINE-EMULATED ONLY)"),
     "VN17": ("libJit_s3_vnroff_putback.so", "d879f6ed87c1e3e35c531b0c47b2b7a30a8810007e89f5c61c6ba0ccf1a66388", "put back vnroff_s3_v1 (restore stock CamNrv & IsCamNrsDisabled; OFFLINE-EMULATED ONLY)"),
+    # RT16/RT17: og-remaintime-300m (libmpr.so, 100 B cave @ 0x2eaf9c..0x2eb000 + 1 bl @ 0x12c920, DT_NEEDED=[]; never pair w/ --rate100; OFFLINE-EMULATED ONLY).
+    "RT16": ("libJit_s3_rt300_apply.so", "ff7ff9b69e0c79078f11aff3bb9b6f9fd4cb0a36ca6ade832d6fe5f49bfdd7eb", "apply og_rt300_s3_v1 (CalcRecordableTime 300 Mbps fix; 11 tier_300M profiles; never pair w/ --rate100; OFFLINE-EMULATED ONLY)"),
+    "RT17": ("libJit_s3_rt300_putback.so", "1ce1aac8c5ec358a097817a9f645ad56ebfab9503130602cf276acd2ba31c862", "put back og_rt300_s3_v1 (restore stock CalcRecordableTime call in libmpr.so; OFFLINE-EMULATED ONLY)"),
 }
 # The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
 STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "M": 1900, "r": 3100, "o": 5100, "t": 5200, "i": 5300, "W": 3200, "m": 3200, "w": 7100, "x": 7200, "q": 7400}[k[0]] + int(k[1:]) for k in WRITE_STEPS if k[1:].isdigit()})
-LEVELS.update({"HL16": 8116, "HL17": 8117, "DC16": 8216, "DC17": 8217, "DP16": 8316, "DP17": 8317, "VN16": 8416, "VN17": 8417})
-STEP_LEVEL_NUM = {"HL16": "8116", "HL17": "8117", "DC16": "8216", "DC17": "8217", "DP16": "8316", "DP17": "8317", "VN16": "8416", "VN17": "8417"}
+LEVELS.update({"HL16": 8116, "HL17": 8117, "DC16": 8216, "DC17": 8217, "DP16": 8316, "DP17": 8317, "VN16": 8416, "VN17": 8417, "RT16": 8516, "RT17": 8517})
+STEP_LEVEL_NUM = {"HL16": "8116", "HL17": "8117", "DC16": "8216", "DC17": "8217", "DP16": "8316", "DP17": "8317", "VN16": "8416", "VN17": "8417", "RT16": "8516", "RT17": "8517"}
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_s3_native.py, the firmware's own fit)
 
