@@ -1,0 +1,10 @@
+=== bkclamp3_s3_v1 Unicorn Emulation (OFFLINE-EMULATED ONLY) ===
+1. i36 stock check: PASS (READY, O_RDONLY, 0 writes)
+2. i37 apply: PASS (10 writes)
+3. bkclamp3 ARM64 island execution (worker + thread, 0x02cf1020/1): PASS
+4. i36 post-apply check: PASS (APPLIED)
+5. i37 re-apply idempotency: PASS (0 writes)
+6. i38 put back: PASS (10 writes, bit-exact restore)
+7. i38 stock idempotency: PASS (0 writes)
+8. guard refusal: PASS (0 writes)
+9. rollback sweep (10 write indices + unseen write): PASS
