@@ -145,15 +145,15 @@
  },
  "files": {
   "s3boot_helper": {
-   "sha256": "6586961b401ebfb19b79215a4ba8739728f43b7515490c1232ee864d09b8a000",
-   "size": 31760
+   "sha256": "b033c704db1b4339fecc86d1ec45945e6984f3eea781b5a1725ded331bf1f4ce",
+   "size": 32424
   },
   "s3boot_cp.so": {
    "sha256": "76bed7d9a36ad192125644a3dcf28a1cd7ef2a5179ae01a3266f579d3173487e",
    "size": 6048
   },
   "s3boot_hook.so": {
-   "sha256": "c508b049603575c63ca9f6e17776eee03dfc48db63ff7a427d59f9fb1ccabb4d",
+   "sha256": "1f121f4cb1615c7686b51aae2a2e9f99ac19feaa18f39f67cad6757d1a3638ae",
    "size": 7872
   },
   "libJit_s3_X61.so": {
@@ -304,9 +304,9 @@
   },
   "SD1": {
    "file": "libJit_s3_SD1.so",
-   "sha256": "bf9ee7099918a90fe60667a539f3a1824dfb059865d03b073a8a78ddf2c7add4",
-   "size": 38584,
-   "what": "RAM only: bring s3boot_helper (31760 bytes) of the start-up loader to the camera's RAM disk"
+   "sha256": "1b329d3aaf609c904077b1ee11c5b6e7a4fe3e9abdf4848f4dc760cc98ac4192",
+   "size": 39320,
+   "what": "RAM only: bring s3boot_helper (32424 bytes) of the start-up loader to the camera's RAM disk"
   },
   "SD2": {
    "file": "libJit_s3_SD2.so",
@@ -316,7 +316,7 @@
   },
   "SD3": {
    "file": "libJit_s3_SD3.so",
-   "sha256": "4810ff73852c1f45722e03d376986f4763d0e60b32c96fa433008ed05d9a50e6",
+   "sha256": "8fe0e8bf24d04fc6dc7f6bc776c2d35326f000afed84014093b95a29a572f974",
    "size": 14696,
    "what": "RAM only: bring s3boot_hook.so (7872 bytes) of the start-up loader to the camera's RAM disk"
   },
@@ -430,13 +430,13 @@
   },
   "SD30": {
    "file": "libJit_s3_SD30.so",
-   "sha256": "7be96974a335dfbc37b9989ec16dfcd31217cfd3172135cb09c8d0a966724bfc",
+   "sha256": "7ad119971f5ded78452e33dc9790c907b198087e925f4c5237ed7c14d0d1731c",
    "size": 11648,
    "what": "RAM only: start the start-up loader's helper once, now, from the RAM copy (the chosen plan); no flash is written"
   },
   "SD40": {
    "file": "libJit_s3_SD40.so",
-   "sha256": "c0fd316583fd2e95b4019f75f456f01501febf9fdcc396beba79e790b9bad7ec",
+   "sha256": "7f36d1729e57df84324e684ff1a37acf332ba2ea53fd7a74f970036de94b170b",
    "size": 15016,
    "what": "FLASH: install the start-up loader (copies its checked files to /etc/s3boot and writes /etc/ld.so.preload)"
   },
@@ -448,7 +448,7 @@
   },
   "SD42": {
    "file": "libJit_s3_SD42.so",
-   "sha256": "a99085fece7a09d86c1f6ba6b5326c5c926d3079cd7146a592fdd1c2d96f27bc",
+   "sha256": "0931fd3c3307366ecfc33f8e5b07c0ebc91e8ae3591d706104a5ed5454407b33",
    "size": 20928,
    "what": "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"
   },

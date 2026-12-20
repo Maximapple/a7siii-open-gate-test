@@ -137,9 +137,9 @@ def _step_split(k):
 # SD40 installs on flash (/etc/s3boot and /etc/ld.so.preload), SD41 uninstalls, SD58/SD59 toggle /etc/s3boot/off.
 # Any step in LOADER_FLASH can write flash and requires --writes-flash besides --writes-memory.
 LOADER_STEPS = {
-    "SD1": ("sdboot/libJit_s3_SD1.so", "bf9ee7099918a90fe60667a539f3a1824dfb059865d03b073a8a78ddf2c7add4", "RAM only: bring s3boot_helper (31760 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD1": ("sdboot/libJit_s3_SD1.so", "1b329d3aaf609c904077b1ee11c5b6e7a4fe3e9abdf4848f4dc760cc98ac4192", "RAM only: bring s3boot_helper (32424 bytes) of the start-up loader to the camera's RAM disk"),
     "SD2": ("sdboot/libJit_s3_SD2.so", "eb63ef2161af8a1cd655a62481718d316f50fe5e5a6525316efd94b17d598398", "RAM only: bring s3boot_cp.so (6048 bytes) of the start-up loader to the camera's RAM disk"),
-    "SD3": ("sdboot/libJit_s3_SD3.so", "4810ff73852c1f45722e03d376986f4763d0e60b32c96fa433008ed05d9a50e6", "RAM only: bring s3boot_hook.so (7872 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD3": ("sdboot/libJit_s3_SD3.so", "8fe0e8bf24d04fc6dc7f6bc776c2d35326f000afed84014093b95a29a572f974", "RAM only: bring s3boot_hook.so (7872 bytes) of the start-up loader to the camera's RAM disk"),
     "SD4": ("sdboot/libJit_s3_SD4.so", "c0f5726ded77651df87f193b8196661e8a716cbc4de06b7c67bef758fbb69659", "RAM only: bring libJit_s3_X61.so (54000 bytes) of the start-up loader to the camera's RAM disk"),
     "SD5": ("sdboot/libJit_s3_SD5.so", "61c3d87fae28063d471d3fdfb93169f15f254a74664e62d37c8de40af831e69d", "RAM only: bring libJit_s3_X60.so (26848 bytes) of the start-up loader to the camera's RAM disk"),
     "SD6": ("sdboot/libJit_s3_SD6.so", "4c1bb9474b67b36b4425500efdb175de712d5170f353c237c0a5b76319708176", "RAM only: bring libJit_s3_X62.so (27656 bytes) of the start-up loader to the camera's RAM disk"),
@@ -158,10 +158,10 @@ LOADER_STEPS = {
     "SD19": ("sdboot/libJit_s3_SD19.so", "12e120cbf724788e5040fb3a1caa416f587a7ffb853b8e6f544882cde2fa9181", "RAM only: bring libJit_s3_L16.so (16232 bytes) of the start-up loader to the camera's RAM disk"),
     "SD20": ("sdboot/libJit_s3_SD20.so", "6b09d39bd7497a4951c05012b0d3d74542ea9c5b7e6b038cf33198fa388e7cf1", "RAM only: bring libJit_s3_K16.so (16232 bytes) of the start-up loader to the camera's RAM disk"),
     "SD21": ("sdboot/libJit_s3_SD21.so", "1281bff3fa2c7ed42eea5470ab9c807ebf97be212d86fca028a6df6dac7f4571", "RAM only: bring libJit_s3_S16.so (16936 bytes) of the start-up loader to the camera's RAM disk"),
-    "SD30": ("sdboot/libJit_s3_SD30.so", "7be96974a335dfbc37b9989ec16dfcd31217cfd3172135cb09c8d0a966724bfc", "RAM only: start the start-up loader's helper once, now, from the RAM copy (the chosen plan); no flash is written"),
-    "SD40": ("sdboot/libJit_s3_SD40.so", "c0fd316583fd2e95b4019f75f456f01501febf9fdcc396beba79e790b9bad7ec", "FLASH: install the start-up loader (copies its checked files to /etc/s3boot and writes /etc/ld.so.preload)"),
+    "SD30": ("sdboot/libJit_s3_SD30.so", "7ad119971f5ded78452e33dc9790c907b198087e925f4c5237ed7c14d0d1731c", "RAM only: start the start-up loader's helper once, now, from the RAM copy (the chosen plan); no flash is written"),
+    "SD40": ("sdboot/libJit_s3_SD40.so", "7f36d1729e57df84324e684ff1a37acf332ba2ea53fd7a74f970036de94b170b", "FLASH: install the start-up loader (copies its checked files to /etc/s3boot and writes /etc/ld.so.preload)"),
     "SD41": ("sdboot/libJit_s3_SD41.so", "f78b8d2be7c46691e3d770eb075ea19ffe57a83624568c38e12354b6a41621be", "FLASH: uninstall the start-up loader (removes /etc/ld.so.preload first, then /etc/s3boot and RAM marks)"),
-    "SD42": ("sdboot/libJit_s3_SD42.so", "a99085fece7a09d86c1f6ba6b5326c5c926d3079cd7146a592fdd1c2d96f27bc", "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"),
+    "SD42": ("sdboot/libJit_s3_SD42.so", "0931fd3c3307366ecfc33f8e5b07c0ebc91e8ae3591d706104a5ed5454407b33", "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"),
     "SD50": ("sdboot/libJit_s3_SD50.so", "9df86b3e4e0a40b8cc34e9f9884914256c7654dda18f88bb830284e398223c52", "RAM only: choose the helper's plan for SD30: check (read-only X61 from outside im.elf)"),
     "SD51": ("sdboot/libJit_s3_SD51.so", "f97632787fd49e4408cf7a9ab6e5304ddd6a6dfe9c93850b380f82936c0b558a", "RAM only: choose the helper's plan for SD30: og2560 (3840x2560 open gate, screen 3:2, C3 preview cycle)"),
     "SD52": ("sdboot/libJit_s3_SD52.so", "92e1f37dae0769518f0babd3625657395f1672a9a999e0fa12a51c920e749f06", "RAM only: choose the helper's plan for SD30: og2560nometa (3840x2560 without MP4 header height)"),
