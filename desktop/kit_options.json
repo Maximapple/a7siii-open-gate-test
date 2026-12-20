@@ -251,6 +251,48 @@
     "gyro-120p-putback"
    ],
    "text": "Put the mpr::GetLmbMlogRecStatus SD card fps<=60 cap back to stock (W20)."
+  },
+  {
+   "name": "HDMI 3:2 framing check (read-only)",
+   "args": [
+    "hdmi32-check"
+   ],
+   "text": "READ-ONLY check (m43) for hdmi32_s3_v1: inspects all 12 guards and 24 sites. Zero writes."
+  },
+  {
+   "name": "HDMI 3:2 framing apply (hdmi32, offline-emulated)",
+   "args": [
+    "hdmi32"
+   ],
+   "text": "OPTIONAL (OFFLINE-EMULATED ONLY - NOT YET RUN ON PHYSICAL HARDWARE): hdmi32_s3_v1 (m43 check, m44 apply: 24 sites for HDMI 3:2 framing/desqueeze/bars)."
+  },
+  {
+   "name": "HDMI 3:2 framing putback (hdmi32)",
+   "args": [
+    "hdmi32-putback"
+   ],
+   "text": "Put hdmi32_s3_v1 back to stock (m45 restores all 24 sites)."
+  },
+  {
+   "name": "HDMI 3:2 Cinema OSD check (read-only)",
+   "args": [
+    "hdmi32-pro-check"
+   ],
+   "text": "READ-ONLY check (m46) for hdmi32_pro_s3_v1: inspects all 7 guards and 60 sites. Zero writes."
+  },
+  {
+   "name": "HDMI 3:2 Cinema OSD apply (hdmi32-pro, offline-emulated)",
+   "args": [
+    "hdmi32-pro"
+   ],
+   "text": "OPTIONAL (OFFLINE-EMULATED ONLY - NOT YET RUN ON PHYSICAL HARDWARE): hdmi32_pro_s3_v1 (m46 check, m47 apply: 60 sites in 0xb79200..0xb793d0 cave for full-height Cinema OSD + letterbox)."
+  },
+  {
+   "name": "HDMI 3:2 Cinema OSD putback (hdmi32-pro)",
+   "args": [
+    "hdmi32-pro-putback"
+   ],
+   "text": "Put hdmi32_pro_s3_v1 back to stock (m48 restores hooks/sites first, then zeroes the cave)."
   }
  ],
  "boxes": [
@@ -344,6 +386,22 @@
    ],
    "default": false,
    "text": "With an apply/putback: also relax the SD card fps<=60 cap in libmpr.so mpr::GetLmbMlogRecStatus (W19/W20). OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "HDMI 3:2 framing (hdmi32, offline-emulated)",
+   "args": [
+    "--hdmi32"
+   ],
+   "default": false,
+   "text": "Combine hdmi32_s3_v1 (m43/m44 apply, m45 put back) with an open-gate apply/put back. OFFLINE-EMULATED ONLY - NOT YET RUN ON PHYSICAL HARDWARE."
+  },
+  {
+   "name": "HDMI 3:2 Cinema OSD (hdmi32-pro, offline-emulated)",
+   "args": [
+    "--hdmi32-pro"
+   ],
+   "default": false,
+   "text": "Combine hdmi32_pro_s3_v1 (m46/m47 apply, m48 put back) with an open-gate apply/put back. OFFLINE-EMULATED ONLY - NOT YET RUN ON PHYSICAL HARDWARE."
   }
  ],
  "extra": [
@@ -358,7 +416,9 @@
   "--big6",
   "--ibis-roll-lock",
   "--cineei",
-  "--gyro-120p"
+  "--gyro-120p",
+  "--hdmi32",
+  "--hdmi32-pro"
  ],
  "modes": [
   {

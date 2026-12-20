@@ -23,7 +23,7 @@ fi
 cd "$H/../helper"
 CC=("$PY" -m ziglang cc -target aarch64-linux-gnu -std=gnu11 -O1 -Wall -Wextra -Werror -fPIC -shared -nostdlib -ffreestanding
     -fno-stack-protector -fno-builtin -fno-asynchronous-unwind-tables -Wl,-soname,libJit.so -Wl,--no-undefined -Wl,-z,now -g0 -s -Wl,-z,max-page-size=4096)
-if [ "${1:-}" != "--only-ddxbase" ]; then
+if [ "${1:-}" != "--only-ddxbase" ] && [ "${1:-}" != "--only-hdmi32" ]; then
 for L in 5 6; do
   "${CC[@]}" -DLEVEL=$L '-DSITES_H="expected_sites_ogsq_s3_v5.h"' '-DDESIGN_LABEL="ogsq_s3_v5"' -DIMAGER=0x12a41f0UL -DCTRL_DRVPARAM=0x698U \
     readcheck.c "$SEN" -o "$H/libJit_s3_L$L.so"
@@ -86,26 +86,43 @@ for L in 19 20; do
   "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_encmem_s3_v1.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_s3_Z$L.so"
 done
 fi
-# Open-gate dead/hot-pixel fix (ddxbase_s3_v1): read-only check (B15), cave (E16/E17), single atomic commit word (B16/B17).
-"${CC[@]}" -Wno-unused-function -Wno-unused-const-variable -Wno-unused-variable -DDUMP=0 \
-  -I "$H/../helper" -I "$H" "$H/ddxbase_check.c" "$SEN" -o "$H/libJit_s3_B15.so"
-for L in 16 17; do
-  "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_ddxbase_s3_cave_v1.h"' readcheck.c "$SEN" -o "$H/libJit_s3_E$L.so"
-  "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_ddxbase_s3_commit_v1.h"' readcheck.c "$SEN" -o "$H/libJit_s3_B$L.so"
-done
-# Big 6 Home Screen (big6_s3_v1, 2026-12-06; port of the A7 IV's big6_v1): Sony's HOME function on the movie custom keys, three key-type
-# bytes of appFw.so's custom-key table. Levels 36 (check, read-only), 37 (apply), 38 (put back) of helper/readcheck.c with -DPB_H; the
-# libraries print the design's build id, which s3_run.py checks.
-if [ "${1:-}" != "--only-ddxbase" ]; then
-for L in 36 37 38; do
-  "${CC[@]}" -DLEVEL=$L '-DPB_H="expected_pb_big6_s3_v1.h"' readcheck.c -o "$H/libJit_s3_G$L.so"
-done
+if [ "${1:-}" != "--only-hdmi32" ]; then
+  # Open-gate dead/hot-pixel fix (ddxbase_s3_v1): read-only check (B15), cave (E16/E17), single atomic commit word (B16/B17).
+  "${CC[@]}" -Wno-unused-function -Wno-unused-const-variable -Wno-unused-variable -DDUMP=0 \
+    -I "$H/../helper" -I "$H" "$H/ddxbase_check.c" "$SEN" -o "$H/libJit_s3_B15.so"
+  for L in 16 17; do
+    "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_ddxbase_s3_cave_v1.h"' readcheck.c "$SEN" -o "$H/libJit_s3_E$L.so"
+    "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_ddxbase_s3_commit_v1.h"' readcheck.c "$SEN" -o "$H/libJit_s3_B$L.so"
+  done
 fi
-# M16 / M17 (2026-12-10; EXPERIMENTAL, NOT RUN): Blackmagic RAW metadata to a Video Assist. M16 writes new coprocessor code into the code
-# section's padding and then three hook words (brawmeta_s3_v1; its undo runs backwards, WORDS_UNDO_REVERSE); M17 puts back the hooks only.
-if [ "${1:-}" != "--only-ddxbase" ]; then
-"${CC[@]}" -DLEVEL=16 '-DWORDS_H="expected_words_brawmeta_s3_v1.h"' readcheck.c "$SEN" -o "$H/libJit_s3_M16.so"
-"${CC[@]}" -DLEVEL=17 '-DWORDS_H="expected_words_brawhooks_s3_v1.h"' readcheck.c "$SEN" -o "$H/libJit_s3_M17.so"
+if [ "${1:-}" != "--only-ddxbase" ] && [ "${1:-}" != "--only-hdmi32" ]; then
+  # Big 6 Home Screen (big6_s3_v1, 2026-12-06; port of the A7 IV's big6_v1): Sony's HOME function on the movie custom keys, three key-type
+  # bytes of appFw.so's custom-key table. Levels 36 (check, read-only), 37 (apply), 38 (put back) of helper/readcheck.c with -DPB_H; the
+  # libraries print the design's build id, which s3_run.py checks.
+  for L in 36 37 38; do
+    "${CC[@]}" -DLEVEL=$L '-DPB_H="expected_pb_big6_s3_v1.h"' readcheck.c -o "$H/libJit_s3_G$L.so"
+  done
+fi
+if [ "${1:-}" = "" ] || [ "${1:-}" = "--only-hdmi32" ]; then
+  # HDMI 3:2 framing + Cinema OSD (hdmi32_s3_v1: m43..m45; hdmi32_pro_s3_v1: m46..m48).
+  for L in 43 44 45; do
+    "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_hdmi32_s3_v1.h"' readcheck.c "$SEN" -o "$H/libJit_s3_m$L.so"
+  done
+  for L in 46 47 48; do
+    "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_hdmi32_pro_s3_v1.h"' readcheck.c "$SEN" -o "$H/libJit_s3_m$L.so"
+  done
+fi
+if [ "${1:-}" != "--only-ddxbase" ] && [ "${1:-}" != "--only-hdmi32" ]; then
+  # 4-Axis Anamorphic IBIS Roll Lock (disable Roll axis compensation, preserve Pitch/Yaw/X/Y; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE).
+  for L in 16 17; do
+    "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_ibisroll_s3_v1.h"' readcheck.c "$SEN" -o "$H/libJit_s3_r$L.so"
+  done
+fi
+if [ "${1:-}" != "--only-ddxbase" ] && [ "${1:-}" != "--only-hdmi32" ]; then
+  # M16 / M17 (2026-12-10; EXPERIMENTAL, NOT RUN): Blackmagic RAW metadata to a Video Assist. M16 writes new coprocessor code into the code
+  # section's padding and then three hook words (brawmeta_s3_v1; its undo runs backwards, WORDS_UNDO_REVERSE); M17 puts back the hooks only.
+  "${CC[@]}" -DLEVEL=16 '-DWORDS_H="expected_words_brawmeta_s3_v1.h"' readcheck.c "$SEN" -o "$H/libJit_s3_M16.so"
+  "${CC[@]}" -DLEVEL=17 '-DWORDS_H="expected_words_brawhooks_s3_v1.h"' readcheck.c "$SEN" -o "$H/libJit_s3_M17.so"
 fi
 # 4-Axis Anamorphic IBIS Roll Lock (disable Roll axis compensation, preserve Pitch/Yaw/X/Y; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE).
 for L in 16 17; do
@@ -121,7 +138,9 @@ hash_file() {
 }
 if [ "${1:-}" = "--only-ddxbase" ]; then
   for N in B15 E16 E17 B16 B17; do echo "$(hash_file libJit_s3_$N.so) $(wc -c < libJit_s3_$N.so | tr -d ' ') step $N"; done
+elif [ "${1:-}" = "--only-hdmi32" ]; then
+  for N in m43 m44 m45 m46 m47 m48; do echo "$(hash_file libJit_s3_$N.so) $(wc -c < libJit_s3_$N.so | tr -d ' ') step $N"; done
 else
   for L in 5 6 16 17 19 20; do echo "$(hash_file libJit_s3_L$L.so) $(wc -c < libJit_s3_L$L.so | tr -d ' ') level $L"; done
-  for N in S16 S17 C19 C20 N19 H5 H6 D16 D17 K16 K17 K19 K20 J19 R19 R20 N16 N17 V16 V17 Y16 Y17 U16 U17 Z16 Z17 A16 A17 A19 A20 B15 E16 E17 B16 B17 G36 G37 G38 M16 M17 r16 r17 V5 V6 Y19 Y20 Z19 Z20 W19 W20; do echo "$(hash_file libJit_s3_$N.so) $(wc -c < libJit_s3_$N.so | tr -d ' ') step $N"; done
+  for N in S16 S17 C19 C20 N19 H5 H6 D16 D17 K16 K17 K19 K20 J19 R19 R20 N16 N17 V16 V17 Y16 Y17 U16 U17 Z16 Z17 A16 A17 A19 A20 B15 E16 E17 B16 B17 G36 G37 G38 M16 M17 r16 r17 V5 V6 Y19 Y20 Z19 Z20 W19 W20 m43 m44 m45 m46 m47 m48; do echo "$(hash_file libJit_s3_$N.so) $(wc -c < libJit_s3_$N.so | tr -d ' ') step $N"; done
 fi

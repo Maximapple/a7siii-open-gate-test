@@ -56,9 +56,9 @@ units each need a width that is a multiple of 32).
              --no-meta: J19 instead of K19 (the MP4 headers keep 3840x2160). --rate300: R19 instead of K19 (the 100M record
              settings record at 300 Mbps; use a V60 / V90 or CFexpress card).
   putback4224  the reverse: C20, S17, K20 (R20 with --rate300), K17, H6, N17 (N17 also puts back the first kit's D16).
-  realrows   H5, L16, L19 and the screen steps: the new sensor side alone, with the proven 3840x2560 output size and encoder side.
+  realrows   N16, H5, L16, L19 and the screen steps (N16 expands the output planes to 14,942,208 bytes so the 4240x2816 sensor output does not overflow the stock 13,271,040-byte plane at 0x0024bd82): the new sensor side alone, with the proven 3840x2560 output size and encoder side.
              The file is 3840 x 2560 as in the default state, made from 4224 x 2816 real pixels at scale 1.1 both ways (the default
-             state squeezes the rows to 2,392 first). It is the smaller test: only H5 is new in it. realrows-putback undoes it.
+             state squeezes the rows to 2,392 first). realrows-putback undoes it (ending with N17).
 The three states share sites: put one back (or pull the battery for 10 seconds) before applying another. A step of one state on a
 camera holding another writes nothing and says so.
 
@@ -116,7 +116,7 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          # the 4224x2816 state (memory first, as the FX6 kit) and its first half alone into the 3840x2560 file
          # N16 / N17 since 2026-11-29 (F1263): D16 put the HD layout over its block and movie mode froze; D16 / D17 stay pinned, unused
          "apply4224": ("N16", "H5", "K16", "K19"), "putback4224": ("K20", "K17", "H6", "N17"),
-         "realrows": ("H5", "L16", "L19"), "realrows-putback": ("L20", "L17", "H6"),
+         "realrows": ("N16", "H5", "L16", "L19"), "realrows-putback": ("L20", "L17", "H6", "N17"),
          "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17"),
          "animal-eye-af": ("A16", "A19"), "animal-eye-af-putback": ("A20", "A17"),
          # Open-gate dead/hot-pixel fix (ddxbase_s3_v1; offline-emulated only, NOT yet run on a physical A7S III)
@@ -140,7 +140,10 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          "awbprio": ("w16",), "awbprio-putback": ("w17",),
          "awbprio-88": ("x16",), "awbprio-88-putback": ("x17",),
          # LUT Custom Keys unlock (lutck_s3_v1, 8 flag bytes in appFw.so, Still=0; OFFLINE-EMULATED ONLY)
-         "lut-custom-keys": ("q16",), "lut-custom-keys-putback": ("q17",)}
+         "lut-custom-keys": ("q16",), "lut-custom-keys-putback": ("q17",),
+         # HDMI 3:2 framing + Cinema OSD (hdmi32_s3_v1 / hdmi32_pro_s3_v1; OFFLINE-EMULATED ONLY - NOT YET RUN ON PHYSICAL HARDWARE)
+         "hdmi32-check": ("m43",), "hdmi32": ("m43", "m44"), "hdmi32-putback": ("m45",),
+         "hdmi32-pro-check": ("m46",), "hdmi32-pro": ("m46", "m47"), "hdmi32-pro-putback": ("m48",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 ANIMAL_EYE_STATES = ("animal-eye-af", "animal-eye-af-putback")
@@ -174,6 +177,7 @@ CINEEI_STATES = ("cineei-check", "cineei", "cineei-putback")
 GYRO120_STATES = ("gyro-120p", "gyro-120p-putback")
 AWBPRIO_STATES = ("awbprio", "awbprio-putback", "awbprio-88", "awbprio-88-putback")
 LUTCK_STATES = ("lut-custom-keys", "lut-custom-keys-putback")
+HDMI32_STATES = ("hdmi32-check", "hdmi32", "hdmi32-putback", "hdmi32-pro-check", "hdmi32-pro", "hdmi32-pro-putback")
 FIT_4224 = s3_run.FIT_4224
 
 
@@ -377,9 +381,9 @@ def engine(name="one_session"):
 
 def plan_for(steps, applying):
     """The steps of one session: an apply (or screen) starts with the read-only check, the READY gate in the same connection.
-    Steps that start with their own read-only check (B15, o40) skip the generic check so they can run on top of an applied open-gate state; so
-    does the Big 6 step alone (G37 checks its own three bytes and refuses any other value)."""
-    return (("check",) if applying and steps[0] not in ("B15", "G37", "o40", "W19") else ()) + tuple(steps)
+    Steps that start with their own read-only check (B15, o40, m43, m46) skip the generic check so they can run on top of an applied open-gate state;
+    so does the Big 6 step alone (G37 checks its own three bytes and refuses any other value)."""
+    return (("check",) if applying and steps[0] not in ("B15", "G37", "o40", "W19", "m43", "m46") else ()) + tuple(steps)
 
 
 def offline(mode, plan, one):
@@ -491,11 +495,15 @@ def main():
     ap.add_argument("--ibis-roll-lock", action="store_true", help="lock IBIS roll axis (4-axis stabilization: Pitch/Yaw/X/Y only, r16/r17) for anamorphic shooting; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE")
     ap.add_argument("--cineei", action="store_true", help="with an open-gate apply/putback: include Cine EI suite (o40/t40/i36 check, o41/t41/i37 apply, i38/t42/o42 putback; offline-emulated only, NOT yet run on physical hardware)")
     ap.add_argument("--gyro-120p", action="store_true", help="relax SD card speed/exFAT fps<=60 cap in libmpr.so mpr::GetLmbMlogRecStatus for 4K 100p/120p Gyroflow metadata (W19/W20); OFFLINE-EMULATED ONLY — not yet tested on physical hardware")
+    ap.add_argument("--hdmi32", action="store_true", help="with an open-gate apply/putback: include hdmi32_s3_v1 HDMI 3:2 framing + desqueeze (m43/m44 apply, m45 putback; OFFLINE-EMULATED ONLY - NOT YET RUN ON PHYSICAL HARDWARE)")
+    ap.add_argument("--hdmi32-pro", action="store_true", help="with an open-gate apply/putback: include hdmi32_pro_s3_v1 HDMI 3:2 Cinema OSD (m46/m47 apply, m48 putback; OFFLINE-EMULATED ONLY - NOT YET RUN ON PHYSICAL HARDWARE)")
     a = ap.parse_args(big6_argv(sys.argv[1:]))
     if a.movie_check and a.no_movie_check:
         raise SystemExit("--movie-check and --no-movie-check do not go together. Nothing was sent.")
     if a.dry_run and a.selftest:
         raise SystemExit("--dry-run and --selftest: choose one. Nothing was sent.")
+    if a.hdmi32 and a.hdmi32_pro:
+        raise SystemExit("--hdmi32 and --hdmi32-pro do not go together. Nothing was sent.")
     closing = a.what in APPLIES or a.what == "screen"
     movie = closing and not a.no_movie_check           # A7S III: on for open-gate/screen applies unless left out
     steps = STEPS[a.what]
@@ -510,12 +518,14 @@ def main():
         raise SystemExit("--ddxbase goes with an open-gate apply or put back (use ddxbase / ddxbase-putback standalone). Nothing was sent.")
     if a.cineei and not state:
         raise SystemExit("--cineei goes with an open-gate apply or put back (use cineei / cineei-putback standalone). Nothing was sent.")
+    if (a.hdmi32 or a.hdmi32_pro) and not state:
+        raise SystemExit("--hdmi32 / --hdmi32-pro go with an open-gate apply or put back (use hdmi32 / hdmi32-pro standalone). Nothing was sent.")
     any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
-    if a.big6 and a.what in ("ddxbase-check", "cineei-check"):
+    if a.big6 and a.what in ("ddxbase-check", "cineei-check", "hdmi32-check", "hdmi32-pro-check"):
         raise SystemExit("%s is read-only; --big6 goes with a write form. Nothing was sent." % a.what)
-    if a.what in BRAW_STATES and (any_nr or a.animal_eye_af or a.big6 or a.ddxbase or a.cineei or a.ibis_roll_lock or a.gyro_120p):
+    if a.what in BRAW_STATES and (any_nr or a.animal_eye_af or a.big6 or a.ddxbase or a.cineei or a.ibis_roll_lock or a.gyro_120p or a.hdmi32 or a.hdmi32_pro):
         raise SystemExit("braw and braw-putback go alone (apply the other steps in their own run). Nothing was sent.")
-    if (any_nr or a.animal_eye_af or a.ddxbase or a.cineei or a.ibis_roll_lock or a.gyro_120p) and a.what in ("ddxbase-check", "cineei-check"):
+    if (any_nr or a.animal_eye_af or a.ddxbase or a.cineei or a.ibis_roll_lock or a.gyro_120p or a.hdmi32 or a.hdmi32_pro) and a.what in ("ddxbase-check", "cineei-check", "hdmi32-check", "hdmi32-pro-check"):
         raise SystemExit("%s is read-only; write flags apply to write forms only. Nothing was sent." % a.what)
     if a.og60 and a.what not in ("apply", "putback"):
         raise SystemExit("--og60 goes with apply or putback (or run og60 / og60-putback standalone). Nothing was sent.")
@@ -528,11 +538,15 @@ def main():
         steps = tuple({"L19": "N19", "K19": "J19"}.get(k, k) for k in steps)
     if a.rate300:
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6", "ibis-roll-lock", "cineei", "gyro-120p", "awbprio", "awbprio-88", "lut-custom-keys")
+    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6", "ibis-roll-lock", "cineei", "gyro-120p", "awbprio", "awbprio-88", "lut-custom-keys", "hdmi32", "hdmi32-pro")
     if a.ddxbase:
         steps = steps + STEPS["ddxbase"] if a.what in APPLIES else STEPS["ddxbase-putback"] + steps
     if a.cineei:
         steps = steps + STEPS["cineei"] if a.what in APPLIES else STEPS["cineei-putback"] + steps
+    if a.hdmi32:
+        steps = steps + STEPS["hdmi32"] if a.what in APPLIES else STEPS["hdmi32-putback"] + steps
+    elif a.hdmi32_pro:
+        steps = steps + STEPS["hdmi32-pro"] if a.what in APPLIES else STEPS["hdmi32-pro-putback"] + steps
     if a.what in NR_STATES:
         steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
@@ -581,6 +595,10 @@ def main():
         say("This is READ-ONLY (zero memory writes): it checks all 4 guards, 39 cave words and 1 commit word of ddxbase_s3_v1.")
     elif a.what == "cineei-check":
         say("This is READ-ONLY (zero memory writes): it checks cineei2_s3_v1 (o40), ceiiso_s3_v1 (t40), and bkclamp3_s3_v1 (i36).")
+    elif a.what == "hdmi32-check":
+        say("This is READ-ONLY (zero memory writes): it checks all 12 guards and 24 sites of hdmi32_s3_v1.")
+    elif a.what == "hdmi32-pro-check":
+        say("This is READ-ONLY (zero memory writes): it checks all 7 guards and 60 sites of hdmi32_pro_s3_v1.")
     else:
         say("This WRITES into the running camera's memory (not its firmware, not its settings).")
     if a.what in ("og60", "og60-putback", "hs422", "hs422-putback") or a.og60 or a.hs422:
@@ -596,6 +614,9 @@ def main():
         say("  The identical IMX510 mechanism was hardware-proven on ZV-E1 2.02 (ArcaneLantern/zve1-open-gate-test#34).")
         say("  Atomic 2-step build in cpapp-b.bin RAM: step 1 writes 39 cave words at 0xae3f40..0xae3fdc (E16), step 2 writes 1 commit word at 0x7abe34 (B16).")
         say("  Putback restores 0x7abe34 first (B17), then zeroes the cave (E17). A 10-second battery pull also restores stock.")
+    if a.what in HDMI32_STATES or a.hdmi32 or a.hdmi32_pro:
+        say("HDMI 3:2 FRAMING / CINEMA OSD (hdmi32_s3_v1 / hdmi32_pro_s3_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.")
+        say("  Applies in volatile cpapp-b.bin RAM (0xb79200..0xb793d0 cave for Pro); a 10-second battery pull restores stock.")
     if a.what == "apply4224":
         say("THE 4224x2816 STATE HAS NOT RUN ON AN A7S III YET. Its first kit (output planes D16) froze in movie mode on an FX3 and a ZV-E1,")
         say("  and its dump here never reached the 4K mode: D16 left the HD layout over its memory block. This kit uses N16 instead (the HD")
