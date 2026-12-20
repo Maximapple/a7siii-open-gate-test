@@ -298,6 +298,20 @@ Copyright (C) 2026 Arcane Lantern — https://github.com/ArcaneLantern
 
 Licensed under the GNU General Public License, version 3 only (GPL-3.0-only), with additional terms under section 7. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
+## Additional RAM-Only Features (Wave 11–13)
+
+> **Status: `OFFLINE-EMULATED ONLY — not yet tested on physical hardware.`**
+
+All features below are strictly RAM-only (zero flash/NVRAM writes; a 10-second cold boot battery pull returns the camera to stock):
+
+- **Cine EI Suite (`cineei2` + `ceiiso` + `bkclamp3`):** `s3_apply.py cineei` / `cineei-putback` / `cineei-check` (or `--cineei`). See [`contrib/a7siii/cineei/README.md`](contrib/a7siii/cineei/README.md).
+- **12MP 3840x2560 59.94p/50p Open Gate (`og60` / `hs422`, `V5`/`V6`, `Y19`/`Y20`, `Z19`/`Z20`):** `s3_apply.py og60` / `og60-putback`, `hs422` / `hs422-putback`, or `apply --og60 [--hs422]`.
+- **4K 100p/120p Gyroflow Metadata (`gyro120_s3_v1`, `W19`/`W20`):** `s3_apply.py gyro-120p` / `gyro-120p-putback` (or `--gyro-120p`).
+- **Full-Frame H.265 (HEVC) 4K 29.97p (`ntsc30_hevc_s3_v1`):** standalone `libJit_s3_ntsc30hevc_{apply,putback}.so`. See [`windows/tools/modding/ntsc30_hevc/README.md`](windows/tools/modding/ntsc30_hevc/README.md).
+- **Built-in 3D-LUT Override (`ddl_VfxSetMlut*`):** See [`windows/tools/modding/lut3d_a7siii/README.md`](windows/tools/modding/lut3d_a7siii/README.md).
+- **USB-C 3.0 SSD Slot-2 Redirection:** See [`windows/tools/camera_tests/CT6_memory_read_check/usb_ssd_ram/README.md`](windows/tools/camera_tests/CT6_memory_read_check/usb_ssd_ram/README.md).
+- **Worldwide 5 GHz Wi-Fi Unlock (`QCA6174A`):** standalone `libJit_a7siii_wifi5ghz_{apply,putback}.so`. See [`contrib/a7siii-5.01-wifi-5ghz/README.md`](contrib/a7siii-5.01-wifi-5ghz/README.md).
+
 If you use this work, or anything taken from it (code, designs, patch sites and values, helper libraries, findings), including a port to another camera:
 
 - keep the copyright line and the link above, and the LICENSE and NOTICE files;

@@ -576,6 +576,10 @@ def main():
         say("This is READ-ONLY (zero memory writes): it checks cineei2_s3_v1 (o40), ceiiso_s3_v1 (t40), and bkclamp3_s3_v1 (i36).")
     else:
         say("This WRITES into the running camera's memory (not its firmware, not its settings).")
+    if a.what in ("og60", "og60-putback", "hs422", "hs422-putback") or a.og60 or a.hs422:
+        say("12MP 3840x2560 59.94p/50p OPEN GATE (V5/V6, Y19/Y20, Z19/Z20): OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.")
+        if a.what in ("hs422", "hs422-putback"):
+            say("  hs422 (Z19/Z20) bumps encoder LD memory (0x474 -> 0x486); requires og60 (V5/Y19) to be applied for 59.94p/50p.")
     if a.what in CINEEI_STATES or a.cineei:
         say("CINE EI SUITE (cineei2 + ceiiso + bkclamp3): OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.")
         say("  Unlocks Cine EI / Cine EI Quick, Base ISO (800 / 12800), Exposure Index, Base ISO force rule, and Backup clamp (0x02cf1020/1 -> 1).")
@@ -618,6 +622,8 @@ def main():
     elif a.what in GYRO120_STATES:
         say("4K 100p/120p Gyroflow metadata (gyro120_s3_v1): OFFLINE-EMULATED ONLY — not yet tested on physical hardware.")
         say("  Relaxes only the SD card fps<=60 cap in libmpr.so mpr::GetLmbMlogRecStatus (per-frame rtmd grows 0xc00 -> 0x2c00; slow SD cards may hit write stalls).")
+    elif a.what in ("og60", "og60-putback", "hs422", "hs422-putback"):
+        pass
     elif applying:
         if not new_state:
             say("The open-gate steps and the screen steps have worked on one A7S III (2026-11-22)." if a.what == "apply" else "This adds the two screen steps to an applied open-gate state.")
