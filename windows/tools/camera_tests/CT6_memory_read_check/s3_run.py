@@ -133,11 +133,14 @@ WRITE_STEPS = {
     "Y20": ("libJit_s3_Y20.so", "ca97de8fe003e66151e49ce4d8d5884177004c4fde7fad8c1f4fc1ab28907393", "put back the 59.94p/50p encoder-side design ogfile2560_60p_s3_v1 (after Z20, before L20) - OFFLINE-EMULATED ONLY"),
     "Z19": ("libJit_s3_Z19.so", "bf206abf9ee938826b2c35732d1fefcb925da85f0d3b322b5919be5ddb0cbcc4", "apply the encoder LD memory bump encmem_s3_v1 (row 3 LD 0x474 -> 0x486, for HS 4K 4:2:2 10-bit 59.94p/50p; needs Y19 first) - OFFLINE-EMULATED ONLY"),
     "Z20": ("libJit_s3_Z20.so", "d814e8c55ca2e762abea7f409245600c40821bdbf63fec8022129f2c6e7e71ab", "put back the encoder LD memory bump encmem_s3_v1 (before Y20) - OFFLINE-EMULATED ONLY"),
+    # W19 / W20: 4K 100p/120p Gyroflow metadata gyro120_s3_v1 (1 instruction in libmpr.so mpr::GetLmbMlogRecStatus; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
+    "W19": ("libJit_s3_W19.so", "f08329ff85a41b15bb543c30a6f4e4f3d81959d282cecd882c2e73cbffd05070", "apply gyro120_s3_v1 (4K 100p/120p Gyroflow metadata: relax SD card fps<=60 cap in libmpr.so mpr::GetLmbMlogRecStatus; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
+    "W20": ("libJit_s3_W20.so", "4d7c24b06cff1504bc5660ad1deec23473e8f43df5f40afdd2162f99c458e82e", "put back gyro120_s3_v1 (restore stock SD card fps<=60 cap in mpr::GetLmbMlogRecStatus)"),
 }
 # The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
 STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "M": 1900, "r": 3100, "o": 5100, "t": 5200, "i": 5300}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "M": 1900, "r": 3100, "o": 5100, "t": 5200, "i": 5300, "W": 3200}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_s3_native.py, the firmware's own fit)
 

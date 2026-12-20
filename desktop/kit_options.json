@@ -237,6 +237,20 @@
     "cineei-putback"
    ],
    "text": "Put Cine EI suite back to stock (i38, t42, o42). Set Log Shooting to Off first or cold boot (10s battery pull)."
+  },
+  {
+   "name": "4K 100p/120p Gyroflow metadata (SD card cap)",
+   "args": [
+    "gyro-120p"
+   ],
+   "text": "Relax the SD card speed/exFAT fps<=60 cap in libmpr.so mpr::GetLmbMlogRecStatus (W19: 1 instruction) so 4K 100p/120p records LmbMlog gyro metadata on SD cards. OFFLINE-EMULATED ONLY — not yet tested on physical hardware. Per-frame rtmd grows from 3 KB to 11 KB (~983 KB/s at 120p); slow SD cards (V30/V60) may hit write stalls."
+  },
+  {
+   "name": "Put back 4K 100p/120p Gyroflow metadata",
+   "args": [
+    "gyro-120p-putback"
+   ],
+   "text": "Put the mpr::GetLmbMlogRecStatus SD card fps<=60 cap back to stock (W20)."
   }
  ],
  "boxes": [
@@ -322,6 +336,14 @@
    ],
    "default": false,
    "text": "Combine Cine EI suite (cineei2 + ceiiso + bkclamp3: o40/t40/i36/o41/t41/i37 apply, i38/t42/o42 put back) with an open-gate apply/put back. Offline-emulated only; NOT yet run on physical hardware."
+  },
+  {
+   "name": "4K 100p/120p Gyroflow metadata (SD card)",
+   "args": [
+    "--gyro-120p"
+   ],
+   "default": false,
+   "text": "With an apply/putback: also relax the SD card fps<=60 cap in libmpr.so mpr::GetLmbMlogRecStatus (W19/W20). OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
   }
  ],
  "extra": [
@@ -335,7 +357,8 @@
   "--ddxbase",
   "--big6",
   "--ibis-roll-lock",
-  "--cineei"
+  "--cineei",
+  "--gyro-120p"
  ],
  "modes": [
   {

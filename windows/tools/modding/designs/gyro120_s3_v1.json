@@ -1,0 +1,50 @@
+{
+ "design": "gyro120_s3_v1",
+ "build": "a7s3_501",
+ "camera": "A7S III, firmware 5.01",
+ "kind": "main_proc",
+ "title": "4K 100p/120p Gyroflow Metadata (relax SD card speed/exFAT fps<=60 cap in mpr::GetLmbMlogRecStatus)",
+ "artifact_sha256": {
+  "libmpr.so": "59ea134f5a40166379258126b7ff02c0b36b9846129b22b4cdc7faa52c927459",
+  "av-cam.bin": "27b7ab03f0b7a3ad93329e19a9d6c873cc3b22253edc7b18b2821dca3675666b"
+ },
+ "generated_by": "windows/tools/modding/s3/gen_s3_gyro120.py",
+ "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+ "av_guards": [
+  {
+   "file_off": "0x38d8e8",
+   "bytes": "8604000074040000770400007a040000",
+   "what": "read-only av-cam.bin identity guard"
+  }
+ ],
+ "sites": [
+  {
+   "binary": "libmpr.so",
+   "file_off": "0xcc6d8",
+   "old": "89feff54",
+   "new": "f4ffff17",
+   "what": "mpr::GetLmbMlogRecStatus 0x0cc6d8: b.ls #0xcc6a8 (fps <= 60) -> b #0xcc6a8 (allow 1 <= fps <= 120 on SD cards)"
+  }
+ ],
+ "guards": [
+  {
+   "binary": "libmpr.so",
+   "file_off": "0x0",
+   "bytes": "7f454c46020101030000000000000000",
+   "what": "ELF64 header guard"
+  },
+  {
+   "binary": "libmpr.so",
+   "file_off": "0xcc6c8",
+   "bytes": "3f4001716088447ac0feff541ff00071",
+   "what": "16-byte guard before 0x0cc6d8 (SD exFAT>80 check + cmp w0, #0x3c)"
+  },
+  {
+   "binary": "libmpr.so",
+   "file_off": "0xcc6dc",
+   "bytes": "c1ffff17fd7bbca9fd030091f35301a9",
+   "what": "16-byte guard after 0x0cc6d8 (b #0xcc5e0 + next function prologue)"
+  }
+ ],
+ "restore": "put back with W20 (gyro-120p-putback), or cold boot (battery out for 10 seconds)"
+}
